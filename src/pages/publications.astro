@@ -1,0 +1,226 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PubItem from '../components/PubItem.astro';
+import Icon from '../components/Icon.astro';
+
+const pubs = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title));
+const years = [...new Set(pubs.map((p) => p.data.year))];
+const areas = [...new Set(pubs.map((p) => p.data.area).filter(Boolean))] as string[];
+const venues = new Set(pubs.map((p) => p.data.venue)).size;
+---
+
+<Base title="Publications" description="Peer-reviewed publications by members of the AUST Applied Simulation and Modeling Lab.">
+  <PageHeader
+    title="Publications"
+    lead={`${pubs.length} peer-reviewed articles in ${venues} journals. Names in bold are AASML members.`}
+    motif="contours"
+    seed={8}
+  />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="tools" role="search">
+        <label class="search glass-pill">
+          <span class="sr-only">Search publications</span>
+          <Icon name="search" size={18} />
+          <input type="search" placeholder="Search title, author or journal" data-q autocomplete="off" />
+        </label>
+        <div class="chips" role="group" aria-label="Filter by research area">
+          <button type="button" class="chip glass-pill" aria-pressed="true" data-area="">All areas</button>
+          {
+            areas.map((a) => (
+              <button type="button" class="chip glass-pill" aria-pressed="false" data-area={a}>
+                {a}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <p class="count ui" aria-live="polite" data-count>{pubs.length} publications</p>
+
+      {
+        years.map((y) => (
+          <section class="year-block" data-year={y}>
+            <h2>{y}</h2>
+            <ol>
+              {pubs
+                .filter((p) => p.data.year === y)
+                .map((p) => (
+                  <li
+                    data-pub
+                    data-area={p.data.area ?? ''}
+                    data-text={`${p.data.title} ${p.data.authors.join(' ')} ${p.data.venue}`.toLowerCase()}
+                  >
+                    <PubItem pub={p.data} tools />
+                  </li>
+                ))}
+            </ol>
+          </section>
+        ))
+      }
+      <p class="empty" data-empty hidden>No publications match. Try a different word or clear the area filter.</p>
+
+      <aside class="add ui">
+        <p>
+          Missing a paper? Members can send the DOI to <a href="mailto:aasmlab@gmail.com">aasmlab@gmail.com</a>.
+        </p>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    align-items: center;
+    margin-bottom: var(--s-4);
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    flex: 1 1 18rem;
+    max-width: 26rem;
+    min-height: 48px;
+    padding: 0 var(--s-5);
+    color: var(--c-graphite);
+  }
+  .search:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
+    font-family: var(--font-display);
+    font-size: var(--t-base);
+    color: var(--c-ink);
+    min-height: 44px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .chip {
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    font-family: var(--font-display);
+    font-size: var(--t-sm);
+    color: var(--c-ink);
+    cursor: pointer;
+    transition: background-color var(--d-fast) ease, color var(--d-fast) ease, border-color var(--d-fast) ease;
+  }
+  .chip[aria-pressed='true'] {
+    color: #fff;
+  }
+  .count {
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+    margin-bottom: var(--s-6);
+  }
+  .year-block {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--s-5);
+    border-top: 1px solid var(--c-ink);
+    padding-top: var(--s-3);
+    margin-bottom: var(--s-7);
+  }
+  .year-block h2 {
+    font-size: var(--t-3xl);
+    font-stretch: 110%;
+    color: var(--c-forest);
+    font-variant-numeric: tabular-nums;
+  }
+  .year-block ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .year-block li + li {
+    border-top: 1px solid var(--c-rule);
+  }
+  .year-block :global(.pub) {
+    grid-template-columns: 1fr;
+    padding-top: var(--s-3);
+  }
+  .year-block :global(.year) {
+    display: none;
+  }
+  .empty {
+    padding: var(--s-6) 0;
+    color: var(--c-graphite);
+  }
+  .add {
+    margin-top: var(--s-8);
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  @media (max-width: 640px) {
+    .year-block {
+      grid-template-columns: 1fr;
+      gap: var(--s-1);
+    }
+  }
+</style>
+
+<script>
+  function initPubs() {
+    const q = document.querySelector<HTMLInputElement>('[data-q]');
+    if (!q) return;
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+    const items = [...document.querySelectorAll<HTMLElement>('[data-pub]')];
+    const blocks = [...document.querySelectorAll<HTMLElement>('[data-year]')];
+    const count = document.querySelector<HTMLElement>('[data-count]')!;
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    let area = '';
+
+    const apply = () => {
+      const term = q.value.trim().toLowerCase();
+      let n = 0;
+      items.forEach((li) => {
+        const ok = (!area || li.dataset.area === area) && (!term || li.dataset.text!.includes(term));
+        li.hidden = !ok;
+        if (ok) n++;
+      });
+      blocks.forEach((b) => (b.hidden = !b.querySelector('[data-pub]:not([hidden])')));
+      count.textContent = `${n} publication${n === 1 ? '' : 's'}`;
+      empty.hidden = n > 0;
+    };
+    q.addEventListener('input', apply);
+    chips.forEach((c) =>
+      c.addEventListener('click', () => {
+        area = c.dataset.area ?? '';
+        chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+        apply();
+      }),
+    );
+
+    document.querySelectorAll<HTMLButtonElement>('[data-cite]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const label = b.querySelector('span')!;
+        try {
+          await navigator.clipboard.writeText(b.dataset.cite!);
+          label.textContent = 'Citation copied';
+          b.classList.add('done');
+        } catch {
+          label.textContent = 'Copy failed: select the text instead';
+        }
+        setTimeout(() => {
+          label.textContent = 'Copy IEEE citation';
+          b.classList.remove('done');
+        }, 2400);
+      }),
+    );
+  }
+  document.addEventListener('astro:page-load', initPubs);
+</script>

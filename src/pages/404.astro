@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Motif from '../components/Motif.astro';
+---
+
+<Base title="Page not found">
+  <section class="nf">
+    <Motif kind="flow" seed={7} fade="left" />
+    <div class="wrap inner">
+      <p class="code ui load-fade">Error 404</p>
+      <h1 class="load-rise" style="--i:1">This page has left the domain</h1>
+      <p class="lead load-rise" style="--i:2">
+        The link may be from our old Google Sites address, or the page may have moved. Try one of these instead.
+      </p>
+      <ul class="load-rise" style="--i:3">
+        <li><a class="btn" href="/">Home</a></li>
+        <li><a class="btn btn--ghost" href="/research">Research</a></li>
+        <li><a class="btn btn--ghost" href="/people">People</a></li>
+        <li><a class="btn btn--ghost" href="/events">Events</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    overflow: hidden;
+    min-height: 70vh;
+    display: grid;
+    align-items: center;
+    padding-block: var(--s-9);
+  }
+  .inner {
+    position: relative;
+  }
+  .code {
+    color: var(--c-brass);
+    font-weight: 600;
+  }
+  h1 {
+    max-width: 14ch;
+  }
+  .lead {
+    margin-top: var(--s-5);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    list-style: none;
+    padding: 0;
+    margin: var(--s-6) 0 0;
+  }
+</style>

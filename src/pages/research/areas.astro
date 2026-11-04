@@ -1,0 +1,133 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ResearchTabs from '../../components/ResearchTabs.astro';
+import Motif from '../../components/Motif.astro';
+import Icon from '../../components/Icon.astro';
+
+const areas = (await getCollection('areas')).sort((a, b) => a.data.order - b.data.order);
+const motifFor = (from: number) => (from <= -7 ? 'lattice' : from <= -4 ? 'mesh' : 'flow') as 'lattice' | 'mesh' | 'flow';
+---
+
+<Base title="Focus areas · Research" description="AASML's seven focus areas: CFD, thermofluid systems, FEA, renewable energy, molecular dynamics and DFT, materials modeling, and robotics.">
+  <PageHeader
+    title="Focus areas"
+    lead="The methods behind our work, from single atoms to whole machines. Each area lists the research groups working in it."
+    motif="mesh"
+    seed={14}
+    crumbs={[{ label: 'Research', href: '/research' }]}
+  >
+    <div class="load-rise tabs-wrap" style="--i:2"><ResearchTabs current="areas" /></div>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap">
+      <ul class="areas">
+        {
+          areas.map((a, i) => (
+            <li data-reveal style={`--i:${i % 3}`}>
+              <a class="area" href={`/research/${a.id}`}>
+                <span class="area-visual" style={`--crop:${(i * 17) % 100}% ${(i * 31) % 100}%`}>
+                  {a.data.cover ? (
+                    <Image src={a.data.cover} alt="" width={560} class:list={['area-img', { fig: a.data.cover.format === 'png' }]} />
+                  ) : a.data.topics.find((t) => t.image) ? (
+                    <Image src={a.data.topics.find((t) => t.image)!.image!} alt="" width={560} class:list={['area-img', { fig: a.data.topics.find((t) => t.image)!.image!.format === 'png' }]} />
+                  ) : (
+                    <Motif kind={motifFor(a.data.scale.from)} seed={i * 5 + 1} fade="none" tone="strong" />
+                  )}
+                </span>
+                <h3>{a.data.title}</h3>
+                <p>{a.data.summary}</p>
+                <span class="topics ui">{a.data.topics.map((t) => t.title).join(', ')}</span>
+                <span class="more ui">
+                  Read more <Icon name="arrow" size={16} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tabs-wrap {
+    margin-top: var(--s-6);
+  }
+  .areas {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: var(--s-8) var(--s-6);
+  }
+  .area {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+  .area-visual {
+    position: relative;
+    display: block;
+    /* a cropped piece of the flow clouds behind the linework */
+    background: url('/media/clouds/band.webp') var(--crop, 30% 40%) / 320% auto no-repeat, var(--c-surface);
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--radius-s);
+    background: var(--c-surface);
+    outline: 1px solid var(--c-rule);
+    margin-bottom: var(--s-5);
+  }
+  .area-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease-out);
+  }
+  .area-img.fig {
+    object-fit: contain;
+    padding: var(--s-3);
+    background: #fff;
+  }
+  .area:hover .area-img {
+    transform: scale(1.04);
+  }
+  .area h3 {
+    transition: color var(--d-fast) ease;
+  }
+  .area:hover h3 {
+    color: var(--c-moss);
+  }
+  .area p {
+    margin: var(--s-3) 0;
+    color: var(--c-graphite);
+    font-size: var(--t-base);
+  }
+  .topics {
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+    line-height: 1.5;
+    margin-bottom: var(--s-4);
+  }
+  .more {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--t-sm);
+    font-weight: 550;
+    color: var(--c-forest);
+  }
+  .area:hover .more :global(svg) {
+    transform: translateX(4px);
+  }
+  .more :global(svg) {
+    transition: transform var(--d-med) var(--ease-out);
+  }
+</style>

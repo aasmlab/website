@@ -1,0 +1,336 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import Icon from '../../../components/Icon.astro';
+import { findPerson } from '../../../lib/people';
+import { site } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  const groups = (await getCollection('groups')).sort((a, b) => a.data.order - b.data.order);
+  return groups.map((group, i) => ({
+    params: { group: group.id },
+    props: { group, prev: groups[i - 1], next: groups[i + 1] },
+  }));
+}
+
+interface Props {
+  group: CollectionEntry<'groups'>;
+  prev?: CollectionEntry<'groups'>;
+  next?: CollectionEntry<'groups'>;
+}
+const { group, prev, next } = Astro.props;
+const { Content } = await render(group);
+const people = await getCollection('people');
+const members = people.filter((p) => p.data.groups.some((g) => g.id === group.id));
+const allAreas = await getCollection('areas');
+const areas = group.data.areas.map((r) => allAreas.find((a) => a.id === r.id)).filter((a) => !!a);
+---
+
+<Base title={group.data.title} description={group.data.summary}>
+  <PageHeader
+    title={group.data.title}
+    lead={group.data.summary}
+    motif={group.data.motif}
+    seed={group.data.order * 11}
+    crumbs={[
+      { label: 'Research', href: '/research' },
+      { label: 'Research groups', href: '/research/groups' },
+    ]}
+  >
+    {
+      areas.length > 0 && (
+        <p class="areas load-rise ui" style="--i:2">
+          <span class="areas-k">Focus areas</span>
+          {areas.map((a) => (
+            <a class="glass-pill" href={`/research/${a!.id}`}>
+              {a!.data.title}
+            </a>
+          ))}
+        </p>
+      )
+    }
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap layout">
+      <div class="main">
+        <div class="prose intro" data-reveal><Content /></div>
+
+        {
+          group.data.cover && (
+            <figure class="cover" data-reveal>
+              <Image src={group.data.cover} alt={group.data.coverCaption ?? ''} width={1100} />
+              {group.data.coverCaption && <figcaption>{group.data.coverCaption}</figcaption>}
+            </figure>
+          )
+        }
+
+        {
+          group.data.projects.length > 0 ? (
+            <>
+              <h2 class="h">Projects</h2>
+              <ol class="projects">
+                {group.data.projects.map((p, i) => (
+                  <li class="project" data-reveal>
+                    <h3>{p.title}</h3>
+                    <p>{p.summary}</p>
+                    <dl class="meta ui">
+                      {p.team.length > 0 && (
+                        <div>
+                          <dt>Team</dt>
+                          <dd>
+                            {p.team.map((name, k) => {
+                              const person = findPerson(name, people);
+                              return (
+                                <>
+                                  {person ? <a href={`/people#${person.id}`}>{name}</a> : name}
+                                  {k < p.team.length - 1 ? ', ' : ''}
+                                </>
+                              );
+                            })}
+                          </dd>
+                        </div>
+                      )}
+                      {p.supervisor && (
+                        <div>
+                          <dt>Supervisor</dt>
+                          <dd>
+                            {(() => {
+                              const person = findPerson(p.supervisor!, people);
+                              return person ? <a href={`/people#${person.id}`}>{p.supervisor}</a> : p.supervisor;
+                            })()}
+                          </dd>
+                        </div>
+                      )}
+                      {p.tools.length > 0 && (
+                        <div>
+                          <dt>Tools</dt>
+                          <dd class="tools">
+                            {p.tools.map((t) => (
+                              <span class="tag">{t}</span>
+                            ))}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            <div class="empty" data-reveal>
+              <p>Projects for this group are being planned.</p>
+              <a class="btn" href="/join">Join the lab</a>
+            </div>
+          )
+        }
+      </div>
+
+      <aside class="side">
+        {
+          members.length > 0 && (
+            <div class="side-block">
+              <h2>Members</h2>
+              <ul>
+                {members.map((m) => (
+                  <li>
+                    <a href={`/people#${m.id}`}>{m.data.name}</a>
+                    <span>{m.data.position}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        <div class="side-block">
+          <h2>Get involved</h2>
+          <p>Students who want to work with this group can apply through the lab's general application.</p>
+          <a class="text-link" href={site.applyUrl} target="_blank" rel="noopener">Apply to join <Icon name="external" size={15} /></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <nav class="pager wrap" aria-label="Other research groups">
+    {
+      prev ? (
+        <a href={`/research/groups/${prev.id}`} class="pg">
+          <span class="ui">Previous group</span>
+          {prev.data.short}
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      next && (
+        <a href={`/research/groups/${next.id}`} class="pg next">
+          <span class="ui">Next group</span>
+          {next.data.short}
+        </a>
+      )
+    }
+  </nav>
+</Base>
+
+<style>
+  .areas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin: var(--s-6) 0 0;
+  }
+  .areas-k {
+    margin-right: var(--s-2);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--c-graphite);
+  }
+  .areas a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--s-4);
+    font-size: var(--t-sm);
+    font-weight: 550;
+    color: var(--c-forest-deep);
+    text-decoration: none;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .intro {
+    font-size: var(--t-lg);
+  }
+  .cover {
+    margin: var(--s-6) 0 var(--s-8);
+  }
+  .cover :global(img) {
+    width: 100%;
+    max-height: 30rem;
+    object-fit: cover;
+    border-radius: var(--radius-s);
+  }
+  .h {
+    font-size: var(--t-2xl);
+    margin: var(--s-7) 0 var(--s-5);
+  }
+  .projects {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-ink);
+  }
+  .project {
+    padding-block: var(--s-6);
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .project h3 {
+    font-size: var(--t-xl);
+    margin-bottom: var(--s-3);
+  }
+  .project p {
+    max-width: 64ch;
+  }
+  .meta {
+    display: grid;
+    gap: var(--s-2);
+    margin: var(--s-4) 0 0;
+    font-size: var(--t-sm);
+  }
+  .meta div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: var(--s-3);
+  }
+  .meta dt {
+    color: var(--c-graphite);
+  }
+  .meta dd {
+    margin: 0;
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .empty {
+    padding: var(--s-7) 0;
+    border-top: 1px solid var(--c-ink);
+  }
+  .side {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-5));
+    display: grid;
+    gap: var(--s-7);
+  }
+  .side-block h2 {
+    font-size: var(--t-base);
+    font-stretch: 100%;
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--c-ink);
+    margin-bottom: var(--s-3);
+  }
+  .side-block ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .side-block li {
+    display: grid;
+    padding-block: var(--s-2);
+    border-bottom: 1px solid var(--c-rule);
+    font-family: var(--font-display);
+    font-size: var(--t-sm);
+  }
+  .side-block li a {
+    font-weight: 550;
+    font-size: var(--t-base);
+    text-decoration: none;
+  }
+  .side-block li span {
+    color: var(--c-graphite);
+  }
+  .side-block p {
+    font-size: var(--t-base);
+    color: var(--c-graphite);
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    padding-block: var(--s-7) var(--s-9);
+    border-top: 1px solid var(--c-rule);
+  }
+  .pg {
+    display: grid;
+    gap: var(--s-1);
+    font-family: var(--font-display);
+    font-stretch: 108%;
+    font-size: var(--t-lg);
+    font-weight: 560;
+    text-decoration: none;
+    color: var(--c-forest-deep);
+  }
+  .pg span {
+    font-size: var(--t-sm);
+    font-weight: 400;
+    color: var(--c-graphite);
+  }
+  .next {
+    text-align: right;
+  }
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+    }
+  }
+</style>

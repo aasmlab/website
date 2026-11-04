@@ -1,0 +1,623 @@
+# Pages CMS: the form-based editor for this site (https://app.pagescms.org).
+#
+# Sign in there with GitHub and open this repository. Every section below becomes a menu item
+# with a form; saving a form commits the change to GitHub, and the site rebuilds itself in a few
+# minutes. The fields mirror the rules in src/content.config.ts, which the build checks.
+
+media:
+  - name: people_photos
+    label: People photos
+    input: src/content/people/photos
+    output: ./photos
+    categories: [image]
+  - name: event_images
+    label: Event images
+    input: src/content/events/img
+    output: ./img
+    categories: [image]
+  - name: blog_images
+    label: Blog images
+    input: src/content/blog/img
+    output: ./img
+    categories: [image]
+  - name: group_images
+    label: Research group images
+    input: src/content/groups/img
+    output: ./img
+    categories: [image]
+  - name: area_images
+    label: Focus area images
+    input: src/content/areas/img
+    output: ./img
+    categories: [image]
+  # Photos uploaded here appear on /gallery; the file name is the caption (see the handbook)
+  - name: gallery
+    label: Gallery photos
+    input: src/assets/gallery
+    output: /gallery
+    categories: [image]
+
+content:
+  # ---------------------------------------------------------------- People
+  - name: people
+    label: People
+    type: collection
+    path: src/content/people
+    format: yaml-frontmatter
+    exclude: [photos]
+    filename:
+      template: "{name}.md"
+      field: create
+    view:
+      fields: [name, role, batch, current]
+      primary: name
+      sort: [batch, name]
+      default:
+        sort: batch
+        order: asc
+    fields:
+      - name: name
+        label: Full name
+        type: string
+        required: true
+      - name: role
+        label: Role in the lab
+        type: select
+        required: true
+        description: Mentors and admins appear on their own pages and in different colours on the tree.
+        options:
+          values:
+            - { name: mentor, label: Mentor }
+            - { name: admin, label: Admin }
+      - name: batch
+        label: AUST batch
+        type: number
+        required: true
+        description: "Mechanical Engineering batch number, e.g. 27. The academic tree is built from this."
+      - name: position
+        label: Position
+        type: string
+        description: 'e.g. "PhD student, Virginia Tech" or "Lecturer, Mechanical Engineering, AUST"'
+      - name: current
+        label: Institution abroad
+        type: string
+        description: For members studying or working abroad. Must match an entry in "Map institutions" exactly, or they get no marker on the map.
+      - name: country
+        label: Country
+        type: string
+      - name: photo
+        label: Photo
+        type: image
+        description: "Optional. A 4:5 portrait. (A photo uploaded to the photos folder with the same name as this person's file is used automatically.)"
+        options:
+          media: people_photos
+          rename: true
+      - name: email
+        label: Email
+        type: string
+      - name: linkedin
+        label: LinkedIn link
+        type: string
+      - name: scholar
+        label: Google Scholar link
+        type: string
+      - name: researchgate
+        label: ResearchGate link
+        type: string
+      - name: website
+        label: Personal website
+        type: string
+      - name: groups
+        label: Research groups
+        type: reference
+        list: true
+        description: The groups this person works in; they will be listed on each group's page.
+        options:
+          collection: research_groups
+          value: "{path}"
+          label: "{title}"
+      - name: order
+        label: Order within the batch
+        type: number
+        description: Lower numbers are listed first among people of the same batch. Leave blank if it does not matter.
+
+  # ---------------------------------------------------------------- Events
+  - name: events
+    label: Events
+    type: collection
+    path: src/content/events
+    format: yaml-frontmatter
+    exclude: [img]
+    filename:
+      template: "{title}.md"
+      field: create
+    view:
+      fields: [title, kind, date]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: kind
+        label: Kind of event
+        type: select
+        required: true
+        options:
+          values: [Webinar, Webinar series, Workshop, Training programme, Competition, Seminar, Talk]
+      - name: summary
+        label: Short summary
+        type: text
+        required: true
+        description: One or two sentences, shown on event cards.
+      - name: date
+        label: Date
+        type: date
+        description: Leave blank if the date is not fixed yet (and tick "Coming soon").
+        options:
+          format: yyyy-MM-dd
+      - name: endDate
+        label: End date
+        type: date
+        description: Only for events that run over several days.
+        options:
+          format: yyyy-MM-dd
+      - name: soon
+        label: Coming soon (date not fixed yet)
+        type: boolean
+      - name: open
+        label: Registration open now
+        type: boolean
+      - name: register
+        label: Registration link
+        type: string
+      - name: recording
+        label: Recording link (YouTube, after the event)
+        type: string
+      - name: post
+        label: Facebook or LinkedIn post link
+        type: string
+      - name: series
+        label: Series name
+        type: string
+      - name: featured
+        label: Feature on the home page
+        type: boolean
+      - name: page
+        label: Give this event its own page
+        type: boolean
+        default: true
+      - name: cover
+        label: Cover image
+        type: image
+        options:
+          media: event_images
+          rename: true
+      - name: speakers
+        label: Speakers
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{name}"
+        fields:
+          - name: name
+            label: Name
+            type: string
+            required: true
+          - name: role
+            label: Role and institution
+            type: string
+            required: true
+          - name: date
+            label: Date of their talk
+            type: date
+            options:
+              format: yyyy-MM-dd
+          - name: topic
+            label: Talk title
+            type: string
+          - name: photo
+            label: Photo
+            type: image
+            options:
+              media: event_images
+              rename: true
+      - name: body
+        label: Full description
+        type: rich-text
+        options:
+          format: markdown
+          media: event_images
+
+  # ---------------------------------------------------------------- Blog
+  - name: blog
+    label: Blog posts
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    exclude: [img]
+    filename:
+      template: "{title}.md"
+      field: create
+    view:
+      fields: [title, author, date]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: summary
+        label: Short summary
+        type: text
+        required: true
+      - name: date
+        label: Date
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: author
+        label: Author
+        type: string
+      - name: authorNote
+        label: About the author
+        type: string
+        description: 'e.g. "ME 24th batch, AUST"'
+      - name: topic
+        label: Topic
+        type: string
+        required: true
+      - name: cover
+        label: Cover image
+        type: image
+        options:
+          media: blog_images
+          rename: true
+      - name: coverAlt
+        label: Cover image description
+        type: string
+        description: Describe the picture in a sentence, for readers who cannot see it.
+      - name: order
+        label: Order
+        type: number
+        description: Lower numbers are listed first. Leave blank to sort by date.
+      - name: body
+        label: Post
+        type: rich-text
+        options:
+          format: markdown
+          media: blog_images
+
+  # ---------------------------------------------------------------- Research
+  - name: research_groups
+    label: Research groups
+    type: collection
+    path: src/content/groups
+    format: yaml-frontmatter
+    exclude: [img]
+    filename:
+      template: "{short}.md"
+      field: create
+    view:
+      fields: [title, order]
+      primary: title
+      sort: [order, title]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: Full name
+        type: string
+        required: true
+      - name: short
+        label: Short name
+        type: string
+        required: true
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+      - name: order
+        label: Order
+        type: number
+        required: true
+      - name: motif
+        label: Pattern on its card
+        type: select
+        options:
+          values: [flow, mesh, lattice]
+      - name: areas
+        label: Focus areas
+        type: reference
+        list: true
+        options:
+          collection: focus_areas
+          value: "{path}"
+          label: "{title}"
+      - name: cover
+        label: Cover image
+        type: image
+        options:
+          media: group_images
+          rename: true
+      - name: coverCaption
+        label: Cover caption
+        type: string
+      - name: projects
+        label: Projects
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        description: Each project here also counts towards the "ongoing projects" dial on the Research page.
+        fields:
+          - name: title
+            label: Project title
+            type: string
+            required: true
+          - name: summary
+            label: Summary
+            type: text
+            required: true
+          - name: team
+            label: Team members
+            type: string
+            list: true
+            description: One name per line. Names written exactly as on the People page become links.
+          - name: supervisor
+            label: Supervisor
+            type: string
+            description: Written exactly as on the People page.
+          - name: image
+            label: Image
+            type: image
+            options:
+              media: group_images
+              rename: true
+          - name: tools
+            label: Software and tools
+            type: string
+            list: true
+      - name: body
+        label: About the group
+        type: rich-text
+        options:
+          format: markdown
+          media: group_images
+
+  - name: focus_areas
+    label: Research focus areas
+    type: collection
+    path: src/content/areas
+    format: yaml-frontmatter
+    exclude: [img]
+    filename:
+      template: "{title}.md"
+      field: create
+    view:
+      fields: [title, order]
+      primary: title
+      sort: [order, title]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: short
+        label: Short name
+        type: string
+        required: true
+      - name: order
+        label: Order
+        type: number
+        required: true
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+      - name: scale
+        label: Length scales covered
+        type: object
+        description: Powers of ten in metres, e.g. from -9 (nanometres) to 0 (metres). Used by the scale chart.
+        fields:
+          - name: from
+            label: From (power of ten)
+            type: number
+            required: true
+          - name: to
+            label: To (power of ten)
+            type: number
+            required: true
+      - name: cover
+        label: Cover image
+        type: image
+        options:
+          media: area_images
+          rename: true
+      - name: topics
+        label: Topics
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: text
+            label: Text
+            type: text
+            required: true
+          - name: image
+            label: Image
+            type: image
+            options:
+              media: area_images
+              rename: true
+          - name: caption
+            label: Image caption
+            type: string
+          - name: source
+            label: Image source link
+            type: string
+      - name: body
+        label: Page text
+        type: rich-text
+        options:
+          format: markdown
+          media: area_images
+
+  # ---------------------------------------------------------------- Lists
+  - name: publications
+    label: Publications
+    type: file
+    path: src/content/publications.yaml
+    format: yaml
+    list: true
+    fields:
+      - name: id
+        label: Short unique key
+        type: string
+        required: true
+        description: 'Lower case with dashes, e.g. "ifraj-2025-fidget-spinner" (first author, year, a word).'
+      - name: authors
+        label: Authors
+        type: string
+        list: true
+        required: true
+        description: One author per line, e.g. "N. F. Ifraj".
+      - name: title
+        label: Title
+        type: text
+        required: true
+      - name: venue
+        label: Journal or conference
+        type: string
+        required: true
+      - name: year
+        label: Year
+        type: number
+        required: true
+      - name: volume
+        label: Volume
+        type: string
+      - name: issue
+        label: Issue
+        type: string
+      - name: pages
+        label: Pages or article number
+        type: string
+      - name: doi
+        label: DOI
+        type: string
+        description: 'Just the DOI, e.g. "10.1016/j.icheatmasstransfer.2025.108512".'
+      - name: url
+        label: Link (if there is no DOI)
+        type: string
+      - name: type
+        label: Type
+        type: select
+        options:
+          values: [Journal article, Conference paper, Book chapter, Preprint]
+      - name: area
+        label: Focus area
+        type: string
+        description: The title of a research focus area, exactly as written there.
+
+  - name: resources
+    label: Resources (guides, videos, documents)
+    type: file
+    path: src/content/resources.yaml
+    format: yaml
+    list: true
+    fields:
+      - name: id
+        label: Short unique key
+        type: string
+        required: true
+        description: Lower case with dashes, e.g. "openfoam-beginners-guide".
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: text
+        label: Description
+        type: text
+        required: true
+      - name: href
+        label: Link
+        type: string
+        required: true
+      - name: kind
+        label: Kind
+        type: string
+        required: true
+        description: 'Shown above the title, e.g. "Video", "PDF", "Google Drive folder".'
+      - name: folders
+        label: Folders
+        type: select
+        required: true
+        description: Which Resources folder(s) it appears in.
+        options:
+          multiple: true
+          values:
+            - { name: guides, label: Guides }
+            - { name: videos, label: Videos }
+            - { name: higher-study, label: Higher study }
+
+  - name: institutions
+    label: Map institutions
+    type: file
+    path: src/content/institutions.yaml
+    format: yaml
+    list: true
+    fields:
+      - name: id
+        label: Institution name
+        type: string
+        required: true
+        description: Exactly as written in people's "Institution abroad" field.
+      - name: city
+        label: City
+        type: string
+        required: true
+      - name: country
+        label: Country
+        type: string
+        required: true
+      - name: lat
+        label: Latitude
+        type: number
+        required: true
+        description: Decimal degrees. On Google Maps, right-click the campus; the first number is the latitude.
+      - name: lng
+        label: Longitude
+        type: number
+        required: true
+        description: The second number (negative for the Americas).
+      - name: label
+        label: Label position
+        type: select
+        description: Where the name sits beside its marker; change it if labels overlap.
+        options:
+          values:
+            - { name: ne, label: Above right }
+            - { name: nw, label: Above left }
+            - { name: se, label: Below right }
+            - { name: sw, label: Below left }

@@ -1,0 +1,53 @@
+---
+/** Tabs linking the Research pages: the overview, research groups and focus areas. */
+import { getCollection } from 'astro:content';
+
+interface Props {
+  current: 'overview' | 'groups' | 'areas';
+}
+const { current } = Astro.props;
+const groups = (await getCollection('groups')).length;
+const areas = (await getCollection('areas')).length;
+const tabs = [
+  { key: 'overview', label: 'Overview', href: '/research' },
+  { key: 'groups', label: 'Research groups', href: '/research/groups', count: groups },
+  { key: 'areas', label: 'Focus areas', href: '/research/areas', count: areas },
+] as const;
+---
+
+<nav class="tabs ui" aria-label="Research pages">
+  {
+    tabs.map((t) => (
+      <a class="glass-pill" href={t.href} aria-current={t.key === current ? 'page' : undefined}>
+        {t.label}
+        {'count' in t && <span class="n">{t.count}</span>}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    font-size: var(--t-sm);
+    font-weight: 550;
+    color: var(--c-forest-deep);
+    text-decoration: none;
+  }
+  .tabs a[aria-current='page'] {
+    color: var(--c-paper);
+  }
+  .n {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.6;
+  }
+</style>

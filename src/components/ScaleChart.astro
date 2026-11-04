@@ -1,0 +1,256 @@
+---
+/**
+ * Research areas placed on a logarithmic length axis, from atoms to wind turbines.
+ * Bar extents come from each area's `scale` field in src/content/areas.
+ */
+import { getCollection } from 'astro:content';
+
+const MIN = -10;
+const MAX = 2;
+const pos = (e: number) => ((e - MIN) / (MAX - MIN)) * 100;
+
+const areas = (await getCollection('areas')).sort((a, b) => a.data.scale.from - b.data.scale.from || a.data.scale.to - b.data.scale.to);
+
+const ticks = Array.from({ length: MAX - MIN + 1 }, (_, i) => MIN + i);
+const tickLabel: Record<number, string> = { [-10]: '0.1 nm', [-9]: '1 nm', [-6]: '1 µm', [-3]: '1 mm', [0]: '1 m', [2]: '100 m' };
+const refs = [
+  { e: -10, label: 'Atom' },
+  { e: -8, label: 'Protein' },
+  { e: -6, label: 'Bacterium' },
+  { e: -4.1, label: 'Human hair' },
+  { e: -2.7, label: 'Raindrop' },
+  { e: -1, label: 'Heat sink' },
+  { e: 2, label: 'Wind turbine' },
+];
+const sup = (n: number) => String(n).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
+---
+
+<figure class="scale" data-reveal>
+
+  <div class="chart">
+    <div class="refs" aria-hidden="true">
+      {
+        refs.map((r) => (
+          <span class="ref" style={`left:${pos(r.e)}%`}>
+            {r.label}
+          </span>
+        ))
+      }
+    </div>
+
+    <ul class="rows" aria-label="Research areas by length scale">
+      {
+        areas.map((a, i) => (
+          <li class="row" style={`--i:${i}`}>
+            <a href={`/research/${a.id}`} class="name">
+              {a.data.title}
+            </a>
+            <span class="track">
+              <span
+                class="bar"
+                style={`left:${pos(a.data.scale.from)}%;width:${pos(a.data.scale.to) - pos(a.data.scale.from)}%`}
+              />
+            </span>
+            <span class="sr-only">
+              from 10{sup(a.data.scale.from)} to 10{sup(a.data.scale.to)} metres
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="axis" aria-hidden="true">
+      {
+        ticks.map((t) => (
+          <span class:list={['tick', { major: tickLabel[t] }]} style={`left:${pos(t)}%`}>
+            {tickLabel[t] && <span class="tl">{tickLabel[t]}</span>}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+  <figcaption>
+    Length scales our research areas cover, on a logarithmic axis in metres. Each step is a factor of ten.
+  </figcaption>
+</figure>
+
+<style>
+  .scale {
+    position: relative;
+    padding: var(--s-6) 0 0;
+  }
+  .bg {
+    position: absolute;
+    inset: -2rem calc(var(--gutter) * -1) 3rem;
+    opacity: 0.8;
+  }
+  .chart {
+    position: relative;
+    --label: 15rem;
+  }
+  .refs {
+    position: relative;
+    height: 2.5rem;
+    margin-left: var(--label);
+    border-bottom: 1px dashed var(--c-rule-strong);
+    margin-bottom: var(--s-3);
+  }
+  .ref {
+    position: absolute;
+    bottom: 0.4rem;
+    transform: translateX(-50%);
+    font-family: var(--font-display);
+    font-size: var(--t-xs);
+    color: var(--c-graphite);
+    white-space: nowrap;
+  }
+  .ref::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 0.4rem);
+    width: 1px;
+    height: 0.45rem;
+    background: var(--c-rule-strong);
+  }
+  .ref:first-child {
+    transform: none;
+  }
+  .ref:first-child::after {
+    left: 0;
+  }
+  .ref:last-child {
+    transform: translateX(-100%);
+  }
+  .ref:last-child::after {
+    left: 100%;
+  }
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: var(--label) 1fr;
+    align-items: center;
+    min-height: 48px;
+    border-bottom: 1px solid color-mix(in srgb, var(--c-rule) 70%, transparent);
+  }
+  .name {
+    font-family: var(--font-display);
+    font-stretch: 104%;
+    font-weight: 550;
+    font-size: var(--t-base);
+    color: var(--c-forest-deep);
+    text-decoration: none;
+    padding-right: var(--s-4);
+    line-height: 1.25;
+    padding-block: var(--s-2);
+  }
+  .track {
+    position: relative;
+    height: 100%;
+    min-height: 48px;
+    display: block;
+  }
+  .bar {
+    position: absolute;
+    top: 50%;
+    height: 12px;
+    margin-top: -6px;
+    border-radius: 6px;
+    background: var(--c-forest);
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 1100ms var(--ease-out), background-color var(--d-fast) ease;
+    transition-delay: calc(200ms + var(--i) * 90ms);
+  }
+  .bar::before,
+  .bar::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    bottom: -5px;
+    width: 1.5px;
+    background: var(--c-forest);
+  }
+  .bar::before {
+    left: 0;
+  }
+  .bar::after {
+    right: 0;
+  }
+  .is-in .bar,
+  :global(html:not(.js)) .bar {
+    transform: none;
+  }
+  .row:hover .bar,
+  .row:focus-within .bar {
+    background: var(--c-brass);
+  }
+  .row:hover .name,
+  .name:focus-visible {
+    color: var(--c-brass);
+  }
+  .axis {
+    position: relative;
+    height: 2.75rem;
+    margin-left: var(--label);
+    border-top: 1px solid var(--c-ink);
+  }
+  .tick {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 6px;
+    background: var(--c-ink);
+  }
+  .tick.major {
+    height: 10px;
+  }
+  .tl {
+    position: absolute;
+    top: 14px;
+    left: 0;
+    transform: translateX(-50%);
+    font-family: var(--font-display);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--c-ink);
+    white-space: nowrap;
+  }
+  .tick:first-child .tl {
+    transform: none;
+  }
+  .tick:last-child .tl {
+    transform: translateX(-100%);
+  }
+  figcaption {
+    position: relative;
+    margin-top: var(--s-4);
+  }
+
+  @media (max-width: 760px) {
+    .chart {
+      --label: 0rem;
+    }
+    .row {
+      grid-template-columns: 1fr;
+      padding-top: var(--s-2);
+    }
+    .name {
+      padding-block: 0;
+    }
+    .track {
+      min-height: 28px;
+    }
+    .refs {
+      display: none;
+    }
+    .tick:not(.major) .tl,
+    .tick:nth-child(2) .tl {
+      display: none;
+    }
+  }
+</style>

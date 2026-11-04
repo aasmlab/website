@@ -1,0 +1,120 @@
+---
+/**
+ * The page's background field, fixed behind all content.
+ * At the top and bottom of a page the flow clouds (continuum) are at full strength; as the
+ * visitor scrolls into the middle they thin out and an atomic lattice (molecular dynamics)
+ * fades in, then the clouds return near the end: from the continuum to the atom and back.
+ */
+import FlowClouds from './FlowClouds.astro';
+---
+
+<div class="field" data-field aria-hidden="true">
+  <div class="layer clouds-layer" data-field-clouds>
+    <FlowClouds name="hero" period={14} />
+  </div>
+  <canvas class="layer lattice-layer" data-lattice></canvas>
+</div>
+
+<style>
+  .field {
+    --cloud: 1;
+    --atoms: 0;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .clouds-layer {
+    opacity: var(--cloud);
+  }
+  .lattice-layer {
+    opacity: var(--atoms);
+    /* keep the middle of the screen, where text sits, quieter than the edges */
+    -webkit-mask-image: radial-gradient(ellipse 50% 60% at 50% 50%, rgb(0 0 0 / 0.2), #000 100%);
+    mask-image: radial-gradient(ellipse 50% 60% at 50% 50%, rgb(0 0 0 / 0.2), #000 100%);
+  }
+</style>
+
+<script>
+  import { createCrystal } from '../scripts/crystal';
+
+  let cleanup: (() => void) | undefined;
+
+  function initField() {
+    cleanup?.();
+    const field = document.querySelector<HTMLElement>('[data-field]');
+    const canvas = field?.querySelector<HTMLCanvasElement>('[data-lattice]');
+    const cloudsLayer = field?.querySelector<HTMLElement>('[data-field-clouds]');
+    if (!field || !canvas || !cloudsLayer) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Scroll position -> cloud and lattice strength
+    const smooth = (x: number) => {
+      const t = Math.min(1, Math.max(0, x));
+      return t * t * (3 - 2 * t);
+    };
+    let cloud = 1;
+    let atoms = 0;
+    const update = () => {
+      const vh = window.innerHeight;
+      const y = window.scrollY;
+      const span = vh * 1.1;
+      // The clouds return as the closing sections arrive: full strength once the footer's
+      // top edge has risen to 60% of the screen (the footer itself is opaque).
+      const footer = document.querySelector<HTMLElement>('.site-footer');
+      const end = footer ? footer.offsetTop - vh * 0.6 : document.documentElement.scrollHeight - vh;
+      const fromTop = 1 - smooth(y / span);
+      const fromBottom = 1 - smooth((end - y) / span);
+      cloud = Math.max(0.06, fromTop, fromBottom);
+      atoms = (1 - cloud) * 0.6;
+      field.style.setProperty('--cloud', cloud.toFixed(3));
+      field.style.setProperty('--atoms', atoms.toFixed(3));
+      cloudsLayer.toggleAttribute('data-idle', cloud < 0.08);
+    };
+
+    // FCC crystal rendered like an MD visualisation (see src/scripts/crystal.ts)
+    const crystal = createCrystal(canvas);
+    const build = () => crystal.build();
+    const scrollFrac = () => window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const draw = (t: number) => crystal.draw(t, scrollFrac(), reduce);
+
+    build();
+    update();
+    let raf = 0;
+    let last = 0;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      if (atoms < 0.02 || document.hidden) return;
+      if (now - last < 66) return; // 15 fps is plenty for a slow turn and gentle shimmer
+      last = now;
+      draw(now / 1000);
+    };
+    const onScroll = () => {
+      update();
+      if (reduce) draw(0);
+    };
+    const onResize = () => {
+      build();
+      update();
+      draw(performance.now() / 1000);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    if (reduce) draw(0);
+    else raf = requestAnimationFrame(loop);
+
+    cleanup = () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
+  }
+
+  document.addEventListener('astro:page-load', initField);
+</script>

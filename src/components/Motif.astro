@@ -1,0 +1,57 @@
+---
+/**
+ * Decorative background linework. `kind` picks the scale it represents:
+ * flow (streamlines), mesh (computational grid), lattice (atoms), contours (isotherms).
+ * The drawing itself is a cached SVG file from src/pages/motifs.
+ */
+interface Props {
+  kind: 'flow' | 'mesh' | 'lattice' | 'contours';
+  seed?: number;
+  tone?: 'light' | 'dark' | 'strong';
+  class?: string;
+  /** Fade the linework out towards this side so text can sit on the other */
+  fade?: 'left' | 'right' | 'bottom' | 'none';
+  /** Set true for motifs in the first screen */
+  eager?: boolean;
+}
+
+const { kind, seed = 5, tone = 'light', class: className, fade = 'left', eager = false } = Astro.props;
+const src = `/motifs/${kind}-${Math.abs(seed) % 12}-${tone}.svg`;
+---
+
+<img
+  class:list={['motif', `fade-${fade}`, className]}
+  src={src}
+  alt=""
+  aria-hidden="true"
+  width="1200"
+  height="600"
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/>
+
+<style>
+  .motif {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+  }
+  .fade-left {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.55) 45%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.55) 45%, #000 100%);
+  }
+  .fade-right {
+    -webkit-mask-image: linear-gradient(270deg, transparent 0%, rgb(0 0 0 / 0.55) 45%, #000 100%);
+    mask-image: linear-gradient(270deg, transparent 0%, rgb(0 0 0 / 0.55) 45%, #000 100%);
+  }
+  .fade-bottom {
+    -webkit-mask-image: linear-gradient(0deg, transparent 0%, rgb(0 0 0 / 0.55) 45%, #000 100%);
+    mask-image: linear-gradient(0deg, transparent 0%, rgb(0 0 0 / 0.55) 45%, #000 100%);
+  }
+</style>

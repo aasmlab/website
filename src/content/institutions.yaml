@@ -1,0 +1,39 @@
+# Where AASML members are now, for the map on the People page.
+# `id` must match the `current` field in a person's file exactly.
+# `label` places the name beside the marker: ne, nw, se or sw (move it if labels overlap).
+# Coordinates are in decimal degrees (look them up on any map site).
+
+- id: Virginia Tech
+  city: Blacksburg, Virginia
+  country: USA
+  lat: 37.2296
+  lng: -80.4139
+  label: se
+
+- id: Iowa State University
+  city: Ames, Iowa
+  country: USA
+  lat: 42.0267
+  lng: -93.6465
+  label: nw
+
+- id: University of Mississippi
+  city: Oxford, Mississippi
+  country: USA
+  lat: 34.3647
+  lng: -89.5384
+  label: sw
+
+- id: University of Prince Edward Island
+  city: Charlottetown, Prince Edward Island
+  country: Canada
+  lat: 46.2565
+  lng: -63.1394
+  label: ne
+
+- id: Otto-von-Guericke-Universität Magdeburg
+  city: Magdeburg
+  country: Germany
+  lat: 52.1397
+  lng: 11.6466
+  label: ne

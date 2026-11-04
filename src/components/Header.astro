@@ -1,0 +1,282 @@
+---
+import { Image } from 'astro:assets';
+import wordmark from '../assets/aasml-wordmark.png';
+import Icon from './Icon.astro';
+import { nav, site } from '../lib/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => path === href || path.startsWith(href + '/') || (href === '/resources' && path.startsWith('/blog'));
+---
+
+<header class="site-header" data-header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label={`${site.short}, ${site.name}: home`}>
+      <Image src={wordmark} alt="" width={150} height={29} loading="eager" class="brand-mark" />
+      <span class="brand-text" aria-hidden="true">
+        <span>Applied Simulation</span>
+        <span>and Modeling Lab</span>
+      </span>
+    </a>
+
+    <nav class="primary" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="btn join" href="/join">Join the lab</a>
+    </nav>
+
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+      <span class="menu-label">Menu</span>
+      <Icon name="menu" size={22} class="i-open" />
+      <Icon name="close" size={22} class="i-close" />
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" data-menu hidden>
+    <nav aria-label="Main">
+      <ul>
+        {
+          [...nav, { label: 'Join the lab', href: '/join' }].map((item, i) => (
+            <li style={`--i:${i}`}>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <p class="mobile-meta ui">
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+    </p>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: linear-gradient(180deg, rgb(246 247 243 / 0.78) 0%, rgb(242 244 240 / 0.86) 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color var(--d-med) ease,
+      box-shadow var(--d-med) ease;
+  }
+  /* once the page scrolls under it, the glass shows its lower rim */
+  .site-header[data-scrolled] {
+    border-bottom-color: rgb(11 77 44 / 0.1);
+    box-shadow:
+      inset 0 -1px 0 rgb(255 255 255 / 0.7),
+      0 12px 28px -24px rgb(4 28 16 / 0.45);
+  }
+  .bar {
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    text-decoration: none;
+    color: var(--c-forest-deep);
+    flex: none;
+  }
+  .brand-mark {
+    width: 132px;
+    height: auto;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-display);
+    font-stretch: 92%;
+    font-size: 0.78rem;
+    font-weight: 560;
+    line-height: 1.15;
+    padding-left: var(--s-3);
+    border-left: 1px solid var(--c-rule-strong);
+    color: var(--c-forest);
+  }
+
+  .primary {
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+  }
+  .primary ul {
+    display: flex;
+    gap: clamp(0.75rem, 1.6vw, 1.75rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .primary ul a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-stretch: 100%;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--c-ink);
+    text-decoration: none;
+  }
+  .primary ul a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    height: 1.5px;
+    background: var(--c-forest);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-med) var(--ease-out);
+  }
+  .primary ul a:hover {
+    color: var(--c-forest);
+  }
+  .primary ul a:hover::after,
+  .primary ul a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+  .primary ul a[aria-current='page'] {
+    color: var(--c-forest);
+  }
+  .join {
+    min-height: 42px;
+    padding-inline: calc(var(--s-4) + 0.6rem) var(--s-4);
+    font-size: 0.92rem;
+  }
+  /* the hover dot, moved in to suit the tighter padding */
+  .join :global(.btn-dot) {
+    left: 0.8rem;
+  }
+
+  .menu-btn {
+    display: none;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 var(--s-3);
+    margin-right: calc(var(--s-3) * -1);
+    background: none;
+    border: 0;
+    color: var(--c-forest-deep);
+    font-family: var(--font-display);
+    font-size: var(--t-base);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .menu-btn :global(.i-close),
+  .menu-btn[aria-expanded='true'] :global(.i-open) {
+    display: none;
+  }
+  .menu-btn[aria-expanded='true'] :global(.i-close) {
+    display: block;
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: var(--header-h) 0 0 0;
+    background: var(--bg);
+    padding: var(--s-6) var(--gutter);
+    overflow-y: auto;
+    z-index: var(--z-menu);
+    border-top: 1px solid var(--c-rule);
+  }
+  .mobile-menu ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .mobile-menu li {
+    border-bottom: 1px solid var(--c-rule);
+    animation: rise 500ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 40ms);
+  }
+  .mobile-menu a {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-size: var(--t-xl);
+    font-weight: 560;
+    color: var(--c-forest-deep);
+    text-decoration: none;
+  }
+  .mobile-menu a[aria-current='page'] {
+    color: var(--c-moss);
+  }
+  .mobile-meta {
+    margin-top: var(--s-6);
+  }
+  .mobile-meta a {
+    min-height: 44px;
+    font-size: var(--t-base);
+    font-stretch: 100%;
+    font-weight: 500;
+    color: var(--c-moss);
+  }
+
+  @media (max-width: 1080px) {
+    .primary {
+      display: none;
+    }
+    .menu-btn {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 420px) {
+    .brand-text {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const onScroll = () =>
+    document.querySelector('[data-header]')?.toggleAttribute('data-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  function initHeader() {
+    const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+    const menu = document.querySelector<HTMLElement>('[data-menu]');
+    onScroll();
+    document.documentElement.style.overflow = '';
+    if (!btn || !menu) return;
+
+    const setOpen = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      if (open) menu.querySelector('a')?.focus();
+    };
+    btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  }
+  document.addEventListener('astro:page-load', initHeader);
+</script>

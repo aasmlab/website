@@ -1,0 +1,397 @@
+---
+/**
+ * Home hero: a simulation playing in a viewer window, annotated like a figure.
+ * The callouts follow the physics: their paths were tracked from the video frames and
+ * fitted with smooth curves (x(t) quadratic, y(t) linear, in fractions of the frame).
+ * To swap the video, replace public/media/hero-density.* and re-fit `tracks` (or remove them).
+ */
+import Icon from './Icon.astro';
+
+const tracks = [
+  { id: 'front', label: 'Shock front', dir: 'up', t0: 0.8, t1: 6.8, x: [-0.00119, 0.11615, 0.20531], y: [0, 0.196] },
+  { id: 'core', label: 'Shocked interface', dir: 'down', t0: 1.2, t1: 5.0, x: [0.0041, 0.11155, 0.08293], y: [-0.00146, 0.50171] },
+  { id: 'tail', label: 'RMI mushroom roll-up', dir: 'down', t0: 2.2, t1: 6.8, x: [-0.00037, 0.05355, 0.09167], y: [-0.02489, 0.49766] },
+];
+
+// Colour map sampled from the original ParaView legend (density 2.3 to 36)
+const stops = ['#17fffd', '#12c6fb', '#0e73fa', '#091cf5', '#05007a', '#f1160a', '#f16905', '#f7be09', '#ffff91'];
+const rhoMin = 2.3;
+const rhoMax = 36;
+const ticks = [5, 10, 15, 20, 25, 30, 35];
+const tickPos = (v: number) => ((v - rhoMin) / (rhoMax - rhoMin)) * 100;
+---
+
+<figure class="viewer" data-sim={JSON.stringify(tracks)}>
+  <div class="bar ui">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="title">Richtmyer–Meshkov instability</span>
+    <span class="sub">density ρ</span>
+    <span class="spacer"></span>
+    <span class="clock" aria-hidden="true" data-clock>0%</span>
+    <button type="button" class="ctrl" data-toggle aria-label="Pause simulation">
+      <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+      <Icon name="play" size={18} class="i-play" />
+    </button>
+  </div>
+
+  <div class="stage" data-stage>
+    <video
+      data-video
+      muted
+      loop
+      playsinline
+      preload="auto"
+      poster="/media/hero-density-poster.jpg"
+      width="1440"
+      height="476"
+      aria-label="AASML simulation of the Richtmyer–Meshkov instability, coloured by density"
+    >
+      <source src="/media/hero-density.webm" type="video/webm" />
+      <source src="/media/hero-density.mp4" type="video/mp4" />
+    </video>
+
+    {
+      tracks.map((t) => (
+        <div class:list={['note', `dir-${t.dir}`]} data-note={t.id} aria-hidden="true">
+          <span class="mark" />
+          <span class="leader" />
+          <span class="tag ui">{t.label}</span>
+        </div>
+      ))
+    }
+
+    <svg class="axes" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M6 34H30M6 34V10" />
+      <path d="M26 30l4 4-4 4M2 14l4-4 4 4" />
+      <text x="33" y="37">x</text>
+      <text x="3" y="7">y</text>
+    </svg>
+    <div class="progress" aria-hidden="true"><span data-progress></span></div>
+  </div>
+
+  <div class="legend ui">
+    <span class="lg-label">ρ</span>
+    <div class="cbar">
+      <span class="ramp" style={`background:linear-gradient(90deg, ${stops.join(', ')})`}></span>
+      <span class="ticks">
+        {ticks.map((v) => <span style={`left:${tickPos(v)}%`}>{v}</span>)}
+      </span>
+    </div>
+    <figcaption>
+      <strong>Richtmyer–Meshkov instability (RMI)</strong>, simulated at AASML. A shock wave crosses a perturbed
+      interface between gases of different density; the impulse makes the perturbation grow and roll up into
+      mushroom-shaped vortices.
+    </figcaption>
+  </div>
+</figure>
+
+<style>
+  .viewer {
+    position: relative;
+    margin: 0;
+    border-radius: 12px;
+    background: var(--c-forest-night);
+    border: 1px solid #0c3a22;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.6) inset,
+      0 30px 60px -30px rgb(4 28 16 / 0.55),
+      0 12px 24px -16px rgb(4 28 16 / 0.35);
+    overflow: hidden;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    height: 44px;
+    padding: 0 var(--s-2) 0 var(--s-4);
+    color: var(--c-sage);
+    font-size: var(--t-sm);
+    border-bottom: 1px solid rgb(159 188 170 / 0.15);
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgb(159 188 170 / 0.45);
+  }
+  .title {
+    color: var(--c-paper);
+    font-weight: 500;
+  }
+  .sub {
+    color: var(--c-sage);
+  }
+  .spacer {
+    flex: 1;
+  }
+  .clock {
+    font-variant-numeric: tabular-nums;
+    min-width: 3.5ch;
+    text-align: right;
+  }
+  .ctrl {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--c-paper);
+    cursor: pointer;
+    transition: background-color var(--d-fast) ease;
+  }
+  .ctrl:hover {
+    background: rgb(159 188 170 / 0.15);
+  }
+  .ctrl :global(.i-play),
+  .viewer.paused .i-pause {
+    display: none;
+  }
+  .viewer.paused .ctrl :global(.i-play) {
+    display: block;
+  }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 1440 / 476;
+    background: #12a3b9 url('/media/hero-density-poster.jpg') center / cover;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Callouts */
+  .note {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    transition: opacity 400ms ease;
+    pointer-events: none;
+  }
+  .note.on {
+    opacity: 1;
+  }
+  .mark {
+    position: absolute;
+    left: -6px;
+    top: -6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgb(4 28 16 / 0.35);
+  }
+  .leader {
+    position: absolute;
+    left: -0.5px;
+    width: 1px;
+    background: rgb(255 255 255 / 0.9);
+  }
+  .tag {
+    position: absolute;
+    left: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 0.3em 0.7em;
+    border-radius: 999px;
+    background: rgb(4 28 16 / 0.82);
+    color: #fff;
+    font-size: var(--t-sm);
+    font-weight: 500;
+    backdrop-filter: blur(4px);
+  }
+  .dir-up .leader {
+    bottom: 6px;
+    height: var(--reach, 48px);
+  }
+  .dir-up .tag {
+    bottom: calc(6px + var(--reach, 48px));
+  }
+  .dir-down .leader {
+    top: 6px;
+    height: var(--reach, 48px);
+  }
+  .dir-down .tag {
+    top: calc(6px + var(--reach, 48px));
+  }
+
+  .axes {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    width: 40px;
+    height: 40px;
+  }
+  .axes path {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.85);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .axes text {
+    fill: #fff;
+    font: 600 9px var(--font-display);
+  }
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgb(4 28 16 / 0.25);
+  }
+  .progress span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--c-brass-soft);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  /* Colour bar */
+  .legend {
+    display: grid;
+    grid-template-columns: auto minmax(10rem, 22rem) 1fr;
+    align-items: center;
+    gap: var(--s-4) var(--s-5);
+    padding: var(--s-4) var(--s-5) var(--s-5);
+    color: var(--c-sage);
+  }
+  .lg-label {
+    font-family: var(--font-text);
+    font-style: italic;
+    font-size: var(--t-lg);
+    color: var(--c-paper);
+  }
+  .cbar {
+    position: relative;
+    padding-bottom: 1.1rem;
+  }
+  .ramp {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+  }
+  .ticks span {
+    position: absolute;
+    bottom: 0;
+    transform: translateX(-50%);
+    font-size: var(--t-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  figcaption strong {
+    color: var(--c-paper);
+    font-weight: 600;
+  }
+  figcaption {
+    margin: 0;
+    font-size: var(--t-sm);
+    color: #c4d6ca;
+    max-width: 52ch;
+  }
+
+  @media (max-width: 760px) {
+    .note,
+    .axes,
+    .clock {
+      display: none;
+    }
+    .legend {
+      grid-template-columns: auto 1fr;
+      padding-inline: var(--s-4);
+    }
+    figcaption {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<script>
+  type Track = { id: string; t0: number; t1: number; x: number[]; y: number[]; dir: string };
+  let stop: (() => void) | undefined;
+
+  function initSim() {
+    stop?.();
+    const root = document.querySelector<HTMLElement>('[data-sim]');
+    if (!root) return;
+    const video = root.querySelector<HTMLVideoElement>('[data-video]')!;
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const clock = root.querySelector<HTMLElement>('[data-clock]')!;
+    const bar = root.querySelector<HTMLElement>('[data-progress]')!;
+    const tracks: Track[] = JSON.parse(root.dataset.sim!);
+    const notes = new Map(tracks.map((t) => [t.id, root.querySelector<HTMLElement>(`[data-note="${t.id}"]`)!]));
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    video.playbackRate = 0.8;
+    let userPaused = reduce;
+    const setPaused = (p: boolean) => {
+      root.classList.toggle('paused', p);
+      toggle.setAttribute('aria-label', p ? 'Play simulation' : 'Pause simulation');
+    };
+    const play = () => video.play().catch(() => setPaused(true));
+
+    const poly = (c: number[], t: number) => c.reduce((a, k) => a * t + k, 0);
+    let raf = 0;
+    const draw = () => {
+      const t = video.currentTime;
+      const d = video.duration || 6.87;
+      const h = stage.clientHeight;
+      clock.textContent = `${Math.round((t / d) * 100)}%`;
+      bar.style.transform = `scaleX(${t / d})`;
+      for (const tr of tracks) {
+        const el = notes.get(tr.id)!;
+        const on = t >= tr.t0 && t <= tr.t1;
+        el.classList.toggle('on', on);
+        const x = poly(tr.x, t);
+        const y = poly(tr.y, t);
+        el.style.left = `${x * 100}%`;
+        el.style.top = `${y * 100}%`;
+        // Leader reaches toward the nearer free edge of the frame
+        const room = tr.dir === 'up' ? y * h : (1 - y) * h;
+        el.style.setProperty('--reach', `${Math.max(14, room - 46)}px`);
+      }
+      raf = requestAnimationFrame(draw);
+    };
+
+    toggle.addEventListener('click', () => {
+      userPaused = !video.paused;
+      if (video.paused) play();
+      else video.pause();
+    });
+    video.addEventListener('play', () => setPaused(false));
+    video.addEventListener('pause', () => setPaused(true));
+
+    // Only play while visible
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !userPaused) play();
+      else if (!e.isIntersecting) video.pause();
+    });
+    io.observe(root);
+    if (reduce) {
+      video.currentTime = 4.6;
+      setPaused(true);
+    }
+    raf = requestAnimationFrame(draw);
+    stop = () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
+  }
+
+  document.addEventListener('astro:page-load', initSim);
+  document.addEventListener('astro:before-swap', () => stop?.());
+</script>

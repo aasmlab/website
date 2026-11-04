@@ -1,0 +1,663 @@
+---
+/**
+ * Academic tree, design B: the Pythagoras tree (geometry in src/lib/pythagoras.ts).
+ *
+ * Squares on squares, nine levels deep. Each generation of batches sits one level higher than
+ * the last, on highlighted squares, with leader lines out to cards of names on either side. On
+ * phones the tree keeps its batch numbers and the cards follow below it, in batch order.
+ */
+import { getCollection } from 'astro:content';
+import { pythagoras, pick, squarePath, DEPTH, ANGLE, type Square } from '../lib/pythagoras';
+import { ordinal, sortPeople } from '../lib/people';
+
+const people = sortPeople(await getCollection('people'));
+const batchNums = [...new Set(people.map((p) => p.data.batch))].sort((a, b) => a - b);
+const membersOf = (b: number) =>
+  people
+    .filter((p) => p.data.batch === b)
+    .sort((x, y) => (x.data.role === y.data.role ? 0 : x.data.role === 'mentor' ? -1 : 1) || x.data.order - y.data.order);
+
+// Generations of five batch numbers (11–15, 16–20, ...), each on its own level of squares
+const gens = new Map<number, number[]>();
+for (const b of batchNums) {
+  const g = Math.floor((b - 1) / 5);
+  gens.set(g, [...(gens.get(g) ?? []), b]);
+}
+const S = 118;
+const squares = pythagoras(S);
+const labelled: { batch: number; q: Square }[] = [];
+[...gens.values()].forEach((list, k) => {
+  // level 1 has only two squares, side by side, so they may sit closer than deeper ones
+  pick(squares, k + 1, list.length, k === 0 ? 1.1 : 1.7).forEach((q, i) => labelled.push({ batch: list[i], q }));
+});
+labelled.sort((a, b) => a.batch - b.batch);
+const isLabel = new Set(labelled.map((l) => l.q));
+
+// Cards of names beside the tree, on the side of their square, kept from overlapping
+const xs = squares.flatMap((q) => q.pts.map((p) => p.x));
+const ys = squares.flatMap((q) => q.pts.map((p) => p.y));
+const minX = Math.min(...xs);
+const maxX = Math.max(...xs);
+const CW = 236;
+const LINE = 22;
+const cards = labelled.map((l) => {
+  const members = membersOf(l.batch);
+  return { ...l, members, h: 40 + members.length * LINE, left: l.q.c.x < 0, x: 0, y: 0 };
+});
+for (const side of [true, false]) {
+  let bottom = -Infinity;
+  for (const c of cards.filter((c) => c.left === side).sort((a, b) => a.q.c.y - b.q.c.y)) {
+    c.y = Math.max(c.q.c.y - c.h / 2, bottom + 14);
+    c.x = side ? minX - 46 - CW : maxX + 46;
+    bottom = c.y + c.h;
+  }
+}
+const vx0 = minX - 46 - CW - 12;
+const vx1 = maxX + 46 + CW + 12;
+const vy0 = Math.min(Math.min(...ys), ...cards.map((c) => c.y)) - 20;
+const vy1 = Math.max(Math.max(...ys) + 60, ...cards.map((c) => c.y + c.h)) + 16;
+const leaderEnds = (c: (typeof cards)[number]) => {
+  const tx = c.left ? c.x + CW : c.x;
+  const ty = c.y + c.h / 2;
+  const d = Math.hypot(tx - c.q.c.x, ty - c.q.c.y);
+  const sx = c.q.c.x + ((tx - c.q.c.x) / d) * c.q.s * 0.62;
+  const sy = c.q.c.y + ((ty - c.q.c.y) / d) * c.q.s * 0.62;
+  return [sx, sy, tx, ty].map((n) => n.toFixed(1));
+};
+// a soft curve that arrives level with its card (the script redraws it as the tree leans)
+const leader = (c: (typeof cards)[number]) => {
+  const [sx, sy, tx, ty] = leaderEnds(c).map(Number);
+  const mx = (sx + (tx - sx) * 0.55).toFixed(1);
+  return `M${sx} ${sy}C${mx} ${sy} ${mx} ${ty} ${tx} ${ty}`;
+};
+// Phones: the tree alone, without the card margins
+const tx0 = minX - 12;
+const ty0 = Math.min(...ys) - 12;
+const tw = maxX - minX + 24;
+const th = Math.max(...ys) + 60 - ty0;
+const lvs = [...Array(DEPTH + 1).keys()];
+const levels = lvs.map((lv) => squares.filter((q) => q.level === lv && !isLabel.has(q)).map(squarePath).join(''));
+// Each batch's line of descent: the square it grows from on every level below, down to the trunk
+const lineage = lvs.map(() => [] as { batch: number; d: string }[]);
+// a line that runs through another batch's square lights that square too (its data-via)
+const via = new Map<Square, number[]>();
+for (const l of labelled) {
+  for (let p = l.q.parent; p >= 0; p = squares[p].parent) {
+    const q = squares[p];
+    if (isLabel.has(q)) via.set(q, [...(via.get(q) ?? []), l.batch]);
+    else lineage[q.level].push({ batch: l.batch, d: squarePath(q) });
+  }
+}
+const viaOf = (q: Square) => via.get(q)?.join(' ');
+// batch numbers shrink to fit the smaller squares of later generations
+const tagFont = (q: Square) => Math.min(21, q.s * 0.95);
+const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) => l.q.level === lv);
+---
+
+<div class="ptree" data-reveal>
+  <svg
+    class="with-cards"
+    viewBox={`${vx0.toFixed(0)} ${vy0.toFixed(0)} ${(vx1 - vx0).toFixed(0)} ${(vy1 - vy0).toFixed(0)}`}
+    data-half={((maxX - minX) / 2).toFixed(0)}
+    role="group"
+    aria-label="Members by AUST batch, as a Pythagoras tree: each generation one level higher"
+  >
+    <defs>
+      <radialGradient id="ptree-glow">
+        <stop offset="0" stop-color="#f7dfa6" stop-opacity="0.8" />
+        <stop offset="0.4" stop-color="#e2bd78" stop-opacity="0.32" />
+        <stop offset="1" stop-color="#e2bd78" stop-opacity="0" />
+      </radialGradient>
+      <clipPath id="ptree-clip">
+        {lvs.map((lv) => levels[lv] && <use href={`#ptree-lv-${lv}`} />)}
+      </clipPath>
+    </defs>
+    {/* Every layer of a level carries data-lv, so the script can lean the levels as one */}
+    <g class="squares">
+      {lvs.map((lv) => levels[lv] && <path id={`ptree-lv-${lv}`} d={levels[lv]} class={`sq lv-${lv}`} style={`--lv:${lv}`} data-lv={lv} />)}
+    </g>
+    <g class="lineage" aria-hidden="true">
+      {lvs.map((lv) => lineage[lv].length > 0 && <g data-lv={lv} style={`--lv:${lv}`}>{lineage[lv].map((p) => <path d={p.d} data-b={p.batch} />)}</g>)}
+    </g>
+    <circle class="glow" cx="0" cy="-400" r="190" fill="url(#ptree-glow)" clip-path="url(#ptree-clip)" />
+    <text x="0" y="34" text-anchor="middle" class="root">AASML</text>
+    <g class="leaders">
+      {cards.map((c) => <path d={leader(c)} data-b={c.batch} data-at={c.q.level} data-p={leaderEnds(c).join(' ')} />)}
+    </g>
+    <g class="tags">
+      {lvs.map((lv) => tagsAt(lv).length > 0 && (
+        <g data-lv={lv}>
+          {tagsAt(lv).map((l) => (
+            <g class="tag" style={`--i:${l.i}`} data-b={l.batch} data-via={viaOf(l.q)} aria-label={`${ordinal(l.batch)} batch`}>
+              <path d={squarePath(l.q)} />
+              <text x={l.q.c.x} y={l.q.c.y + tagFont(l.q) * 0.29} text-anchor="middle" style={`font-size:${tagFont(l.q).toFixed(1)}px`}>
+                {l.batch}
+              </text>
+            </g>
+          ))}
+        </g>
+      ))}
+    </g>
+    <g class="cards">
+      {cards.map((c, i) => (
+        <g class="card" style={`--i:${i}`} data-b={c.batch}>
+          <rect x={c.x} y={c.y} width={CW} height={c.h} rx="12" />
+          <text x={c.x + 16} y={c.y + 24} class="c-head">
+            Batch {c.batch}
+          </text>
+          {c.members.map((m, k) => (
+            <a href={`#${m.id}`} data-person={m.id} class:list={['nm', `r-${m.data.role}`, { abroad: m.data.current }]}>
+              <circle cx={c.x + 21} cy={c.y + 44 + k * LINE} r="4.5" class="dot" />
+              <text x={c.x + 33} y={c.y + 49 + k * LINE}>
+                {m.data.name}
+              </text>
+            </a>
+          ))}
+        </g>
+      ))}
+    </g>
+  </svg>
+
+  <svg class="tree-only" viewBox={`${tx0.toFixed(0)} ${ty0.toFixed(0)} ${tw.toFixed(0)} ${th.toFixed(0)}`} aria-hidden="true">
+    <g class="squares">
+      {levels.map((d, lv) => d && <path d={d} class={`sq lv-${lv}`} style={`--lv:${lv}`} />)}
+    </g>
+    <g class="lineage">
+      {lvs.map((lv) => lineage[lv].length > 0 && <g style={`--lv:${lv}`}>{lineage[lv].map((p) => <path d={p.d} data-b={p.batch} />)}</g>)}
+    </g>
+    <text x="0" y="34" text-anchor="middle" class="root">AASML</text>
+    {
+      labelled.map((l, i) => (
+        <g class="tag" style={`--i:${i}`} data-b={l.batch} data-via={viaOf(l.q)} aria-label={`${ordinal(l.batch)} batch`}>
+          <path d={squarePath(l.q)} />
+          <text x={l.q.c.x} y={l.q.c.y + tagFont(l.q) * 0.29} text-anchor="middle" style={`font-size:${tagFont(l.q).toFixed(1)}px`}>
+            {l.batch}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+
+  <ol class="plist" aria-label="Members by AUST batch">
+    {
+      cards.map((c) => (
+        <li data-b={c.batch}>
+          <span class="p-num ui">{c.batch}</span>
+          <ul>
+            {c.members.map((m) => (
+              <li>
+                <a href={`#${m.id}`} data-person={m.id} class:list={['pl-nm', `r-${m.data.role}`, { abroad: m.data.current }]}>
+                  <i class="pdot" aria-hidden="true" />
+                  {m.data.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="legend ui" aria-hidden="true">
+    <span><i class="k k-mentor"></i>Mentor</span>
+    <span><i class="k k-admin"></i>Admin</span>
+    <span><i class="k k-abroad"></i>Now studying abroad</span>
+    <span class="rule">Pythagoras tree, {ANGLE}°: each square carries two squares 1/√2 its size, {DEPTH} levels; each generation of batches one level higher</span>
+  </div>
+</div>
+
+<style>
+  .ptree {
+    max-width: 76rem;
+    margin-inline: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-display);
+  }
+
+  /* Squares: ink at the trunk to brass at the finest, each level appearing after the last */
+  .sq {
+    stroke: rgb(246 247 243 / 0.85);
+    stroke-width: 0.8;
+    opacity: 0;
+    transition: opacity 500ms ease calc(var(--lv) * 140ms);
+  }
+  .is-in .sq,
+  :global(html:not(.js)) .sq {
+    opacity: 1;
+  }
+  .lv-0 { fill: #16261d; }
+  .lv-1 { fill: #1f3a2a; }
+  .lv-2 { fill: #2c4a36; }
+  .lv-3 { fill: #3a6247; }
+  .lv-4 { fill: #4f7a52; }
+  .lv-5 { fill: #6d8f5e; }
+  .lv-6 { fill: #8f9a5a; }
+  .lv-7 { fill: #a8935a; }
+  .lv-8 { fill: #b9a06a; }
+  .lv-9 { fill: #c9ab72; }
+  .root {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    fill: #16261d;
+  }
+
+  /* The batch squares and their cards */
+  .tag path {
+    fill: #fbf6ea;
+    stroke: #9a7637;
+    stroke-width: 2.4;
+  }
+  .tag text {
+    fill: #16261d;
+    font-size: 21px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+  .tag,
+  .card {
+    opacity: 0;
+    transition: opacity 500ms ease calc(1300ms + var(--i) * 80ms);
+  }
+  .leaders path {
+    fill: none;
+    stroke: #9a7637;
+    stroke-width: 1.2;
+    stroke-dasharray: 3 4;
+    stroke-opacity: 0.7;
+    opacity: 0;
+    transition:
+      opacity 500ms ease 1500ms,
+      stroke-opacity 220ms ease,
+      stroke-width 220ms ease;
+  }
+  .is-in .tag,
+  .is-in .card,
+  .is-in .leaders path,
+  :global(html:not(.js)) .tag,
+  :global(html:not(.js)) .card,
+  :global(html:not(.js)) .leaders path {
+    opacity: 1;
+  }
+  .card rect {
+    fill: rgb(255 255 255 / 0.9);
+    stroke: rgb(154 118 55 / 0.55);
+    stroke-width: 1.2;
+    transition:
+      stroke 220ms ease,
+      stroke-width 220ms ease;
+  }
+
+  /*
+   * Under the cursor. A batch (its square or its card) lights its line of descent to the trunk,
+   * level by level from the batch down; its leader turns solid and the other cards step back.
+   * The light that follows the cursor is clipped to the squares, so the paper never glows.
+   */
+  .lineage path {
+    fill: #f3d9a0;
+    fill-opacity: 0;
+    stroke: #fff6dc;
+    stroke-width: 1.4;
+    stroke-opacity: 0;
+    pointer-events: none;
+    transition:
+      fill-opacity 200ms ease,
+      stroke-opacity 200ms ease;
+  }
+  .lineage path:global(.on) {
+    fill-opacity: 0.8;
+    stroke-opacity: 0.95;
+    transition-delay: calc(max(0, 4 - var(--lv)) * 55ms);
+  }
+  .tag path {
+    transition:
+      fill 220ms ease,
+      stroke-width 220ms ease;
+  }
+  .tag:global(.on) path {
+    fill: #f7e2ad;
+    stroke-width: 3.4;
+  }
+  .tag:global(.via) path {
+    fill: #f1d9a2;
+  }
+  .with-cards .tag {
+    cursor: default;
+  }
+  .tree-only .tag {
+    cursor: pointer;
+  }
+  .leaders path:global(.on) {
+    stroke-dasharray: none;
+    stroke-opacity: 1;
+    stroke-width: 1.9;
+  }
+  .ptree:global(.has-on) .leaders path:not(:global(.on)) {
+    stroke-opacity: 0.25;
+  }
+  .card > * {
+    transition: opacity 220ms ease;
+  }
+  .ptree:global(.has-on) .card:not(:global(.on)) > * {
+    opacity: 0.4;
+  }
+  .card:global(.on) rect {
+    stroke: #9a7637;
+    stroke-width: 2.4;
+  }
+  .glow {
+    mix-blend-mode: screen;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+  .with-cards:global(.lit) .glow {
+    opacity: 1;
+  }
+  .c-head {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    fill: #9a7637;
+  }
+  .nm text {
+    font-size: 14.5px;
+    font-weight: 600;
+    fill: var(--c-forest-deep);
+  }
+  .nm:hover text,
+  .nm:focus-visible text {
+    fill: var(--c-moss);
+    text-decoration: underline;
+  }
+  .nm:global(.is-found) text {
+    fill: var(--c-brass);
+  }
+  .dot {
+    fill: var(--c-forest);
+  }
+  .r-admin .dot {
+    fill: #f3efe3;
+    stroke: var(--c-brass);
+    stroke-width: 1.5;
+  }
+  .abroad .dot {
+    fill: var(--c-brass);
+    stroke: none;
+  }
+
+  /* Phone list: hidden on wide screens */
+  .plist {
+    display: none;
+    list-style: none;
+    margin: var(--s-5) 0 0;
+    padding: 0;
+  }
+  .plist > li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: var(--s-3);
+    align-items: start;
+    padding-block: var(--s-3);
+    border-top: 1px solid var(--c-rule);
+  }
+  .p-num {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 8px;
+    background: #fbf6ea;
+    box-shadow: inset 0 0 0 2px #9a7637;
+    font-weight: 750;
+    color: #16261d;
+  }
+  .plist ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.3rem 0 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .pl-nm {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--c-forest-deep);
+    text-decoration: none;
+  }
+  .p-num {
+    cursor: pointer;
+    transition: background 220ms ease;
+  }
+  .plist > li:global(.on) .p-num {
+    background: #f7e2ad;
+  }
+  .pl-nm:global(.is-found) {
+    background: rgb(201 171 114 / 0.4);
+    border-radius: 6px;
+  }
+  .pdot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c-forest);
+  }
+  .r-admin .pdot {
+    background: #f3efe3;
+    box-shadow: inset 0 0 0 1.5px var(--c-brass);
+  }
+  .abroad .pdot {
+    background: var(--c-brass);
+    box-shadow: none;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2) var(--s-5);
+    margin-top: var(--s-5);
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .k {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+  .k-mentor {
+    background: var(--c-forest);
+  }
+  .k-admin {
+    background: #f3efe3;
+    box-shadow: inset 0 0 0 1.5px var(--c-brass);
+  }
+  .k-abroad {
+    background: var(--c-brass);
+  }
+  .rule {
+    font-size: var(--t-xs);
+  }
+
+  .tree-only {
+    display: none;
+  }
+  @media (max-width: 860px) {
+    .with-cards {
+      display: none;
+    }
+    .tree-only,
+    .plist {
+      display: block;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sq,
+    .tag,
+    .card,
+    .leaders path {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  /*
+   * The tree answers the cursor:
+   * - it leans toward it, like a plant toward light. Each level is a damped spring that follows a
+   *   little more loosely than the one below, so the crown trails the trunk and settles with a sway.
+   *   A quick pass of the cursor sets the crown rustling.
+   * - a soft brass light follows the cursor across the squares.
+   * - a batch square or its card lights that batch's line of descent to the trunk (a tap on phones).
+   */
+  const DEPTH = 9;
+  const LEAN = 2.4; // degrees at the finest level when the cursor is at the tree's edge or beyond
+
+  let stopTree: (() => void) | undefined;
+
+  function initTree() {
+    stopTree?.();
+    stopTree = undefined;
+    const root = document.querySelector<HTMLElement>('.ptree');
+    const wide = root?.querySelector<SVGSVGElement>('.with-cards');
+    if (!root || !wide) return;
+
+    // Lineage
+    let active: string | null = null;
+    const light = (b: string | null) => {
+      if (b === active) return;
+      active = b;
+      root.classList.toggle('has-on', !!b);
+      root.querySelectorAll<SVGElement | HTMLElement>('[data-b]').forEach((el) => el.classList.toggle('on', el.dataset.b === b));
+      root.querySelectorAll<SVGElement>('[data-via]').forEach((el) => el.classList.toggle('via', !!b && el.dataset.via!.split(' ').includes(b)));
+    };
+    const batchAt = (t: EventTarget | null) => (t as Element | null)?.closest<SVGElement>('.tag, .card')?.dataset.b ?? null;
+    wide.addEventListener('pointerover', (e) => light(batchAt(e.target)));
+    wide.addEventListener('pointerleave', () => light(null));
+    wide.addEventListener('focusin', (e) => light(batchAt(e.target)));
+    wide.addEventListener('focusout', () => light(null));
+    const toggle = (b: string | null | undefined) => light(b && b !== active ? b : null);
+    root.querySelector('.tree-only')?.addEventListener('click', (e) => toggle(batchAt(e.target)));
+    root.querySelectorAll<HTMLElement>('.p-num').forEach((el) => el.addEventListener('click', () => toggle(el.parentElement?.dataset.b)));
+
+    // Lean and light: only with a mouse or trackpad
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const levels = Array.from({ length: DEPTH + 1 }, (_, lv) => [...wide.querySelectorAll<SVGElement>(`[data-lv="${lv}"]`)]);
+    const leaders = [...wide.querySelectorAll<SVGPathElement>('.leaders path')].map((el) => {
+      const [sx, sy, tx, ty] = el.dataset.p!.split(' ').map(Number);
+      return { el, sx, sy, tx, ty, lv: Number(el.dataset.at) };
+    });
+    const glow = wide.querySelector<SVGCircleElement>('.glow')!;
+    const half = Number(wide.dataset.half);
+    const amp = (lv: number) => (lv / DEPTH) ** 1.2;
+    const th = new Float64Array(DEPTH + 1); // degrees
+    const om = new Float64Array(DEPTH + 1); // degrees per second
+
+    let inside = false;
+    let lean = 0;
+    let px = 0;
+    let py = -400;
+    let gx = px;
+    let gy = py;
+    let lastMove = { x: 0, t: 0 };
+    let raf = 0;
+    let last = 0;
+
+    const toUser = (e: PointerEvent) => {
+      const m = wide.getScreenCTM();
+      return m ? new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()) : null;
+    };
+
+    const draw = () => {
+      for (let lv = 1; lv <= DEPTH; lv++) {
+        const t = `rotate(${th[lv].toFixed(3)})`;
+        for (const el of levels[lv]) el.setAttribute('transform', t);
+      }
+      // leaders keep hold of their squares as the tree leans
+      for (const l of leaders) {
+        const a = (th[l.lv] * Math.PI) / 180;
+        const x = l.sx * Math.cos(a) - l.sy * Math.sin(a);
+        const y = l.sx * Math.sin(a) + l.sy * Math.cos(a);
+        const mx = x + (l.tx - x) * 0.55;
+        l.el.setAttribute('d', `M${x.toFixed(1)} ${y.toFixed(1)}C${mx.toFixed(1)} ${y.toFixed(1)} ${mx.toFixed(1)} ${l.ty} ${l.tx} ${l.ty}`);
+      }
+      glow.setAttribute('cx', gx.toFixed(1));
+      glow.setAttribute('cy', gy.toFixed(1));
+    };
+
+    const step = (now: number) => {
+      const dt = last ? Math.min(0.033, (now - last) / 1000) : 1 / 60;
+      last = now;
+      let moving = false;
+      if (!still) {
+        for (let lv = 1; lv <= DEPTH; lv++) {
+          const k = 70 - lv * 4.5;
+          const c = 2 * 0.3 * Math.sqrt(k);
+          const target = (inside ? lean : 0) * LEAN * amp(lv);
+          om[lv] += (k * (target - th[lv]) - c * om[lv]) * dt;
+          th[lv] += om[lv] * dt;
+          if (Math.abs(target - th[lv]) > 0.003 || Math.abs(om[lv]) > 0.003) moving = true;
+        }
+      }
+      const f = Math.min(1, dt * 14);
+      gx += (px - gx) * f;
+      gy += (py - gy) * f;
+      if (Math.hypot(px - gx, py - gy) > 0.5) moving = true;
+      draw();
+      raf = moving ? requestAnimationFrame(step) : 0;
+      if (!raf) last = 0;
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      const p = toUser(e);
+      if (!p) return;
+      const now = performance.now();
+      // a quick pass sets the crown rustling, more at the tips
+      if (!still && inside && now - lastMove.t < 80) {
+        const v = Math.max(-4000, Math.min(4000, ((p.x - lastMove.x) / (now - lastMove.t)) * 1000));
+        for (let lv = 1; lv <= DEPTH; lv++) om[lv] += v * 0.0011 * amp(lv);
+      }
+      lastMove = { x: p.x, t: now };
+      if (!inside) {
+        // the light starts where the cursor comes in, not where it last left
+        gx = p.x;
+        gy = p.y;
+      }
+      inside = true;
+      wide.classList.add('lit');
+      lean = Math.max(-1, Math.min(1, p.x / half));
+      px = p.x;
+      py = p.y;
+      kick();
+    };
+    const onLeave = () => {
+      inside = false;
+      wide.classList.remove('lit');
+      kick();
+    };
+    wide.addEventListener('pointermove', onMove);
+    wide.addEventListener('pointerleave', onLeave);
+    stopTree = () => cancelAnimationFrame(raf);
+  }
+
+  document.addEventListener('astro:page-load', initTree);
+  document.addEventListener('astro:before-swap', () => stopTree?.());
+</script>

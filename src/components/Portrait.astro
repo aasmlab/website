@@ -1,0 +1,72 @@
+---
+/** A person's portrait at 4:5, or their initials on the lab's lattice tile when there is no photo yet. */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { initials } from '../lib/site';
+import { photoOf } from '../lib/people';
+
+interface Props {
+  person: CollectionEntry<'people'>;
+  /** Rendered width in px; the image is made at twice that for sharp screens */
+  width?: number;
+  class?: string;
+}
+const { person, width = 160, class: cls } = Astro.props;
+const d = person.data;
+const photo = photoOf(person);
+---
+
+<span class:list={['portrait', `r-${d.role}`, cls]}>
+  {
+    photo ? (
+      <Image src={photo} alt={`Portrait of ${d.name}`} width={width * 2} height={Math.round(width * 2.5)} fit="cover" position="top" />
+    ) : (
+      <span class="ph" aria-hidden="true">
+        {initials(d.name)}
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .portrait {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--c-forest-deep);
+  }
+  .portrait :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    filter: saturate(0.92);
+    transition:
+      transform 700ms var(--ease-out),
+      filter var(--d-med) ease;
+  }
+  .ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 500;
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem);
+    letter-spacing: 0.02em;
+    color: var(--c-sage);
+    /* close-packed lattice, drawn as outlines */
+    background-color: var(--c-forest-deep);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cg fill='none' stroke='%239fbcaa' stroke-opacity='.22' stroke-width='.8'%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='28' cy='0' r='6'/%3E%3Ccircle cx='14' cy='24.25' r='6'/%3E%3Ccircle cx='0' cy='48.5' r='6'/%3E%3Ccircle cx='28' cy='48.5' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 28px 48.5px;
+  }
+  /* admins: the same tile in the tree's admin colours, parchment and brass */
+  .r-admin .ph {
+    color: var(--c-brass);
+    background-color: #efe8d6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cg fill='none' stroke='%239a7637' stroke-opacity='.22' stroke-width='.8'%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='28' cy='0' r='6'/%3E%3Ccircle cx='14' cy='24.25' r='6'/%3E%3Ccircle cx='0' cy='48.5' r='6'/%3E%3Ccircle cx='28' cy='48.5' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  }
+</style>

@@ -1,0 +1,121 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Motif from './Motif.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  groups: CollectionEntry<'groups'>[];
+}
+const { groups } = Astro.props;
+---
+
+<ol class="group-list">
+        {
+          groups.map((g, i) => (
+            <li class="group" data-reveal style={`--i:${i % 2}`}>
+              <a href={`/research/groups/${g.id}`} class="group-link">
+                <span class="group-visual" style={`--crop:${[15, 45, 75, 95][i % 4]}% ${[30, 70, 40, 60][i % 4]}%`}>
+                  {g.data.cover ? (
+                    <Image src={g.data.cover} alt="" width={480} class="group-img" />
+                  ) : (
+                    <Motif kind={g.data.motif} seed={i * 7 + 3} fade="none" tone="strong" />
+                  )}
+                </span>
+                <span class="group-body">
+                  <h3>{g.data.title}</h3>
+                  <span class="group-summary">{g.data.summary}</span>
+                  {g.data.projects.length > 0 ? (
+                    <span class="group-projects ui">
+                      {g.data.projects.length} projects: {g.data.projects.slice(0, 3).map((p) => p.title).join('; ')}{g.data.projects.length > 3 ? '; and more' : ''}
+                    </span>
+                  ) : (
+                    <span class="group-projects ui">Forming now</span>
+                  )}
+                </span>
+                <Icon name="arrow" size={22} class="group-arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+<style>
+  .group-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-ink);
+  }
+  .group {
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .group-link {
+    display: grid;
+    grid-template-columns: 11rem 1fr auto;
+    gap: var(--s-6);
+    align-items: center;
+    padding-block: var(--s-5);
+    color: inherit;
+    text-decoration: none;
+  }
+  .group-visual {
+    position: relative;
+    display: block;
+    /* a cropped piece of the flow clouds behind the linework */
+    background: url('/media/clouds/band.webp') var(--crop, 30% 40%) / 320% auto no-repeat, var(--c-surface);
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-s);
+    background: var(--c-surface);
+    outline: 1px solid var(--c-rule);
+  }
+  .group-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease-out);
+  }
+  .group-body {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .group h3 {
+    font-size: var(--t-xl);
+    transition: color var(--d-fast) ease;
+  }
+  .group-summary {
+    color: var(--c-graphite);
+    max-width: 60ch;
+  }
+  .group-projects {
+    font-size: var(--t-sm);
+    color: var(--c-moss);
+  }
+  .group-link :global(.group-arrow) {
+    color: var(--c-forest);
+    transition: transform var(--d-med) var(--ease-out);
+  }
+  .group-link:hover h3 {
+    color: var(--c-moss);
+  }
+  .group-link:hover :global(.group-arrow) {
+    transform: translateX(6px);
+  }
+  .group-link:hover .group-img {
+    transform: scale(1.04);
+  }
+  @media (max-width: 640px) {
+    .group-link {
+      grid-template-columns: 1fr;
+      gap: var(--s-4);
+    }
+    .group-visual {
+      aspect-ratio: 16 / 7;
+    }
+    .group-link :global(.group-arrow) {
+      display: none;
+    }
+  }
+
+</style>

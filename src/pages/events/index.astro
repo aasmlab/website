@@ -1,0 +1,269 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import { formatDate } from '../../lib/site';
+import { isUpcoming, whenLabel } from '../../lib/events';
+
+const all = await getCollection('events');
+const upcoming = all
+  .filter((e) => isUpcoming(e))
+  .sort((a, b) => +b.data.soon - +a.data.soon || +(a.data.date ?? 0) - +(b.data.date ?? 0));
+const past = all
+  .filter((e) => !upcoming.includes(e))
+  .sort((a, b) => +(b.data.date ?? 0) - +(a.data.date ?? 0));
+const byYear = new Map<string, typeof past>();
+past.forEach((e) => {
+  const y = e.data.date ? String(e.data.date.getFullYear()) : 'Earlier';
+  byYear.set(y, [...(byYear.get(y) ?? []), e]);
+});
+const href = (e: (typeof all)[number]) =>
+  e.data.page ? `/events/${e.id}` : (e.data.recording ?? e.data.post ?? e.data.register ?? '/events');
+const external = (e: (typeof all)[number]) => !e.data.page;
+---
+
+<Base title="Events" description="Webinars, workshops and competitions run by the AUST Applied Simulation and Modeling Lab.">
+  <PageHeader
+    title="Events"
+    lead="Webinars with researchers from leading universities, hands-on software workshops, and challenges that open doors to lab projects."
+    motif="flow"
+    seed={6}
+  />
+
+  {
+    upcoming.length > 0 && (
+      <section class="section">
+        <div class="wrap">
+          <h2 class="h" data-reveal>Open now and upcoming</h2>
+          <ul class="upcoming">
+            {upcoming.map((e) => (
+              <li class:list={['up', 'glass', { soon: e.data.soon }]} data-reveal>
+                <p class="when ui">
+                  {e.data.open ? 'Open call' : whenLabel(e)}
+                  <span class="kind">{e.data.kind}</span>
+                </p>
+                <h3>
+                  <a href={href(e)}>{e.data.title}</a>
+                </h3>
+                <p>{e.data.summary}</p>
+                <div class="actions">
+                  {e.data.register && (
+                    <a class="btn" href={e.data.register} target="_blank" rel="noopener">
+                      Register <Icon name="external" size={16} />
+                    </a>
+                  )}
+                  {e.data.page && (
+                    <a class="btn btn--ghost" href={`/events/${e.id}`}>
+                      Details
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class:list={['section', { 'rule-top': upcoming.length > 0 }]}>
+    <div class="wrap">
+      <h2 class="h" data-reveal>Past events</h2>
+      {
+        [...byYear].map(([year, list]) => (
+          <div class="year">
+            <h3 class="y">{year}</h3>
+            <ol class="timeline">
+              {list.map((e) => (
+                <li class="ev" data-reveal>
+                  <time class="date ui" datetime={e.data.date?.toISOString().slice(0, 10)}>
+                    {e.data.date ? formatDate(e.data.date, { day: 'numeric', month: 'short' }) : 'Date not listed'}
+                  </time>
+                  <div class="ev-body">
+                    <p class="kind ui">
+                      {e.data.kind}
+                      {e.data.series && `, ${e.data.series}`}
+                    </p>
+                    <h4>
+                      <a href={href(e)} target={external(e) ? '_blank' : undefined} rel={external(e) ? 'noopener' : undefined}>
+                        {e.data.title}
+                        {external(e) && <Icon name="external" size={14} class="ext" />}
+                      </a>
+                    </h4>
+                    {e.data.speakers.length > 0 && (
+                      <p class="who">
+                        {e.data.speakers.map((s) => s.name).join(', ')}
+                        {e.data.speakers.length === 1 && <span class="role">, {e.data.speakers[0].role}</span>}
+                      </p>
+                    )}
+                    <p class="links ui">
+                      {e.data.recording && (
+                        <a href={e.data.recording} target="_blank" rel="noopener">
+                          <Icon name="play" size={16} /> Watch the recording
+                        </a>
+                      )}
+                    </p>
+                  </div>
+                  {e.data.cover && (
+                    <Image src={e.data.cover} alt="" width={360} class="thumb" />
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .h {
+    font-size: var(--t-3xl);
+    margin-bottom: var(--s-6);
+  }
+  .upcoming {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s-5);
+  }
+  .up {
+    padding: var(--s-6) var(--s-7);
+  }
+  .up h3 {
+    font-size: var(--t-2xl);
+    margin: var(--s-2) 0 var(--s-3);
+  }
+  .up h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .up h3 a:hover {
+    color: var(--c-moss);
+  }
+  .up p {
+    max-width: 62ch;
+  }
+  .when {
+    font-size: var(--t-sm);
+    color: var(--c-brass);
+    font-weight: 600;
+    margin: 0;
+  }
+  .kind {
+    color: var(--c-graphite);
+    font-weight: 400;
+  }
+  .when .kind {
+    margin-left: var(--s-3);
+    padding-left: var(--s-3);
+    border-left: 1px solid var(--c-rule-strong);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+  }
+  .year {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--s-5);
+    border-top: 1px solid var(--c-ink);
+    padding-top: var(--s-3);
+    margin-bottom: var(--s-7);
+  }
+  .y {
+    font-size: var(--t-3xl);
+    font-stretch: 110%;
+    color: var(--c-forest);
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ev {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    gap: var(--s-5);
+    padding-block: var(--s-5);
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .ev:first-child {
+    padding-top: var(--s-2);
+  }
+  .date {
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--c-forest);
+    padding-top: 0.25em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ev-body .kind {
+    font-size: var(--t-sm);
+    margin: 0 0 var(--s-1);
+  }
+  h4 {
+    font-family: var(--font-text);
+    font-stretch: 100%;
+    font-weight: 600;
+    font-size: var(--t-lg);
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+  h4 a {
+    color: var(--c-ink);
+    text-decoration: none;
+  }
+  h4 a:hover {
+    color: var(--c-forest);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+  h4 :global(.ext) {
+    display: inline;
+    vertical-align: baseline;
+    margin-left: 0.3em;
+    color: var(--c-graphite);
+  }
+  .who {
+    margin: var(--s-2) 0 0;
+    font-size: var(--t-base);
+  }
+  .role {
+    color: var(--c-graphite);
+  }
+  .links {
+    margin: var(--s-2) 0 0;
+    font-size: var(--t-sm);
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 32px;
+  }
+  .thumb {
+    width: 9rem;
+    border-radius: var(--radius-s);
+    outline: 1px solid var(--c-rule);
+  }
+  @media (max-width: 760px) {
+    .year {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .ev {
+      grid-template-columns: 1fr;
+      gap: var(--s-2);
+    }
+    .thumb {
+      display: none;
+    }
+  }
+</style>

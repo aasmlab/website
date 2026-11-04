@@ -1,0 +1,1179 @@
+% AASML Website Handbook
+% How to keep www.aasmlab.org up to date, for lab members with no web experience.
+% Compile with:  latexmk -pdf aasml-website-handbook.tex   (or pdflatex twice)
+
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------ names used throughout
+% If the GitHub organisation or repository is ever renamed, change these two lines.
+\newcommand{\ghorg}{aasmlab}
+\newcommand{\repo}{website}
+\newcommand{\repourl}{github.com/\ghorg/\repo}
+\newcommand{\siteurl}{www.aasmlab.org}
+
+% ------------------------------------------------------------------ packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{libertine}
+\usepackage[scaled=0.92,varqu]{zi4}
+\usepackage{microtype}
+\usepackage[margin=2.4cm,top=2.6cm,bottom=2.6cm,headheight=14pt]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{fontawesome5}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% ------------------------------------------------------------------ colours (from the website)
+\definecolor{forest}{HTML}{0B4D2C}
+\definecolor{forestdeep}{HTML}{062B19}
+\definecolor{moss}{HTML}{3D7657}
+\definecolor{sage}{HTML}{9FBCAA}
+\definecolor{paper}{HTML}{F6F7F3}
+\definecolor{paper2}{HTML}{EEF1EC}
+\definecolor{ink}{HTML}{121A16}
+\definecolor{graphite}{HTML}{4A554F}
+\definecolor{brass}{HTML}{9A7637}
+\definecolor{brasslight}{HTML}{F3E4BF}
+\definecolor{alert}{HTML}{9B2C2C}
+\definecolor{alertlight}{HTML}{F8E6E3}
+
+\hypersetup{colorlinks=true,linkcolor=forest,urlcolor=moss}
+\color{ink}
+
+% ------------------------------------------------------------------ layout
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.25em,topsep=0.3em}
+\setlist[enumerate]{label=\textbf{\arabic*.}}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{forest}}{\thesection}{0.7em}{}[{\color{brass}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{forestdeep}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{moss}}{}{0em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1.3em}{0.5em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\sffamily\small\color{graphite}AASML Website Handbook}
+\fancyhead[R]{\sffamily\small\color{graphite}\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\small\color{graphite}\thepage}
+
+% ------------------------------------------------------------------ code listings
+\lstdefinelanguage{yaml}{
+  keywords={true,false,null},
+  comment=[l]{\#},
+  morestring=[b]",
+  morestring=[b]',
+}
+\lstset{
+  basicstyle=\ttfamily\small\color{ink},
+  keywordstyle=\color{moss}\bfseries,
+  commentstyle=\color{graphite}\itshape,
+  stringstyle=\color{brass!85!black},
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  showstringspaces=false,
+  upquote=true,
+  frame=none,
+  xleftmargin=0.6em,
+  aboveskip=0.4em,
+  belowskip=0.2em,
+  literate={–}{{--}}1 {×}{{$\times$}}1 {’}{{'}}1,
+}
+\newtcblisting{code}[1][]{
+  listing only, breakable, enhanced,
+  colback=paper2, colframe=paper2, boxrule=0pt, arc=3pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  listing options={language=yaml},
+  #1
+}
+\newtcblisting{shell}{
+  listing only, breakable, enhanced,
+  colback=forestdeep, colframe=forestdeep, boxrule=0pt, arc=3pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  listing options={basicstyle=\ttfamily\small\color{paper}, language={}},
+}
+
+% ------------------------------------------------------------------ boxes
+\newtcolorbox{tip}[1][Tip]{breakable, enhanced, colback=paper2, colframe=moss, boxrule=0pt,
+  leftrule=3pt, arc=0pt, left=8pt, fonttitle=\sffamily\bfseries, coltitle=moss,
+  attach title to upper={\ \ }, title={\faLightbulb[regular]\ #1}}
+\newtcolorbox{careful}[1][Be careful]{breakable, enhanced, colback=alertlight, colframe=alert,
+  boxrule=0pt, leftrule=3pt, arc=0pt, left=8pt, fonttitle=\sffamily\bfseries, coltitle=alert,
+  attach title to upper={\ \ }, title={\faExclamationTriangle\ #1}}
+\newtcolorbox{result}[1][What changes on the site]{breakable, enhanced, colback=brasslight,
+  colframe=brass, boxrule=0pt, leftrule=3pt, arc=0pt, left=8pt, fonttitle=\sffamily\bfseries,
+  coltitle=brass!80!black, attach title to upper={\ \ }, title={\faSitemap\ #1}}
+\newtcolorbox{steps}[1]{breakable, enhanced, colback=white, colframe=forest, boxrule=0.6pt,
+  arc=4pt, left=8pt, right=8pt, fonttitle=\sffamily\bfseries, coltitle=white, colbacktitle=forest,
+  title={#1}}
+
+% ------------------------------------------------------------------ small helpers
+% file paths may break after any slash or dash, so long ones never run into the margin
+\urlstyle{tt}
+\newcommand{\file}[1]{{\color{forestdeep}\nolinkurl{#1}}}
+\newcommand{\field}[1]{\texttt{\color{moss}#1}}
+\newcommand{\btn}[1]{\tikz[baseline=(b.base)]\node[draw=graphite!60,fill=paper,rounded corners=2pt,inner sep=2pt,font=\sffamily\small](b){#1};}
+\newcommand{\menu}[1]{\textsf{\textbf{#1}}}
+\newcommand{\ok}{\textcolor{moss}{\faCheckCircle}}
+\newcommand{\bad}{\textcolor{alert}{\faTimesCircle}}
+\newcommand{\running}{\textcolor{brass}{\faCircle}}
+
+\begin{document}
+
+% ================================================================== title page
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[forestdeep] (current page.north west) rectangle ([yshift=-11.5cm]current page.north east);
+  \node[anchor=north west,text=paper,font=\sffamily\bfseries\fontsize{40}{44}\selectfont] at ([xshift=2.4cm,yshift=-3.0cm]current page.north west) {AASML};
+  \node[anchor=north west,text=sage,font=\sffamily\Large] at ([xshift=2.45cm,yshift=-4.7cm]current page.north west) {AUST Applied Simulation and Modeling Lab};
+  \node[anchor=north west,text=paper,font=\sffamily\bfseries\fontsize{26}{30}\selectfont,align=left] at ([xshift=2.4cm,yshift=-6.6cm]current page.north west) {Website Handbook};
+  \node[anchor=north west,text=sage,font=\large,align=left,text width=9.2cm] at ([xshift=2.45cm,yshift=-8.2cm]current page.north west) {\raggedright\hyphenpenalty=10000 How to keep \siteurl\ up to date, written for lab members who have never managed a website};
+  % the Pythagoras tree from the People page (tree.tex, made by make-tree.mjs)
+  \begin{scope}[shift={([xshift=-4.6cm,yshift=-10.7cm]current page.north east)},scale=1.364,xshift=-0.000cm]
+    \input{tree.tex}
+  \end{scope}
+\end{tikzpicture}
+\vspace*{12.5cm}
+
+{\sffamily\large\color{forest}\textbf{Who this is for}}
+
+Anyone in the lab who updates the website: adding new members, events, publications, blog posts
+and resources. You do not need to know programming or web design. If you can fill in a form and
+follow steps carefully, you can keep this website running.
+
+{\sffamily\large\color{forest}\textbf{What you need}}
+
+\begin{itemize}
+  \item A GitHub account (free) that an owner has added to the AASML organisation.
+  \item A web browser. Nothing has to be installed for everyday edits.
+\end{itemize}
+
+\vfill
+{\small\color{graphite}
+Website repository: \url{https://\repourl} \quad\textbullet\quad Live site: \url{https://\siteurl}\\
+Keep this handbook with the repository (\file{docs/handbook/}). When you change how something works,
+update the handbook in the same change.}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ================================================================== 1
+\section{Read this first}
+
+Most updates take five minutes and never touch any code. The website is built from a set of
+small text files, one per person, event, blog post and so on. You change a file, and a robot on
+GitHub rebuilds the whole website from those files and publishes it. Pages that use the same
+information update together: add a person once and they appear on the academic tree, on the
+mentors or admins page, on the world map and in their research groups.
+
+\subsection*{Three ways to make a change}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries\leavevmode\color{forest}}p{3.4cm}X>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Way & What it is like & Use it for \\
+\midrule
+A. Pages CMS & Forms with labelled boxes, like a Google Form. Sign in with GitHub at
+\url{https://app.pagescms.org}. & Almost everything: people, events, blog, publications,
+resources, projects. \textbf{Start here.} \\
+B. GitHub.com & Edit the text file itself in the browser. & Lab-wide details (email, social
+links), anything the forms do not cover, undoing a mistake. \\
+C. Your own computer & Download the project, see a live preview while you edit. & Large changes,
+design or code changes. Only for experienced maintainers (Section~\ref{sec:local}). \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Four rules}
+
+\begin{enumerate}
+  \item \textbf{One change at a time.} Add one person, save, check the site. Then the next.
+  \item \textbf{Check the live site after every change.} The rebuild takes about three minutes.
+        If something looks wrong, fix it right away while you remember what you did.
+  \item \textbf{Never put a password, phone number or private information in the website files.}
+        Everything in them is public, including the history of old versions.
+  \item \textbf{If a build fails, nothing breaks.} The old version of the site stays online until
+        a build succeeds. Read the error (Section~\ref{sec:errors}), fix it and save again.
+\end{enumerate}
+
+% ================================================================== 2
+\section{How the website works}
+\label{sec:how}
+
+If you have run a CFD case, you already know the idea. A case has input files (mesh, boundary
+conditions, settings). The solver reads them and writes results. To change the result you edit
+an input and run the solver again; you never edit the result files by hand.
+
+The website works the same way:
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.55cm and 1.2cm,
+  box/.style={draw=forest,fill=paper2,rounded corners=4pt,align=center,font=\sffamily\small,minimum height=1.25cm,text width=2.3cm,inner sep=3pt},
+  hl/.style={box,fill=brasslight,draw=brass},
+  arr/.style={-{Stealth[length=2.6mm]},thick,color=forest},
+  lab/.style={font=\sffamily\scriptsize,color=graphite,align=center}]
+  \node[box] (you) {\faUser\\You\\(Pages CMS or GitHub)};
+  \node[box,right=of you] (repo) {\faGithub\\Content files on GitHub\\(the ``inputs'')};
+  \node[hl,right=of repo] (build) {\faCogs\\Build robot\\(GitHub Actions)};
+  \node[box,right=of build] (site) {\faGlobe\\\siteurl\\(GitHub Pages)};
+  \draw[arr] (you) -- node[lab,above]{save} (repo);
+  \draw[arr] (repo) -- node[lab,above]{starts} (build);
+  \draw[arr] (build) -- node[lab,above]{publishes} (site);
+  \node[lab,below=0.25cm of build,text width=4.2cm] {also every night at midnight (Dhaka), so past events move to ``past''};
+\end{tikzpicture}
+\end{center}
+
+\begin{description}[font=\sffamily\bfseries\color{forest},leftmargin=0pt]
+  \item[GitHub] A website that stores the project's files and remembers every version of every
+    file, with who changed what and when. Think of a shared Google Drive folder with a perfect
+    undo history. The AASML files live in the repository \url{https://\repourl}.
+  \item[The content files] Everything you will normally edit is in one folder,
+    \file{src/content/}. Each person is a file such as \file{src/content/people/tanvir-ahasan.md};
+    each event is a file in \file{src/content/events/}, and so on.
+  \item[Astro] The ``solver''. A program that reads the content files and writes the finished web
+    pages. It also checks the files: if a required field is missing or a name is misspelled, it
+    stops and says what is wrong, instead of publishing a broken page.
+  \item[GitHub Actions] The robot that runs Astro for us on GitHub's computers, every time someone
+    saves a change. You can watch it on the \menu{Actions} tab of the repository.
+  \item[GitHub Pages] GitHub's free hosting. It serves the finished pages to visitors at
+    \siteurl.
+  \item[Pages CMS] A free website (\url{https://app.pagescms.org}) that shows the content files
+    as forms. When you press \btn{Save}, it writes the file to GitHub for you, exactly as if you
+    had edited it there.
+\end{description}
+
+There is no database and no server to look after. The finished website is a folder of plain
+pages, which is why it is fast, free to host and hard to break.
+
+\subsection{What a content file looks like}
+
+Open any person's file and you will see this (the lines between the two \texttt{-{}-{}-} lines are
+called the \emph{frontmatter}; each line is a \emph{field} with a name, a colon and a value):
+
+\begin{code}
+---
+name: "Nowroze Farhan Ifraj"
+role: mentor
+position: "PhD student and Graduate Teaching Assistant"
+batch: 15
+current: "Virginia Tech"
+country: "USA"
+email: "nowrozefarhan.ifraj@gmail.com"
+linkedin: "https://www.linkedin.com/in/nowrozefarhanifraj"
+order: 1
+---
+\end{code}
+
+In Pages CMS you see the same thing as a form: a \textsf{Full name} box, a \textsf{Role in the lab}
+drop-down, a \textsf{AUST batch} number box, and so on. Event and blog files also have ordinary
+text below the second \texttt{-{}-{}-}: the description or the post itself.
+
+% ================================================================== 3
+\section{Accounts and access}
+\label{sec:access}
+
+\subsection{Roles}
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries}p{2.6cm}Xp{3.2cm}@{}}
+\toprule
+Role & Can do & How many \\
+\midrule
+Owner & Everything, including adding and removing people, settings, the domain. & At least 2, ideally a faculty advisor and the current website lead. \\
+Maintainer & Edit content and code, review others' changes. & 1--3 (the website team). \\
+Editor & Edit content through Pages CMS or GitHub. & As many as needed. \\
+\bottomrule
+\end{tabularx}
+
+On GitHub these are the organisation's \emph{Owner} role, and repository roles \emph{Maintain} and
+\emph{Write}. An editor needs \emph{Write} access to the \texttt{\repo} repository.
+
+\subsection{Getting a new editor started}
+
+\begin{steps}{The new editor does this}
+\begin{enumerate}
+  \item Create a free account at \url{https://github.com/signup}. Use a username you will keep
+        after graduation (not ``me27aust'').
+  \item Turn on two-factor authentication: your picture (top right) \textrightarrow{}
+        \menu{Settings} \textrightarrow{} \menu{Password and authentication}. GitHub requires it
+        for organisation members, and it stops anyone else from changing the site in your name.
+  \item Send your username to a website owner.
+  \item Accept the invitation email from GitHub (or open \url{https://github.com/\ghorg}, where a
+        banner shows the invitation).
+\end{enumerate}
+\end{steps}
+
+\begin{steps}{An owner does this}
+\begin{enumerate}
+  \item Open \url{https://github.com/orgs/\ghorg/people} and press \btn{Invite member}. Enter the
+        username.
+  \item Give access to the website: open the repository, \menu{Settings} \textrightarrow{}
+        \menu{Collaborators and teams} \textrightarrow{} \btn{Add people} (or add them to a team
+        such as \emph{website-editors} that already has \emph{Write} access). Choose \emph{Write}.
+\end{enumerate}
+\end{steps}
+
+\begin{tip}[Use a team]
+Create a team called \emph{website-editors} once (\menu{Organisation} \textrightarrow{}
+\menu{Teams} \textrightarrow{} \btn{New team}) and give it \emph{Write} access to the repository.
+After that, adding or removing an editor is one click on the team page.
+\end{tip}
+
+\subsection{When someone leaves the website team}
+
+Remove them from the team (or from the repository's collaborators) on the day they hand over.
+Their past changes stay in the history with their name; only their ability to make new changes
+goes away. If they were an owner, make sure at least two owners remain.
+
+% ================================================================== 4
+\section{Editing with Pages CMS (the everyday way)}
+\label{sec:cms}
+
+\subsection{First time only}
+
+\begin{steps}{Sign in}
+\begin{enumerate}
+  \item Go to \url{https://app.pagescms.org} and press \btn{Sign in with GitHub}.
+  \item GitHub asks whether to let Pages CMS use your account. Press \btn{Authorize}.
+  \item You see a list of repositories you can edit. Choose \texttt{\ghorg/\repo}. If it is not in
+        the list, an owner has to install the Pages CMS app for the organisation once (Section
+        \ref{sec:setup-cms}), or you have not been given access yet.
+  \item Choose the branch \texttt{main}.
+\end{enumerate}
+\end{steps}
+
+\subsection{Every time}
+
+The menu on the left lists the parts of the site: \menu{People}, \menu{Events},
+\menu{Blog posts}, \menu{Research groups}, \menu{Research focus areas}, \menu{Publications},
+\menu{Resources}, \menu{Map institutions}, and \menu{Media} for photos.
+
+\begin{steps}{Change something}
+\begin{enumerate}
+  \item Choose a section, for example \menu{People}. You see the list of entries.
+  \item Press an entry to edit it, or \btn{\faPlus\ Add} for a new one.
+  \item Fill in or change the boxes. Each box has a short hint underneath. Boxes marked with a
+        star are required.
+  \item Press \btn{Save}. Pages CMS writes the change to GitHub. This counts as a ``commit''
+        (a saved version, with your name on it).
+  \item Wait about three minutes, then open the live page and check it (press
+        \texttt{Ctrl}+\texttt{F5} to make sure you are not seeing an old copy).
+\end{enumerate}
+\end{steps}
+
+\begin{tip}[Leave boxes empty rather than writing ``N/A'']
+An empty box means ``no value'', and the site leaves that item out (no LinkedIn button, no
+photo, no end date). Writing ``N/A'' or ``-'' makes the site show it, or fails the build for a
+link box.
+\end{tip}
+
+\begin{careful}[The long text box]
+The big box at the bottom of events, blog posts and group pages is a word processor. Bold,
+headings, lists and links work. Pasting from Word sometimes brings odd formatting; paste with
+\texttt{Ctrl}+\texttt{Shift}+\texttt{V} (plain text) and re-apply bold and headings.
+\end{careful}
+
+% ================================================================== 5
+\section{Editing on GitHub.com}
+\label{sec:github}
+
+Use this when Pages CMS cannot do something, or when you are already on GitHub. You edit the
+text file directly.
+
+\begin{steps}{Edit a file}
+\begin{enumerate}
+  \item Open \url{https://\repourl} and click through the folders, for example \file{src}
+        \textrightarrow{} \file{content} \textrightarrow{} \file{people}, then the file.
+  \item Press the pencil icon \faPen{} (\emph{Edit this file}) at the top right of the file.
+  \item Make the change. Keep the layout of the lines exactly as it is (see Appendix
+        \ref{app:yaml} for the few rules that matter).
+  \item Press \btn{Commit changes...}. In the box that opens, write a short message saying what
+        you did, such as ``Add Jane Rahman (batch 29)''. Keep \emph{Commit directly to the main
+        branch} selected and press \btn{Commit changes}.
+\end{enumerate}
+\end{steps}
+
+\begin{steps}{Add a new file}
+\begin{enumerate}
+  \item Open the folder (for example \file{src/content/events}) and press \btn{Add file}
+        \textrightarrow{} \menu{Create new file}.
+  \item Type the file name, in lower case with dashes and ending in \texttt{.md}:
+        \file{cfd-workshop-2027.md}. The name becomes the web address:
+        \file{www.aasmlab.org/events/cfd-workshop-2027}.
+  \item The quickest way to fill it in: open an existing file of the same kind in another tab,
+        copy its contents, paste, and change the values.
+  \item \btn{Commit changes...} as above.
+\end{enumerate}
+\end{steps}
+
+\begin{steps}{Upload photos}
+\begin{enumerate}
+  \item Open the folder the photo belongs in (Section~\ref{sec:photos}) and press
+        \btn{Add file} \textrightarrow{} \menu{Upload files}.
+  \item Drag the photo in, write a message, \btn{Commit changes}.
+\end{enumerate}
+\end{steps}
+
+% ================================================================== 6
+\section{What updates what}
+\label{sec:connections}
+
+You never enter the same information twice. Each fact lives in one file, and every page that
+needs it reads it from there. This table shows where each kind of file appears.
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries\raggedright\leavevmode\color{forest}}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+When you change & These update by themselves \\
+\midrule
+A person & The academic tree (placed by batch, coloured by role); the Mentors or Admins page;
+\emph{Meet the team} on the People page; their profile panel; the world map, if they are abroad;
+the page of each research group they belong to; their name in bold in publication lists; the
+member count on the About page; the list of members abroad on the Join page. \\
+A person's photo & Every place their face appears: the team grid, the Mentors/Admins page and
+their profile. Without a photo, their initials are shown on a green tile. \\
+An event & The Events page (upcoming or past, by date, checked every night); the home page events
+band (upcoming ones, and the \emph{featured} one in the dark band); the event's own page. When a
+recording link is added, it also appears in \menu{Resources} \textrightarrow{} \menu{Videos}, and
+in \menu{Higher study} if the title mentions higher study, graduate, roadmap or profile. \\
+A blog post & The Blog folder in Resources and the post's own page. \\
+A publication & The Publications page, the home page's latest publications, the focus area it
+belongs to, and the article count on the Research page. \\
+A research group or its projects & The Research groups page, each focus area page it belongs to,
+the home page group list, the ``ongoing projects'' dial on the Research page (one per project
+listed), the People page profiles of its members. \\
+A focus area & The Focus areas page, the scale chart, the Research page tabs, the footer links,
+the groups that list it. \\
+A resource & The folder(s) it is assigned to on the Resources page. \\
+A map institution & The marker and label on the world map, for everyone whose \emph{Institution
+abroad} matches it. \\
+\bottomrule
+\end{tabularx}
+
+% ================================================================== 7
+\section{Recipes for common tasks}
+\label{sec:recipes}
+
+Each recipe gives the Pages CMS steps. The file to edit on GitHub is named in each one, if you
+prefer that way.
+
+\subsection{Add a new member}
+\label{sec:new-person}
+
+\begin{steps}{Pages CMS \textrightarrow{} People \textrightarrow{} Add}
+\begin{enumerate}
+  \item \textsf{Full name}: as they want it shown, e.g. \texttt{Md. Rakib Chowdhury}.
+  \item \textsf{Role in the lab}: Mentor or Admin.
+  \item \textsf{AUST batch}: just the number, e.g. \texttt{29}.
+  \item \textsf{Position}, \textsf{Email}, \textsf{LinkedIn link}, etc.: fill in what you have;
+        leave the rest empty. Links must start with \texttt{https://}.
+  \item \textsf{Research groups}: choose the groups they work in, if any.
+  \item \textsf{Institution abroad} and \textsf{Country}: only if they are studying or working
+        abroad (see \ref{sec:abroad}).
+  \item The file name is filled in from the name, e.g. \file{md-rakib-chowdhury.md}. Keep it
+        lower case with dashes. It becomes part of their profile link and the photo name.
+  \item \btn{Save}.
+\end{enumerate}
+\end{steps}
+
+\begin{result}
+They appear on the academic tree in their batch, on the Mentors or Admins page, in \emph{Meet the
+team}, in their research groups, and on the map if they are abroad. A new batch (say 29, the
+first of its year) gets its own square on the tree and its own card of names. Nothing else needs
+to change.
+\end{result}
+
+\textbf{On GitHub:} create \file{src/content/people/firstname-lastname.md} with the fields in
+Appendix~\ref{app:fields}.
+
+\subsection{Add or change a photo}
+\label{sec:photos}
+
+Portraits go in the folder \file{src/content/people/photos/}, \textbf{named exactly like the
+person's file}: \file{tanvir-ahasan.md} \textrightarrow{} \file{photos/tanvir-ahasan.jpg}. That is
+all; the site finds the photo by its name.
+
+\begin{itemize}
+  \item Shape: portrait, 4:5 (for example 800$\times$1000 pixels), face in the upper half.
+  \item Size: under 1~MB. Phone photos are often 5~MB; shrink them first at
+        \url{https://squoosh.app} (choose WebP or MozJPEG, quality about 80).
+  \item Format: JPG, PNG or WebP. The site makes small, fast versions automatically.
+  \item In Pages CMS you can instead use the \textsf{Photo} box in the person's form, which uploads
+        and links the photo in one step.
+\end{itemize}
+
+\begin{careful}[Ask first]
+Only publish a photo the person has agreed to. Two photos taken from the old Google Site are
+parked as \file{_unverified-meherab-hossen.jpg} and \file{_unverified-araf-hossan.png}: files
+whose names start with \texttt{\_} are ignored. Check that they show the right people, then rename
+them (remove \texttt{\_unverified-}) to publish them.
+\end{careful}
+
+\subsection{A member goes abroad, or moves}
+\label{sec:abroad}
+
+\begin{enumerate}
+  \item In \menu{People}, open the person and set \textsf{Institution abroad} to the institution's
+        name, e.g. \texttt{Virginia Tech}, and \textsf{Country}. Update \textsf{Position}.
+  \item Open \menu{Map institutions}. If the institution is already in the list (another member
+        is there), make sure the name is \emph{exactly} the same, letter for letter. If not, add
+        it:
+        \begin{itemize}
+          \item \textsf{Institution name}: the same text as in the person's file.
+          \item \textsf{City}, \textsf{Country}.
+          \item \textsf{Latitude} and \textsf{Longitude}: on Google Maps, right-click the campus.
+                The first number in the menu is the latitude, the second the longitude.
+          \item \textsf{Label position}: where the name sits beside the marker. If two labels
+                overlap, change one.
+        \end{itemize}
+\end{enumerate}
+
+\begin{result}
+They get a marker and a curved route from AUST on the world map, and the brass ``now studying
+abroad'' dot on the tree. If the names do not match, they are listed under the map without a
+marker, and the build shows a yellow warning saying so.
+\end{result}
+
+\subsection{A member's role changes, or they leave}
+
+\begin{itemize}
+  \item \textbf{Admin becomes mentor:} change \textsf{Role in the lab}. They move pages and change
+        colour on the tree.
+  \item \textbf{They graduate or stop being active:} usually keep them. The tree is the lab's
+        lineage, and past members are part of it. Update their position and institution instead.
+  \item \textbf{They ask to be removed:} delete their file (Pages CMS: open the entry's menu and choose
+        \menu{Delete}) and their photo. If they appear in a
+        project's team, remove the name there too.
+\end{itemize}
+
+\subsection{Announce and run an event}
+\label{sec:events}
+
+An event goes through four stages. You edit the same entry at each stage.
+
+\begin{steps}{1. Announced, date not fixed}
+Pages CMS \textrightarrow{} \menu{Events} \textrightarrow{} \btn{\faPlus\ Add}. Fill in
+\textsf{Title}, \textsf{Kind}, \textsf{Short summary} and the \textsf{Full description}. Leave
+\textsf{Date} empty and tick \textsf{Coming soon}. It shows as ``Coming soon'' on the home page
+and the Events page.
+\end{steps}
+
+\begin{steps}{2. Date fixed, registration open}
+Set \textsf{Date} (and \textsf{End date} for several days), untick \textsf{Coming soon}, paste the
+\textsf{Registration link} (Google Form). A \btn{Register} button appears while the event is
+upcoming. Tick \textsf{Registration open now} for an open call without a fixed date, such as a
+competition. Add speakers under \textsf{Speakers}.
+\end{steps}
+
+\begin{steps}{3. After the event}
+Nothing to do: the night after the date, the event moves to ``Past events'' by itself and the
+Register button disappears. If you ticked \textsf{Registration open now}, untick it.
+\end{steps}
+
+\begin{steps}{4. Recording published}
+Paste the YouTube link into \textsf{Recording link}, and the Facebook or LinkedIn post into
+\textsf{Facebook or LinkedIn post link}. The recording appears in Resources \textrightarrow{}
+Videos automatically.
+\end{steps}
+
+\begin{tip}[The featured event]
+Tick \textsf{Feature on the home page} for one event to put it in the large dark band on the home
+page. Only the first featured event is shown, so untick the old one when you feature a new one.
+\end{tip}
+
+\textbf{On GitHub:} one file per event in \file{src/content/events/}. Images for event pages go in
+\file{src/content/events/img/}.
+
+\subsection{Publish a blog post}
+
+\begin{enumerate}
+  \item Pages CMS \textrightarrow{} \menu{Blog posts} \textrightarrow{} \btn{\faPlus\ Add}.
+  \item Fill in \textsf{Title}, \textsf{Short summary}, \textsf{Topic}, \textsf{Author},
+        \textsf{About the author} (e.g. ``ME 24th batch, AUST'') and \textsf{Date}.
+  \item \textsf{Cover image}: a wide picture (about 1600$\times$900). Describe it in one sentence
+        in \textsf{Cover image description} for visually impaired readers.
+  \item Write or paste the post into \textsf{Post}. Use headings for sections.
+  \item \btn{Save}.
+\end{enumerate}
+
+\begin{tip}[Proofread before saving]
+Ask the author to read the live page once it is up. Fixing a typo later is easy, but a post
+shared on Facebook gets most of its readers in the first day.
+\end{tip}
+
+\subsection{Add a publication}
+
+Pages CMS \textrightarrow{} \menu{Publications}. Press \btn{\faPlus\ Add} (new entries go at the
+top of the list). Fill in:
+
+\begin{itemize}
+  \item \textsf{Short unique key}: first author, year and a word, e.g.
+        \texttt{ifraj-2025-fidget-spinner}. Must not repeat another entry's key.
+  \item \textsf{Authors}: one per line, as in the paper (\texttt{N. F. Ifraj}). Lab members are
+        set in bold automatically if their surname and first initial match their People file.
+  \item \textsf{Title}, \textsf{Journal or conference}, \textsf{Year}, \textsf{Volume},
+        \textsf{Issue}, \textsf{Pages or article number}.
+  \item \textsf{DOI}: only the DOI itself, e.g. \texttt{10.1016/j.icheatmasstransfer.2025.108512},
+        not the full link. Copy it from the journal page; do not type it from memory.
+  \item \textsf{Focus area}: the exact title of a focus area, e.g. \texttt{Thermofluid Systems}, so
+        it appears on that area's page.
+\end{itemize}
+
+\textbf{On GitHub:} \file{src/content/publications.yaml}. Copy the first entry (from its
+\texttt{- id:} line to the line before the next \texttt{- id:}), paste it at the top and change
+it.
+
+\subsection{Add a resource (guide, video, document)}
+
+Pages CMS \textrightarrow{} \menu{Resources} \textrightarrow{} \btn{\faPlus\ Add}. Give it a key,
+title, a one-sentence description, the link (Google Drive, YouTube, a PDF), its kind (shown above
+the title: ``Video'', ``PDF'', ``Google Drive folder'') and the folders it belongs in:
+\emph{Guides}, \emph{Videos}, \emph{Higher study}. It can be in more than one.
+
+Blog posts and event recordings appear in Resources by themselves; do not add them here.
+
+\begin{careful}[Sharing settings]
+For a Google Drive link, set sharing to ``Anyone with the link can view'' before adding it, or
+visitors will see a ``request access'' page.
+\end{careful}
+
+\subsection{Add a research project}
+
+Pages CMS \textrightarrow{} \menu{Research groups} \textrightarrow{} open the group
+\textrightarrow{} \textsf{Projects} \textrightarrow{} add an item. Give it a title, a summary of
+one or two sentences, the team (one name per line), the supervisor, the tools used and
+optionally an image. Team names written exactly as on the People page become links to their
+profiles.
+
+\begin{result}
+The project appears on the group's page, and the ``ongoing projects'' dial on the Research page
+counts it. The dial never shows fewer than the number in \file{src/lib/site.ts}
+(\field{ongoingProjects}), for projects not written up yet.
+\end{result}
+
+\subsection{Add a research group or focus area}
+
+These are rarer and affect the site's structure, so ask a maintainer to review. In Pages CMS,
+\menu{Research groups} or \menu{Research focus areas} \textrightarrow{} \btn{\faPlus\ Add}.
+\textsf{Order} sets the position in lists (1 first). A group lists the focus areas it works in;
+each focus area page then lists that group. Then add the group to its members' People entries.
+
+\subsection{Add photos to the gallery}
+
+Upload photos to \file{src/assets/gallery/} (on GitHub: \btn{Add file} \textrightarrow{}
+\menu{Upload files}; in Pages CMS: \menu{Media} \textrightarrow{} \menu{Gallery photos}). The file
+name becomes the caption and a date at the start sorts them, newest first:
+\file{2026-07-01-beyond-the-continuum-session-one.jpg} is shown as ``Beyond the continuum session
+one''.
+
+\subsection{Change the lab's email, address, social links or apply form}
+
+These are in one file, \file{src/lib/site.ts}, used by every page. Edit it on GitHub
+(Section~\ref{sec:github}). Change only the text between the quote marks:
+
+\begin{code}
+  email: 'aasmlab@gmail.com',
+  applyUrl: 'https://forms.gle/Y8bebTRF6Usb7u8p7',
+\end{code}
+
+\begin{careful}
+This file is code, not content. Keep every quote mark, comma and bracket where it is. If the build
+fails after your change, compare your edit with the previous version on GitHub (the file's
+\menu{History}) and put back what you removed.
+\end{careful}
+
+% ================================================================== 8
+\section{After you save: the build}
+\label{sec:errors}
+
+\subsection{Watching it}
+
+Open \url{https://\repourl/actions}. The top line is your change. Its icon tells you where it is:
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}c>{\bfseries}p{2.4cm}X@{}}
+\toprule
+\running & Running & Building, usually 2--3 minutes. Wait. \\
+\ok & Done & The site is updated. Check the page. \\
+\bad & Failed & Nothing was published; the site is unchanged. Click the run to see why. \\
+\textcolor{brass}{\faExclamationTriangle} & Warnings & Published, but something looks wrong
+(yellow boxes on the run's page). Read and fix them. \\
+\bottomrule
+\end{tabularx}
+
+GitHub also emails the person whose change failed to build.
+
+\subsection{Reading an error}
+
+Click the failed run, then the \texttt{build} job, then the step that has a red cross (usually
+\emph{Run npm run build}). Scroll to the red lines. The message names the file and the field. For
+example:
+
+\begin{shell}
+[InvalidContentEntryDataError] people -> jane-rahman data does not match collection schema.
+  batch: Expected number, received nan
+\end{shell}
+
+This says: in the \emph{people} collection, the file \file{jane-rahman.md}, the field
+\field{batch} is not a number. Open that file, fix that field, save, and the next build runs by
+itself.
+
+\subsection{Common errors and their fixes}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{6.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+The message says & What to do \\
+\midrule
+\texttt{Required} next to a field & A required field is empty or missing. Fill it in. \\
+\texttt{Invalid enum value. Expected 'mentor' | 'admin'} & The value must be one of the listed
+words, spelled the same, in lower case. \\
+\texttt{Invalid url} & A link must start with \texttt{https://}. Or leave the box empty. \\
+\texttt{Expected number, received string} & Write the number alone: \texttt{29}, not
+\texttt{"29th"}. \\
+\texttt{Invalid date} & Use the form \texttt{2026-11-20} (year-month-day). \\
+\texttt{there is no research group "..."} & A group name in a person's file is misspelled. The
+message lists the correct names. \\
+\texttt{there is no focus area "..."} & Same, for a group's focus areas. \\
+\texttt{Could not find requested image} & The photo or image named in the file is not in the
+folder, or its name differs (\texttt{.JPG} vs \texttt{.jpg} counts). \\
+\texttt{YAMLException} or \texttt{bad indentation} & The layout of the lines is broken, usually a
+missing space after a colon, a tab instead of spaces, or a stray quote mark. See
+Appendix~\ref{app:yaml}. \\
+\texttt{Duplicate id} & Two entries share a key or file name. Rename one. \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Warnings (yellow)}
+
+The site also checks for mistakes that would not stop it but would make it look wrong, and says
+how to fix each one in plain words:
+
+\begin{itemize}
+  \item a member abroad whose institution is not in \menu{Map institutions} (no marker on the map);
+  \item a photo whose name matches no one's file;
+  \item two files for the same person;
+  \item a project supervisor whose name matches no one on the People page;
+  \item an event whose date has passed but is still marked \emph{Coming soon} or
+        \emph{Registration open}.
+\end{itemize}
+
+% ================================================================== 9
+\section{Undoing a mistake}
+
+Every saved version is kept, so nothing is ever lost.
+
+\begin{steps}{Put back an older version of a file}
+\begin{enumerate}
+  \item On GitHub, open the file and press \menu{History} (top right). You see every change, newest
+        first, with who made it.
+  \item Click the change \emph{before} the mistake, then \faEllipsisH{} \textrightarrow{}
+        \menu{View file}. This is the file as it was then.
+  \item Press the copy icon (\emph{Copy raw file}).
+  \item Go back to the current file, press the pencil, select everything (\texttt{Ctrl}+\texttt{A}),
+        paste, and commit with a message like ``Undo accidental change to jane-rahman.md''.
+\end{enumerate}
+\end{steps}
+
+\begin{tip}[Deleted a file by accident?]
+Open the repository's commit list (\menu{Commits}, near the top of the file list), find the change
+that deleted it, open it, and use the file's \faEllipsisH{} menu \textrightarrow{}
+\menu{View file} to copy its contents. Recreate it with the same name.
+\end{tip}
+
+% ================================================================== 10
+\section{Bigger changes: working on your own computer}
+\label{sec:local}
+
+For changes to design or code, or many files at once, work on a copy of the project on your own
+computer, where you can see a live preview before anything is published. This is for
+maintainers; everyday content edits do not need it.
+
+\subsection{One-time setup}
+
+\begin{enumerate}
+  \item Install \textbf{Git} (\url{https://git-scm.com}), \textbf{Node.js} version 20 or newer, the
+        LTS button at \url{https://nodejs.org}, and \textbf{Visual Studio Code}
+        (\url{https://code.visualstudio.com}) as the editor.
+  \item Tell Git your name (once per computer). In a terminal (VS Code: \menu{Terminal}
+        \textrightarrow{} \menu{New Terminal}):
+\begin{shell}
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+\end{shell}
+  \item Download the project and install what it needs:
+\begin{shell}
+git clone https://github.com/aasmlab/website.git
+cd website
+npm ci
+\end{shell}
+\end{enumerate}
+
+\subsection{Each time}
+
+\begin{shell}
+git pull                 # get everyone else's latest changes first
+git switch -c my-change  # make a branch: a separate line of work
+npm run dev              # live preview at http://localhost:4321
+\end{shell}
+
+Edit files in VS Code; the preview updates when you save. When it looks right:
+
+\begin{shell}
+npm run build            # the same check GitHub runs; fix anything it reports
+git add .
+git commit -m "Describe the change in a few words"
+git push -u origin my-change
+\end{shell}
+
+GitHub then shows a yellow banner with \btn{Compare \& pull request}. A \emph{pull request} is a
+proposal to add your branch to the live site. The \emph{Check changes} robot builds it (green
+tick or red cross), another maintainer looks at the changes, and pressing \btn{Merge pull
+request} publishes it. Delete the branch afterwards (GitHub offers a button).
+
+\begin{tip}[Why branches?]
+Work on a branch never reaches the live site until it is merged, so you can try things freely.
+It is the website equivalent of copying a CFD case folder before changing the mesh.
+\end{tip}
+
+\subsection{Where the code lives}
+
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}p{5.0cm}X@{}}
+\toprule
+\normalfont Folder or file & What is in it \\
+\midrule
+src/content/ & All content (what this handbook is mostly about). \\
+src/content.config.ts & The rules for each content field: names, types, which are required. \\
+src/pages/ & One file per page or page type; the file path is the web address. \\
+src/components/ & Reusable pieces: the tree, the map, cards, the header and footer. \\
+src/lib/ & Shared logic: \texttt{site.ts} (lab details), \texttt{checks.ts} (the warnings),
+\texttt{people.ts}, \texttt{pythagoras.ts} (tree geometry). \\
+src/styles/global.css & Colours, fonts and spacing for the whole site. \\
+public/ & Files served as they are: the video in the hero, the favicon. \\
+.pages.yml & The Pages CMS forms. Add a field here when you add one to
+\texttt{content.config.ts}. \\
+.github/workflows/ & The build robots: \texttt{deploy.yml} publishes, \texttt{check.yml} tests pull
+requests. \\
+astro.config.mjs & Site address and redirects from old Google Sites links. \\
+docs/handbook/ & This handbook (\LaTeX{} source and PDF). \\
+\bottomrule
+\end{tabularx}
+
+% ================================================================== 11
+\section{Domain and hosting}
+\label{sec:domain}
+
+This section is for owners. It is done once, then checked once a year.
+
+\subsection{How the address reaches the site}
+
+The domain \texttt{aasmlab.org} is rented yearly from a \emph{domain registrar}. The registrar's
+\emph{DNS settings} say which computer answers for that name. For this site they point to GitHub
+Pages:
+
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily}p{1.3cm}>{\ttfamily}p{2.2cm}>{\ttfamily}X@{}}
+\toprule
+\normalfont Type & \normalfont Name & \normalfont Value \\
+\midrule
+CNAME & www & \ghorg.github.io \\
+A & @ & 185.199.108.153 \\
+A & @ & 185.199.109.153 \\
+A & @ & 185.199.110.153 \\
+A & @ & 185.199.111.153 \\
+\bottomrule
+\end{tabularx}
+
+The \texttt{A} records make the bare address \texttt{aasmlab.org} work too; GitHub forwards it to
+\texttt{www}. GitHub's current list of addresses is at
+\url{https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site}.
+
+\subsection{GitHub Pages settings}
+
+In the repository, \menu{Settings} \textrightarrow{} \menu{Pages}:
+\begin{itemize}
+  \item \textsf{Build and deployment} \textrightarrow{} \textsf{Source}: \emph{GitHub Actions}.
+  \item \textsf{Custom domain}: \texttt{\siteurl}, then \btn{Save}.
+  \item \textsf{Enforce HTTPS}: ticked (available a few minutes to an hour after the DNS change).
+\end{itemize}
+
+And once for the organisation, to stop anyone else from claiming the domain on GitHub:
+\menu{Organisation settings} \textrightarrow{} \menu{Pages} \textrightarrow{} \btn{Add a domain},
+and follow the steps (one extra \texttt{TXT} record at the registrar).
+
+\subsection{Lab records}
+
+Fill this in by hand and keep a copy with the lab's documents. Do \textbf{not} write passwords
+here.
+
+\renewcommand{\arraystretch}{1.9}
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\small}p{5.2cm}X@{}}
+\toprule
+Domain registrar (company) & \\ \hline
+Registrar account owned by (name, email) & \\ \hline
+Domain renews on (date) & \\ \hline
+Auto-renew switched on? & \\ \hline
+GitHub organisation owners & \\ \hline
+Pages CMS app installed by (name, date) & \\
+\bottomrule
+\end{tabularx}
+
+\begin{careful}[Renew the domain]
+If the domain registration lapses, the site disappears and the name can be bought by anyone.
+Switch on auto-renew, and make sure the renewal email goes to an address the lab will still read
+in five years (\texttt{aasmlab@gmail.com}), not one person's student email.
+\end{careful}
+
+\subsection{Setting up Pages CMS (owner, once)}
+\label{sec:setup-cms}
+
+\begin{enumerate}
+  \item Sign in at \url{https://app.pagescms.org} with GitHub.
+  \item It offers to install the \emph{Pages CMS} GitHub app. Install it for the \texttt{\ghorg}
+        organisation and choose \emph{Only select repositories} \textrightarrow{}
+        \texttt{\repo}.
+  \item Editors can now sign in and see the repository, as long as they have \emph{Write} access
+        on GitHub.
+\end{enumerate}
+
+The forms are defined in \file{.pages.yml} at the top of the repository. Pages CMS stores nothing
+itself: every save is a normal commit to GitHub, so the site keeps working even if Pages CMS ever
+shuts down. Editors would then use GitHub directly (Section~\ref{sec:github}).
+
+% ================================================================== 12
+\section{Good practice}
+
+\subsection{For every change}
+\begin{itemize}
+  \item Write a commit message a stranger would understand: ``Add CFD Grooming Session dates'',
+        not ``update''.
+  \item Check spelling of names with the person. People notice their own name first.
+  \item Prefer links that will last: the lab's YouTube channel, a DOI, a Drive folder owned by
+        \file{aasmlab@gmail.com} (not a personal Drive that disappears when someone graduates).
+  \item Shrink images before uploading (under 1~MB; \url{https://squoosh.app}).
+  \item Name files in lower case with dashes, no spaces: \file{cfd-workshop-2027.md},
+        \file{jane-rahman.jpg}.
+\end{itemize}
+
+\subsection{Privacy and safety}
+\begin{itemize}
+  \item Publish only an email address the person chose to share. Never a phone number or home
+        address.
+  \item Never put passwords, API keys or private documents in the repository. It is public, and
+        deleting a file later does not remove it from the history.
+  \item Keep two-factor authentication on for every account with access.
+  \item Keep at least two owners at all times.
+\end{itemize}
+
+\subsection{Once a month (10 minutes)}
+\begin{itemize}
+  \item Open the Actions tab: are recent runs green? Any yellow warnings to fix?
+  \item Click through the home page, Events and People on a phone.
+  \item Make sure past events have their recordings linked and upcoming ones have dates.
+\end{itemize}
+
+\subsection{When the website team changes (every year)}
+
+\begin{steps}{Handover checklist}
+\begin{enumerate}
+  \item The new lead has a GitHub account with two-factor authentication, and is made an owner.
+  \item The old lead walks the new lead through one real change in Pages CMS, one on GitHub, and
+        reading the Actions tab.
+  \item Update the editors team: add the new members, remove those leaving.
+  \item Check the lab records table (Section~\ref{sec:domain}): renewal date, account owners.
+  \item Hand over this handbook, and update it with anything you learned during the year.
+\end{enumerate}
+\end{steps}
+
+\subsection{Updating the software (maintainers, twice a year)}
+
+The site depends on a few free programs (Astro and its helpers). Old versions keep working, so
+there is no rush, but updating twice a year avoids a big jump later. On your own computer, on a
+branch:
+
+\begin{shell}
+npm outdated            # lists what has newer versions
+npm update              # updates within safe limits
+npm run build           # check it still builds, then look at the preview
+\end{shell}
+
+Open a pull request as in Section~\ref{sec:local}. Major version updates (Astro 5 to 6, say)
+can need code changes; read the release notes first and do them on their own.
+
+% ================================================================== appendices
+\appendix
+\section{YAML in five minutes}
+\label{app:yaml}
+
+The frontmatter and the \texttt{.yaml} lists are written in YAML. Pages CMS writes it for you; you
+only need these rules when editing on GitHub.
+
+\begin{enumerate}
+  \item \textbf{Name, colon, space, value.} The space after the colon is required.
+\begin{code}
+batch: 29          # right
+batch:29           # wrong: no space after the colon
+\end{code}
+  \item \textbf{Quote text that contains a colon, \#, or starts with a special character.} When in
+        doubt, use double quotes.
+\begin{code}
+topic: "CFD: the basics"
+\end{code}
+  \item \textbf{Indentation is meaning.} Use spaces, never tabs. Items that belong to something are
+        indented under it by two spaces, and a dash starts each item of a list.
+\begin{code}
+speakers:
+  - name: "Dr. Example"
+    role: "Postdoc, MIT"
+  - name: "Second Speaker"
+    role: "PhD student, UT Austin"
+\end{code}
+  \item \textbf{Short lists can go on one line} in square brackets:
+\begin{code}
+groups: [molecular-dynamics, flow-physics-thermofluids]
+\end{code}
+  \item \textbf{Long text} can continue on the next lines after \texttt{>-}, indented:
+\begin{code}
+summary: >-
+  A hands-on programme in computational fluid dynamics,
+  from the concepts to running your own cases.
+\end{code}
+  \item \textbf{Dates} are written year-month-day: \texttt{2026-11-20}.
+  \item \textbf{Yes/no} fields take \texttt{true} or \texttt{false}, without quotes.
+  \item A \texttt{\#} starts a comment, which the site ignores.
+\end{enumerate}
+
+\section{Markdown in five minutes}
+\label{app:markdown}
+
+The text below the frontmatter (event descriptions, blog posts) is Markdown: plain text with a
+few marks for formatting.
+
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}p{6.6cm}X@{}}
+\toprule
+\normalfont You write & You get \\
+\midrule
+\#\# What we will cover & A section heading \\
+\#\#\# Day one & A smaller heading \\
+**bold** and *italic* & \textbf{bold} and \emph{italic} \\
+- first item & A bulleted list (one item per line) \\
+1. first step & A numbered list \\
+{}[AASML](https://www.aasmlab.org) & A link: \href{https://www.aasmlab.org}{AASML} \\
+![Mesh near the wall](./img/mesh.png) & An image from the \file{img} folder next to the file,
+with a description \\
+(an empty line) & A new paragraph \\
+\bottomrule
+\end{tabularx}
+
+\section{Field reference}
+\label{app:fields}
+
+Required fields are marked with $\ast$. Anything else can be left out.
+
+\subsection*{People \quad \file{src/content/people/<name>.md}}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\normalfont Field & Meaning \\
+\midrule
+name$\ast$ & Full name as shown. \\
+role$\ast$ & \texttt{mentor} or \texttt{admin}. \\
+batch$\ast$ & AUST Mechanical Engineering batch number. Places them on the tree. \\
+position & e.g. ``PhD student, Virginia Tech''. \\
+current & Institution abroad; must match an entry in \file{institutions.yaml}. \\
+country & Country of that institution. \\
+photo & Only if the photo is not named after the file: \texttt{./photos/file-name.jpg}. \\
+email, linkedin, scholar, researchgate, website & Contact links (links start with
+\texttt{https://}). \\
+groups & Research groups, by file name: \texttt{[molecular-dynamics]}. \\
+order & Lower numbers first among people of the same batch. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Events \quad \file{src/content/events/<name>.md}}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\normalfont Field & Meaning \\
+\midrule
+title$\ast$ & Event title. \\
+kind$\ast$ & Webinar, Webinar series, Workshop, Training programme, Competition, Seminar or Talk. \\
+summary$\ast$ & One or two sentences for event cards. \\
+date, endDate & Year-month-day. Leave out if not fixed. \\
+soon & \texttt{true} while the date is not fixed (shows ``Coming soon''). \\
+open & \texttt{true} while an open call or registration has no fixed date. \\
+speakers & List of \texttt{name}$\ast$, \texttt{role}$\ast$, \texttt{date}, \texttt{topic},
+\texttt{photo}. \\
+register, recording, post & Registration form, YouTube recording, social media post. \\
+series & Name of a series the event belongs to. \\
+featured & \texttt{true} for the large band on the home page (one at a time). \\
+page & \texttt{false} for archive-only events without their own page. \\
+cover & Image in \file{events/img/}: \texttt{./img/file.jpg}. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Blog posts \quad \file{src/content/blog/<name>.md}}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\normalfont Field & Meaning \\
+\midrule
+title$\ast$, summary$\ast$, topic$\ast$ & Title, one-sentence summary, topic label. \\
+date, author, authorNote & Date, author's name, a line about them. \\
+cover, coverAlt & Cover image (\texttt{./img/file.webp}) and its description. \\
+order & Lower numbers first. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Research groups \quad \file{src/content/groups/<name>.md}}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\normalfont Field & Meaning \\
+\midrule
+title$\ast$, short$\ast$ & Full name and short name. \\
+summary$\ast$, order$\ast$ & One-sentence summary; position in lists. \\
+motif & Card pattern: \texttt{flow}, \texttt{mesh} or \texttt{lattice}. \\
+areas & Focus areas, by file name: \texttt{[molecular-dynamics-dft]}. \\
+cover, coverCaption & Cover image and caption. \\
+projects & List of \texttt{title}$\ast$, \texttt{summary}$\ast$, \texttt{team}, \texttt{supervisor},
+\texttt{image}, \texttt{tools}. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Lists \quad \file{publications.yaml}, \file{resources.yaml}, \file{institutions.yaml}}
+Each item starts with \texttt{- id:}. The fields are those of the Pages CMS forms described in
+Section~\ref{sec:recipes}; copy an existing item to see the layout.
+
+\section{Glossary}
+
+\begin{description}[font=\sffamily\bfseries\color{forest},leftmargin=0pt,itemsep=0.35em]
+  \item[Branch] A separate line of work in a repository. \texttt{main} is the one that is published.
+  \item[Build] Running Astro to turn the content files into web pages.
+  \item[Commit] A saved version of one or more files, with a message, an author and a time.
+  \item[Deploy] Publishing a finished build to the web.
+  \item[DNS] The internet's address book; it says which computer answers for \texttt{aasmlab.org}.
+  \item[Field] One named value in a content file, such as \texttt{batch: 29}.
+  \item[Frontmatter] The block of fields between the \texttt{-{}-{}-} lines at the top of a
+    \texttt{.md} file.
+  \item[Markdown] Plain text with simple marks for headings, bold and links (Appendix~\ref{app:markdown}).
+  \item[Pull request] A proposal to merge a branch into \texttt{main}, which others can review.
+  \item[Repository] A project folder on GitHub, with its full history.
+  \item[Workflow] A set of steps GitHub Actions runs by itself, such as building and publishing
+    the site.
+  \item[YAML] The format of the frontmatter and the \texttt{.yaml} lists (Appendix~\ref{app:yaml}).
+\end{description}
+
+\end{document}

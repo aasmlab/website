@@ -1,0 +1,273 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import { folders, folderItems, type Folder } from '../../lib/resources';
+import { countLabel } from '../../lib/folder-sheets';
+import { formatDate } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return folders.map((folder) => ({ params: { folder: folder.id }, props: { folder } }));
+}
+
+interface Props {
+  folder: Folder;
+}
+const { folder } = Astro.props;
+const items = await folderItems(folder.id);
+const counts = new Map(await Promise.all(folders.map(async (f) => [f.id, (await folderItems(f.id)).length] as const)));
+const posts = folder.id === 'blog' ? (await getCollection('blog')).sort((a, b) => a.data.order - b.data.order) : [];
+const icon = (i: (typeof items)[number]) => (i.video ? 'play' : /pdf/i.test(i.kind) ? 'download' : 'doc');
+---
+
+<Base title={`${folder.title} · Resources`} description={folder.lead}>
+  <PageHeader title={folder.title} lead={folder.lead} motif="mesh" seed={31} crumbs={[{ label: 'Resources', href: '/resources' }]}>
+    <nav class="tabs ui load-rise" style="--i:2" aria-label="Resource folders">
+      {
+        folders.map((f) => (
+          <a href={`/resources/${f.id}`} aria-current={f.id === folder.id ? 'page' : undefined} class="glass-pill">
+            <svg class="t-icon" viewBox="0 0 24 20" aria-hidden="true">
+              <path d="M1 4.5A2.5 2.5 0 0 1 3.5 2h5c1.5 0 1.7 2 3.2 2h8.8A2.5 2.5 0 0 1 23 6.5v10a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 1 16.5z" />
+            </svg>
+            {f.title}
+            <span class="t-count">{counts.get(f.id)}</span>
+          </a>
+        ))
+      }
+    </nav>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="count ui" data-reveal>{countLabel(folder, items.length)}</p>
+      {
+        folder.id === 'blog' ? (
+          <ol class="posts">
+            {posts.map((p, i) => (
+              <li data-reveal style={`--i:${i % 3}`}>
+                <a class:list={['post', { 'has-cover': p.data.cover }]} href={`/blog/${p.id}`}>
+                  {p.data.cover && <Image src={p.data.cover} alt="" width={560} class="p-cover" />}
+                  <span class="p-topic ui">{p.data.topic}</span>
+                  <h2>{p.data.title}</h2>
+                  <p>{p.data.summary}</p>
+                  {(p.data.author || p.data.date) && (
+                    <span class="p-author ui">
+                      {p.data.author}
+                      {p.data.author && p.data.date && <span class="p-sep" aria-hidden="true" />}
+                      {p.data.date && <time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date)}</time>}
+                    </span>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <ul class="cards">
+            {items.map((item, i) => (
+              <li data-reveal style={`--i:${i % 3}`}>
+                <a class="card glass" href={item.href} target="_blank" rel="noopener">
+                  <span class:list={['c-icon', { video: item.video }]}>
+                    <Icon name={icon(item)} size={22} />
+                  </span>
+                  <span class="c-kind ui">{item.kind}</span>
+                  <h2>{item.title}</h2>
+                  {item.byline && <span class="c-by ui">{item.byline}</span>}
+                  <p>{item.text}</p>
+                  <span class="c-open ui">
+                    {item.video ? 'Watch' : 'Open'} <Icon name="external" size={14} />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <div class="wrap back">
+    <a class="text-link" href="/resources">All resources <Icon name="arrow" size={18} /></a>
+  </div>
+</Base>
+
+<style>
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-6);
+  }
+  .tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    font-size: var(--t-sm);
+    font-weight: 550;
+    color: var(--c-forest-deep);
+    text-decoration: none;
+  }
+  .tabs a[aria-current='page'] {
+    color: var(--c-paper);
+  }
+  .t-icon {
+    width: 17px;
+    height: 14px;
+    fill: var(--c-mint);
+    stroke: var(--c-forest);
+    stroke-width: 1.4;
+  }
+  [aria-current='page'] .t-icon {
+    fill: var(--c-brass-soft);
+    stroke: var(--c-brass-soft);
+  }
+  .t-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--c-graphite);
+    font-weight: 400;
+  }
+  [aria-current='page'] .t-count {
+    color: var(--c-sage);
+  }
+  .count {
+    margin: 0 0 var(--s-5);
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+
+  /* Guides, videos and documents */
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--s-5);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--s-6);
+    color: inherit;
+    text-decoration: none;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+  }
+  .c-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--c-mint);
+    color: var(--c-forest);
+    margin-bottom: var(--s-5);
+  }
+  .c-icon.video {
+    background: var(--c-forest-deep);
+    color: var(--c-brass-soft);
+  }
+  .c-kind {
+    font-size: var(--t-sm);
+    color: var(--c-moss);
+    margin-bottom: var(--s-2);
+  }
+  .card h2 {
+    font-size: var(--t-lg);
+    font-stretch: 100%;
+    line-height: 1.3;
+  }
+  .c-by {
+    margin-top: var(--s-2);
+    font-size: var(--t-sm);
+    color: var(--c-ink);
+  }
+  .card p {
+    margin: var(--s-3) 0 var(--s-5);
+    font-size: var(--t-base);
+    color: var(--c-graphite);
+  }
+  .c-open {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-weight: 550;
+    font-size: var(--t-sm);
+    color: var(--c-forest);
+  }
+
+  /* Blog */
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    border-top: 1px solid var(--c-ink);
+  }
+  .posts li {
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .post {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--s-6) var(--s-5) var(--s-6) 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .p-topic {
+    font-size: var(--t-sm);
+    color: var(--c-moss);
+    margin-bottom: var(--s-2);
+  }
+  .post h2 {
+    font-size: var(--t-xl);
+    transition: color var(--d-fast) ease;
+  }
+  .post:hover h2 {
+    color: var(--c-moss);
+  }
+  .post p {
+    margin: var(--s-3) 0 var(--s-4);
+    font-size: var(--t-base);
+    color: var(--c-graphite);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .p-cover {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-m);
+    margin-bottom: var(--s-4);
+    transition: transform 700ms var(--ease-out);
+  }
+  .post:hover .p-cover {
+    transform: scale(1.02);
+  }
+  .p-sep {
+    display: inline-block;
+    width: 1px;
+    height: 0.9em;
+    margin: 0 var(--s-2);
+    vertical-align: -0.1em;
+    background: var(--c-rule-strong);
+  }
+  .p-author {
+    margin-top: auto;
+    font-size: var(--t-sm);
+    color: var(--c-ink);
+  }
+  .back {
+    padding-bottom: var(--s-9);
+  }
+</style>

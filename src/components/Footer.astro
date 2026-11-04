@@ -1,0 +1,184 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import logoLight from '../assets/aasml-logo-light.png';
+import Icon from './Icon.astro';
+import { site, nav } from '../lib/site';
+
+const areas = (await getCollection('areas')).sort((a, b) => a.data.order - b.data.order);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <img class="contours" src="/motifs/footer.svg" alt="" aria-hidden="true" width="1600" height="640" loading="lazy" decoding="async" />
+
+  <div class="wrap grid">
+    <div class="about">
+      <Image src={logoLight} alt={`${site.short}: ${site.name}`} width={260} class="logo" />
+      <p>
+        A computational modeling community in the {site.department} at {site.university}. Students and graduates
+        learn simulation together, from flow and heat transfer to atoms.
+      </p>
+      <address>
+        <Icon name="pin" size={18} />
+        <span>{site.university}<br />{site.address[0]}<br />{site.address[1]}</span>
+      </address>
+    </div>
+
+    <nav aria-labelledby="f-explore">
+      <h2 id="f-explore">Explore</h2>
+      <ul>
+        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        <li><a href="/gallery">Gallery</a></li>
+        <li><a href="/join">Join the lab</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-labelledby="f-areas">
+      <h2 id="f-areas">Research areas</h2>
+      <ul>
+        {areas.map((a) => <li><a href={`/research/${a.id}`}>{a.data.title}</a></li>)}
+      </ul>
+    </nav>
+
+    <div>
+      <h2>Contact</h2>
+      <ul>
+        <li>
+          <a class="with-icon" href={`mailto:${site.email}`}><Icon name="mail" size={18} />{site.email}</a>
+        </li>
+        {
+          site.social.map((s) => (
+            <li>
+              <a class="with-icon" href={s.url} rel="noopener" target="_blank">
+                <Icon name={s.icon} size={18} />
+                {s.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap base">
+    <p>© {year} {site.name} ({site.short})</p>
+    <p><a href={site.universityUrl} rel="noopener" target="_blank">{site.university}</a></p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    overflow: hidden;
+    background: var(--c-forest-night);
+    color: var(--c-sage);
+    font-family: var(--font-display);
+    font-stretch: 100%;
+    font-size: var(--t-base);
+    padding-top: var(--s-9);
+  }
+  .contours {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: var(--s-7);
+    padding-bottom: var(--s-8);
+  }
+  .logo {
+    width: 220px;
+    height: auto;
+    margin-bottom: var(--s-5);
+  }
+  .about p {
+    font-family: var(--font-text);
+    font-size: var(--t-base);
+    line-height: 1.6;
+    max-width: 38ch;
+    color: #c4d6ca;
+  }
+  address {
+    display: flex;
+    gap: var(--s-3);
+    font-style: normal;
+    line-height: 1.5;
+    margin-top: var(--s-5);
+    color: #c4d6ca;
+  }
+  address :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: var(--c-brass-soft);
+  }
+  h2 {
+    font-size: var(--t-base);
+    font-stretch: 100%;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--c-paper);
+    margin-bottom: var(--s-4);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s-1);
+  }
+  a {
+    color: #c4d6ca;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+  a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+  .with-icon {
+    gap: var(--s-2);
+  }
+  .base {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding-block: var(--s-5);
+    border-top: 1px solid rgba(159, 188, 170, 0.2);
+    font-size: var(--t-sm);
+    color: #9fb5a7;
+  }
+  .base p {
+    margin: 0;
+  }
+  .base a {
+    min-height: 0;
+    color: inherit;
+  }
+
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 520px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: var(--s-6);
+    }
+  }
+</style>

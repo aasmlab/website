@@ -1,0 +1,53 @@
+# Builds the site and publishes it to GitHub Pages (www.aasmlab.org).
+#
+# Runs on its own:
+# - whenever anything is saved to the main branch (from GitHub or from Pages CMS)
+# - every night, so events move from "upcoming" to "past" when their date has gone by
+# - when someone presses "Run workflow" on the Actions tab
+#
+# If a build fails, the site that is live stays exactly as it was. The run's page on the
+# Actions tab says what went wrong, in plain words for content mistakes.
+
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 18 * * *" # 18:00 UTC = midnight in Dhaka
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# one deploy at a time; a newer save waits for the one in progress
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,253 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../lib/site';
+
+const open = await getCollection('events', (e) => e.data.open);
+const alumni = await getCollection('people', (p) => !!p.data.current);
+
+const reasons = [
+  {
+    title: 'High-impact, multiscale research',
+    text: 'Work from the macro to the nanoscale: multiphase CFD such as sessile droplet evaporation and interfacial science; molecular dynamics of droplets and nanowire deformation; and fluid–structure interaction for biomedical problems such as airway response to ventilator waveforms.',
+  },
+  {
+    title: 'Industry-standard tools',
+    text: 'Build hands-on skill with the software used by leading research institutions and engineering firms: ANSYS Fluent and SpaceClaim, OpenFOAM and LAMMPS for simulation, OVITO for visualization, and Python for analysis, automation and publication-quality figures.',
+  },
+  {
+    title: 'Rigorous validation',
+    text: 'We do not just run simulations; we prove them. You will learn to understand, verify and extend findings from top-tier papers, so your work meets the highest scientific standards.',
+  },
+  {
+    title: 'A path to graduate school',
+    text: 'The lab is a springboard to competitive graduate programs. You will build a portfolio of validated research, help run academic initiatives, and grow the technical foundation and network that applications need.',
+  },
+];
+---
+
+<Base title="Join the lab" description="Why join the AUST Applied Simulation and Modeling Lab, and how to apply.">
+  <PageHeader
+    title="Join AASML"
+    lead="A rigorous, collaborative environment where theory meets simulation. We welcome AUST students eager to start computational research, and partners who want to work with us."
+    motif="flow"
+    seed={17}
+  >
+    <div class="cta load-rise" style="--i:2">
+      <a class="btn" href={site.applyUrl} target="_blank" rel="noopener">Apply to join <Icon name="external" size={16} /></a>
+      <a class="btn btn--ghost" href={`mailto:${site.email}`}><Icon name="mail" size={18} /> {site.email}</a>
+    </div>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="h" data-reveal>Why join</h2>
+      <ul class="reasons">
+        {
+          reasons.map((r, i) => (
+            <li data-reveal style={`--i:${i % 2}`}>
+              <h3>{r.title}</h3>
+              <p>{r.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section rule-top">
+    <div class="wrap apply">
+      <div>
+        <h2 class="h" data-reveal>How to apply</h2>
+        <p class="lead" data-reveal style="--i:1">
+          Fill in the application form with your background and the research that interests you, and the lab will be in
+          touch about next steps.
+        </p>
+      </div>
+      <div class="apply-side">
+        <a class="apply-card" href={site.applyUrl} target="_blank" rel="noopener" data-reveal>
+          <span class="ui">Application form</span>
+          <strong>Apply to join AASML</strong>
+          <Icon name="external" size={20} />
+        </a>
+        {
+          open.map((e) => (
+            <a class="apply-card alt glass" href={`/events/${e.id}`} data-reveal style="--i:1">
+              <span class="ui">Another way in</span>
+              <strong>{e.data.title}</strong>
+              <span class="small">{e.data.summary} Strong entries are considered for lab projects.</span>
+              <Icon name="arrow" size={20} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section rule-top">
+    <div class="wrap where">
+      <h2 class="h" data-reveal>Where members go next</h2>
+      <ul>
+        {
+          alumni.map((a, i) => (
+            <li data-reveal style={`--i:${i}`}>
+              <strong>{a.data.current}</strong>
+              <span>{a.data.country}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section rule-top partners">
+    <div class="wrap">
+      <h2 class="h" data-reveal>For industry and academic partners</h2>
+      <p class="lead" data-reveal style="--i:1">
+        If you have an engineering problem that simulation can answer, or want to co-supervise students, write to us at
+        <a href={`mailto:${site.email}`}>{site.email}</a>. We are based in the {site.department} at {site.university}, Dhaka.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .h {
+    font-size: var(--t-3xl);
+    margin-bottom: var(--s-6);
+  }
+  .reasons {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--s-8);
+    border-top: 1px solid var(--c-ink);
+  }
+  .reasons li {
+    padding-block: var(--s-6);
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .reasons h3 {
+    font-size: var(--t-xl);
+    margin-bottom: var(--s-3);
+  }
+  .reasons p {
+    margin: 0;
+    color: var(--c-graphite);
+  }
+  .apply {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .apply-side {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .apply-card {
+    position: relative;
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-6);
+    padding-right: var(--s-9);
+    border-radius: 14px;
+    background: radial-gradient(120% 140% at 30% 0%, #1f6a43 0%, var(--c-forest) 50%, var(--c-forest-deep) 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 -4px 10px rgb(0 0 0 / 0.28),
+      0 0 0 1px rgb(4 28 16 / 0.5),
+      0 22px 40px -24px rgb(4 28 16 / 0.65);
+    color: #fff;
+    text-decoration: none;
+    transition:
+      transform var(--d-med) var(--ease-out),
+      filter var(--d-fast) ease;
+  }
+  .apply-card:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    color: #fff;
+  }
+  .apply-card span.ui {
+    font-size: var(--t-sm);
+    color: var(--c-mint);
+  }
+  .apply-card strong {
+    font-family: var(--font-display);
+    font-stretch: 110%;
+    font-size: var(--t-xl);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .apply-card :global(svg) {
+    position: absolute;
+    right: var(--s-6);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .apply-card.alt {
+    color: var(--c-ink);
+  }
+  .apply-card.alt:hover {
+    filter: none;
+    color: var(--c-ink);
+  }
+  .apply-card.alt span.ui {
+    color: var(--c-moss);
+  }
+  .apply-card.alt strong {
+    color: var(--c-forest-deep);
+  }
+  .small {
+    font-size: var(--t-base);
+    color: var(--c-graphite);
+    margin-top: var(--s-2);
+  }
+  .where ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    border-top: 1px solid var(--c-ink);
+  }
+  .where li {
+    display: grid;
+    padding: var(--s-5) var(--s-4) var(--s-5) 0;
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .where strong {
+    font-family: var(--font-display);
+    font-stretch: 108%;
+    font-weight: 560;
+    font-size: var(--t-lg);
+    color: var(--c-forest-deep);
+    line-height: 1.25;
+  }
+  .where span {
+    font-family: var(--font-display);
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  .partners .lead {
+    max-width: 60ch;
+  }
+  @media (max-width: 860px) {
+    .reasons,
+    .apply {
+      grid-template-columns: 1fr;
+      gap: 0 var(--s-5);
+    }
+  }
+</style>

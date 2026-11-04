@@ -1,0 +1,22 @@
+# Test-builds a proposed change (a pull request) without publishing it, so mistakes are caught
+# before they reach the live site. A green tick on the pull request means it builds.
+
+name: Check changes
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build

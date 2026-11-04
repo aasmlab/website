@@ -1,0 +1,95 @@
+---
+import Motif from './Motif.astro';
+
+interface Props {
+  title: string;
+  lead?: string;
+  motif?: 'flow' | 'mesh' | 'lattice' | 'contours';
+  seed?: number;
+  crumbs?: { label: string; href: string }[];
+}
+const { title, lead, motif = 'mesh', seed = 5, crumbs = [] } = Astro.props;
+---
+
+<section class="page-header">
+  <Motif kind={motif} seed={seed} fade="left" eager class="ph-lines" />
+  <div class:list={['wrap', 'inner', { 'has-aside': Astro.slots.has('aside') }]}>
+    <div class="main">
+      {
+        crumbs.length > 0 && (
+          <nav aria-label="Breadcrumb" class="crumbs load-fade">
+            <ol>
+              {crumbs.map((c) => (
+                <li>
+                  <a href={c.href}>{c.label}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <h1 class="load-rise" style="--i:0">{title}</h1>
+      {lead && <p class="lead load-rise" style="--i:1">{lead}</p>}
+      <slot />
+    </div>
+    <slot name="aside" />
+  </div>
+</section>
+
+<style>
+  .page-header {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--c-rule);
+    padding-block: clamp(3.5rem, 2rem + 6vw, 7rem) clamp(3rem, 2rem + 4vw, 5rem);
+  }
+  .page-header :global(.ph-lines) {
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+  }
+  .inner {
+    position: relative;
+    z-index: 1;
+  }
+  .inner.has-aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s-6) var(--s-8);
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .inner.has-aside {
+      grid-template-columns: 1fr;
+    }
+  }
+  h1 {
+    max-width: 18ch;
+  }
+  .lead {
+    margin-top: var(--s-5);
+    margin-bottom: 0;
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--s-5);
+    font-family: var(--font-display);
+    font-size: var(--t-sm);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    color: var(--c-rule-strong);
+    margin-right: var(--s-2);
+  }
+  .crumbs a {
+    color: var(--c-graphite);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--c-forest);
+    text-decoration: underline;
+  }
+</style>

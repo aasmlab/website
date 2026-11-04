@@ -1,0 +1,133 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import { formatDate } from '../../lib/site';
+import { findPerson } from '../../lib/people';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).sort((a, b) => a.data.order - b.data.order);
+  return posts.map((post, i) => ({ params: { slug: post.id }, props: { post, next: posts[(i + 1) % posts.length] } }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  next: CollectionEntry<'blog'>;
+}
+const { post, next } = Astro.props;
+const { Content } = await render(post);
+const words = (post.body ?? '').split(/\s+/).length;
+const minutes = Math.max(1, Math.round(words / 220));
+const people = await getCollection('people');
+const author = post.data.author ? findPerson(post.data.author, people) : undefined;
+const motif = /molecular|density|quantum/i.test(post.data.topic) ? 'lattice' : /material/i.test(post.data.topic) ? 'mesh' : 'flow';
+---
+
+<Base title={post.data.title} description={post.data.summary}>
+  <PageHeader title={post.data.title} motif={motif} seed={post.data.order * 4} crumbs={[{ label: 'Resources', href: '/resources' }, { label: 'Blog', href: '/resources/blog' }]}>
+    <p class="byline ui load-rise" style="--i:2">
+      <span class="topic">{post.data.topic}</span>
+      {
+        post.data.author && (
+          <span>
+            By {author ? <a href={`/people#${author.id}`}>{post.data.author}</a> : post.data.author}{post.data.authorNote && <span class="note">{`, ${post.data.authorNote}`}</span>}
+          </span>
+        )
+      }
+      {post.data.date && <span>{formatDate(post.data.date)}</span>}
+      <span>{minutes} min read</span>
+    </p>
+  </PageHeader>
+
+  <article class="section">
+    <div class="wrap">
+      {
+        post.data.cover && (
+          <figure class="cover">
+            <Image src={post.data.cover} alt={post.data.coverAlt ?? ''} width={820} loading="eager" />
+          </figure>
+        )
+      }
+      <div class="prose article">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <nav class="wrap next" aria-label="Next article">
+    <a href={`/blog/${next.id}`}>
+      <span class="ui">Next article</span>
+      {next.data.title}
+      <Icon name="arrow" size={22} />
+    </a>
+  </nav>
+</Base>
+
+<style>
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin-top: var(--s-6);
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  .topic {
+    color: var(--c-moss);
+    font-weight: 600;
+  }
+  .cover {
+    max-width: var(--measure);
+    margin: 0 auto var(--s-7);
+  }
+  .cover :global(img) {
+    width: 100%;
+    border-radius: var(--radius-m);
+    box-shadow: 0 20px 40px -28px rgb(4 28 16 / 0.45);
+  }
+  .article {
+    margin-inline: auto;
+    font-size: var(--t-md);
+    line-height: 1.75;
+  }
+  .article :global(> p:first-child) {
+    font-size: var(--t-lg);
+  }
+  .article :global(a) {
+    overflow-wrap: anywhere;
+  }
+  .article :global(h2) {
+    font-size: var(--t-2xl);
+  }
+  .next {
+    padding-bottom: var(--s-9);
+  }
+  .next a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: var(--s-1) var(--s-4);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--c-ink);
+    font-family: var(--font-display);
+    font-stretch: 108%;
+    font-weight: 560;
+    font-size: var(--t-2xl);
+    line-height: 1.2;
+    color: var(--c-forest-deep);
+    text-decoration: none;
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+  .next a span {
+    grid-column: 1 / -1;
+    font-size: var(--t-sm);
+    font-weight: 400;
+    color: var(--c-graphite);
+  }
+  .next a:hover {
+    color: var(--c-moss);
+  }
+</style>

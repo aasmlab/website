@@ -1,0 +1,343 @@
+---
+/**
+ * Where members are now: routes from AUST in Dhaka to each university, drawn over a dotted
+ * world map. Built from each person's `current` field and src/content/institutions.yaml.
+ */
+import { getCollection } from 'astro:content';
+import { projection, MAP_W, MAP_H } from '../lib/worldmap';
+import { site } from '../lib/site';
+
+const people = await getCollection('people', (p) => !!p.data.current);
+const institutions = await getCollection('institutions');
+const proj = projection();
+const [ox, oy] = proj([site.location.lng, site.location.lat])!;
+
+const places = institutions
+  .map((inst) => {
+    const members = people
+      .filter((p) => p.data.current === inst.id)
+      .sort((a, b) => a.data.batch - b.data.batch || a.data.order - b.data.order);
+    const [x, y] = proj([inst.data.lng, inst.data.lat])!;
+    // A curved route that bows upward, like a flight path
+    const dx = x - ox;
+    const dy = y - oy;
+    const L = Math.hypot(dx, dy);
+    let nx = -dy / L;
+    let ny = dx / L;
+    if (ny > 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    const cx = (ox + x) / 2 + nx * L * 0.26;
+    const cy = (oy + y) / 2 + ny * L * 0.26;
+    const d = `M${ox.toFixed(1)} ${oy.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+    const slug = inst.id.toLowerCase().replace(/[^a-z]+/g, '-');
+    return { inst, members, x, y, d, L, slug };
+  })
+  .filter((p) => p.members.length > 0)
+  .sort((a, b) => b.members.length - a.members.length || a.inst.id.localeCompare(b.inst.id));
+
+// Anyone whose `current` has no entry in institutions.yaml is listed but not placed on the map
+const unplaced = people.filter((p) => !institutions.some((i) => i.id === p.data.current));
+const off = { ne: [12, -10, 'start'], nw: [-12, -10, 'end'], se: [12, 18, 'start'], sw: [-12, 18, 'end'] } as const;
+---
+
+<div class="worldmap" data-map data-reveal>
+
+  <div class="map">
+    <img src="/maps/world-dots.svg" alt="" width={MAP_W} height={MAP_H} decoding="async" />
+    <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} role="img" aria-label="Map of routes from AUST in Dhaka to the universities where members now study">
+      <g class="routes">
+        {places.map((p, i) => <path d={p.d} pathLength="1" class="route" data-inst={p.slug} style={`--i:${i}`} />)}
+      </g>
+      <g class="tracers" aria-hidden="true">
+        {
+          places.map((p, i) =>
+            [0, 0.5].map((phase) => (
+              <circle r="2.6" class="tracer" data-inst={p.slug}>
+                <animateMotion
+                  dur={`${(3 + p.L / 260).toFixed(1)}s`}
+                  begin={`${(i * 0.4 + phase * (3 + p.L / 260)).toFixed(1)}s`}
+                  repeatCount="indefinite"
+                  path={p.d}
+                />
+              </circle>
+            )),
+          )
+        }
+      </g>
+
+      <g class="origin">
+        <circle cx={ox} cy={oy} r="11" class="halo" />
+        <circle cx={ox} cy={oy} r="6" class="dot" />
+        <text x={ox - 14} y={oy + 24} text-anchor="end">AUST, Dhaka</text>
+      </g>
+
+      {
+        places.map((p) => {
+          const [tx, ty, anchor] = off[p.inst.data.label];
+          const r = 4 + p.members.length * 2;
+          return (
+            <g class="dest" data-inst={p.slug} tabindex="0">
+              <title>
+                {p.inst.id}, {p.inst.data.country}: {p.members.map((m) => m.data.name).join(', ')}
+              </title>
+              <circle cx={p.x} cy={p.y} r={r + 6} class="pulse" />
+              <circle cx={p.x} cy={p.y} r={r} class="marker" />
+              <text x={p.x + tx} y={p.y + ty} text-anchor={anchor} class="label">
+                {p.inst.id}
+                <tspan class="count" dx="6">{p.members.length}</tspan>
+              </text>
+            </g>
+          );
+        })
+      }
+    </svg>
+  </div>
+
+  <ul class="places">
+    {
+      places.map((p) => (
+        <li data-inst={p.slug} tabindex="-1">
+          <span class="pl-count ui" aria-hidden="true">{p.members.length}</span>
+          <div>
+            <h3>{p.inst.id}</h3>
+            <p class="pl-where ui">
+              {p.inst.data.city}, {p.inst.data.country}
+            </p>
+            <p class="pl-names">
+              {p.members.map((m, k) => (
+                <>
+                  <a href={`#${m.id}`} data-person={m.id}>{m.data.name}</a>{m.data.position && <span class="pl-pos">{`, ${m.data.position.toLowerCase().replace(/^phd/, 'PhD')}`}</span>}
+                  {k < p.members.length - 1 && <br />}
+                </>
+              ))}
+            </p>
+          </div>
+        </li>
+      ))
+    }
+    {
+      unplaced.map((m) => (
+        <li>
+          <span class="pl-count ui" aria-hidden="true">1</span>
+          <div>
+            <h3>{m.data.current}</h3>
+            <p class="pl-names">
+              <a href={`#${m.id}`} data-person={m.id}>{m.data.name}</a>
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  /* The map is on screen from the start; only its routes wait to be scrolled to */
+  .worldmap[data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  .map {
+    position: relative;
+    border-radius: 14px;
+    background: radial-gradient(ellipse 70% 80% at 50% 50%, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.15) 75%, transparent);
+  }
+  .map img,
+  .map svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .map svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    font-family: var(--font-display);
+  }
+  .route {
+    fill: none;
+    stroke: var(--c-brass);
+    stroke-width: 1.6;
+    stroke-opacity: 0.75;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition:
+      stroke-dashoffset 900ms var(--ease-in-out),
+      stroke-opacity var(--d-med) ease,
+      stroke-width var(--d-med) ease;
+    transition-delay: calc(var(--i) * 90ms), 0s, 0s;
+  }
+  .is-in .route,
+  :global(html:not(.js)) .route {
+    stroke-dashoffset: 0;
+  }
+  .tracer {
+    fill: var(--c-brass);
+    opacity: 0;
+    transition: opacity 500ms ease 900ms;
+  }
+  .is-in .tracer {
+    opacity: 0.9;
+  }
+  .origin .dot {
+    fill: var(--c-forest);
+    stroke: #fff;
+    stroke-width: 2;
+  }
+  .origin .halo {
+    fill: none;
+    stroke: var(--c-forest);
+    stroke-opacity: 0.35;
+  }
+  .origin text,
+  .label {
+    font-size: 13px;
+    font-weight: 600;
+    fill: var(--c-forest-deep);
+    paint-order: stroke;
+    stroke: rgb(246 247 243 / 0.9);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .count {
+    fill: var(--c-brass);
+    font-weight: 700;
+  }
+  .dest {
+    cursor: pointer;
+    outline: none;
+  }
+  .marker {
+    fill: var(--c-brass);
+    stroke: #fff;
+    stroke-width: 2;
+    transition: transform var(--d-med) var(--ease-out);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .pulse {
+    fill: var(--c-brass);
+    opacity: 0.18;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse 3.2s ease-out infinite;
+  }
+  @keyframes pulse {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.35;
+    }
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
+  }
+  .dest:focus-visible .marker {
+    stroke: var(--focus);
+    stroke-width: 3;
+  }
+
+  /* Highlight one route at a time */
+  .worldmap.focus .route {
+    stroke-opacity: 0.2;
+  }
+  .worldmap.focus .route.on {
+    stroke-opacity: 1;
+    stroke-width: 2.6;
+  }
+  .worldmap.focus .dest:not(.on) {
+    opacity: 0.45;
+  }
+  .dest.on .marker {
+    transform: scale(1.25);
+  }
+
+  .places {
+    list-style: none;
+    margin: var(--s-6) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--s-3) var(--s-5);
+  }
+  .places li {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: var(--s-3);
+    padding: var(--s-4);
+    border-radius: var(--radius-m);
+    border: 1px solid transparent;
+    transition: background-color var(--d-fast) ease, border-color var(--d-fast) ease;
+  }
+  .places li.on {
+    background: rgb(255 255 255 / 0.7);
+    border-color: var(--c-brass-soft);
+  }
+  .pl-count {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--c-brass);
+    color: #fff;
+    font-weight: 700;
+  }
+  .places h3 {
+    font-size: var(--t-md);
+    line-height: 1.25;
+  }
+  .places p {
+    margin: var(--s-1) 0 0;
+    font-size: var(--t-sm);
+  }
+  .pl-where {
+    color: var(--c-graphite);
+  }
+  .pl-names a {
+    font-family: var(--font-display);
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .pl-names a:hover {
+    text-decoration: underline;
+  }
+  .pl-pos {
+    color: var(--c-graphite);
+  }
+
+  @media (max-width: 700px) {
+    .label,
+    .origin text {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tracer,
+    .pulse {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  function initMap() {
+    document.querySelectorAll<HTMLElement>('[data-map]').forEach((root) => {
+      const items = [...root.querySelectorAll<HTMLElement>('[data-inst]')];
+      const show = (slug: string | null) => {
+        root.classList.toggle('focus', !!slug);
+        items.forEach((el) => el.classList.toggle('on', el.dataset.inst === slug));
+      };
+      root.querySelectorAll<HTMLElement>('.dest[data-inst], .places li[data-inst]').forEach((el) => {
+        el.addEventListener('mouseenter', () => show(el.dataset.inst!));
+        el.addEventListener('mouseleave', () => show(null));
+        el.addEventListener('focus', () => show(el.dataset.inst!));
+        el.addEventListener('blur', () => show(null));
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', initMap);
+</script>

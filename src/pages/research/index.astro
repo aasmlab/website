@@ -1,0 +1,190 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectDial from '../../components/ProjectDial.astro';
+import ResearchTabs from '../../components/ResearchTabs.astro';
+import ScaleChart from '../../components/ScaleChart.astro';
+import Icon from '../../components/Icon.astro';
+
+const areas = (await getCollection('areas')).sort((a, b) => a.data.order - b.data.order);
+const groups = (await getCollection('groups')).sort((a, b) => a.data.order - b.data.order);
+const groupsIn = (areaId: string) => groups.filter((g) => g.data.areas.some((a) => a.id === areaId)).length;
+---
+
+<Base title="Research" description="AASML research groups and focus areas: CFD, thermofluids, FEA, renewable energy, molecular dynamics, materials and robotics.">
+  <PageHeader
+    title="Research"
+    lead="We study engineering problems through simulation, at every scale where the physics changes. Four research groups carry the projects; seven focus areas set the methods."
+    motif="mesh"
+    seed={12}
+  >
+    <div class="load-rise tabs-wrap" style="--i:2"><ResearchTabs current="overview" /></div>
+    <ProjectDial slot="aside" />
+  </PageHeader>
+
+  <section class="section explore">
+    <div class="wrap explore-grid">
+      <article class="panel glass" data-reveal>
+        <a class="p-head" href="/research/groups">
+          <span class="p-title">Research groups <span class="p-n ui">{groups.length}</span></span>
+          <span class="p-lead">Small teams under a supervisor, each with its own projects. Start here to see what members are working on.</span>
+        </a>
+        <ul class="p-list">
+          {
+            groups.map((g) => (
+              <li>
+                <a href={`/research/groups/${g.id}`}>
+                  <span class="pl-name">{g.data.title}</span>
+                  <span class="pl-meta ui">{g.data.projects.length ? `${g.data.projects.length} projects` : 'Forming now'}</span>
+                  <Icon name="arrow" size={16} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="p-go text-link" href="/research/groups">All research groups <Icon name="arrow" size={16} /></a>
+      </article>
+
+      <article class="panel glass" data-reveal style="--i:1">
+        <a class="p-head" href="/research/areas">
+          <span class="p-title">Focus areas <span class="p-n ui">{areas.length}</span></span>
+          <span class="p-lead">The methods behind the projects, from atoms to whole machines, and the groups working in each.</span>
+        </a>
+        <ul class="p-list">
+          {
+            areas.map((a) => (
+              <li>
+                <a href={`/research/${a.id}`}>
+                  <span class="pl-name">{a.data.title}</span>
+                  <span class="pl-meta ui">{groupsIn(a.id) ? `${groupsIn(a.id)} ${groupsIn(a.id) === 1 ? 'group' : 'groups'}` : 'Open'}</span>
+                  <Icon name="arrow" size={16} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="p-go text-link" href="/research/areas">All focus areas <Icon name="arrow" size={16} /></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="section rule-top">
+    <div class="wrap">
+      <h2 class="h" data-reveal>Twelve orders of magnitude</h2>
+      <p class="lead scale-lead" data-reveal style="--i:1">
+        Our focus areas span from single atoms in LAMMPS to the wake of a wind turbine. Select an area to see its topics.
+      </p>
+      <ScaleChart />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tabs-wrap {
+    margin-top: var(--s-6);
+  }
+  .h {
+    font-size: var(--t-3xl);
+  }
+  .scale-lead {
+    margin: var(--s-4) 0 var(--s-7);
+  }
+
+  /* Groups and focus areas, side by side */
+  .explore-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6);
+    align-items: start;
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding: var(--s-6);
+  }
+  .p-head {
+    display: grid;
+    gap: var(--s-2);
+    color: inherit;
+    text-decoration: none;
+  }
+  .p-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: var(--t-2xl);
+    color: var(--c-forest-deep);
+  }
+  .p-head:hover .p-title {
+    color: var(--c-moss);
+  }
+  .p-n {
+    font-size: var(--t-base);
+    font-weight: 500;
+    color: var(--c-graphite);
+  }
+  .p-lead {
+    color: var(--c-graphite);
+    max-width: 48ch;
+  }
+  .p-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid rgb(11 77 44 / 0.18);
+  }
+  .p-list li {
+    border-bottom: 1px solid rgb(11 77 44 / 0.1);
+  }
+  .p-list a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-3) var(--s-1);
+    color: var(--c-forest-deep);
+    text-decoration: none;
+  }
+  .pl-name {
+    font-family: var(--font-display);
+    font-weight: 560;
+    line-height: 1.3;
+  }
+  .pl-meta {
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+    white-space: nowrap;
+  }
+  .p-list :global(svg) {
+    color: var(--c-rule-strong);
+    transition:
+      color var(--d-fast) ease,
+      transform var(--d-med) var(--ease-out);
+  }
+  .p-list a:hover .pl-name {
+    color: var(--c-moss);
+  }
+  .p-list a:hover :global(svg) {
+    color: var(--c-forest);
+    transform: translateX(3px);
+  }
+  .p-go {
+    align-self: flex-start;
+    font-size: var(--t-sm);
+  }
+  @media (max-width: 860px) {
+    .explore-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .panel {
+      padding: var(--s-5);
+    }
+  }
+</style>

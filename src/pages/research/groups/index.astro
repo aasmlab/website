@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import ResearchTabs from '../../../components/ResearchTabs.astro';
+import GroupList from '../../../components/GroupList.astro';
+
+const groups = (await getCollection('groups')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title="Research groups · Research" description="AASML's research groups: small teams of students and graduates under a supervisor, working on CFD, energy, molecular dynamics and materials projects.">
+  <PageHeader
+    title="Research groups"
+    lead="Each group is a small team of students and graduates under a supervisor, working on projects that start with validation and end, we hope, in publication."
+    motif="flow"
+    seed={16}
+    crumbs={[{ label: 'Research', href: '/research' }]}
+  >
+    <div class="load-rise tabs-wrap" style="--i:2"><ResearchTabs current="groups" /></div>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap">
+      <GroupList groups={groups} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .tabs-wrap {
+    margin-top: var(--s-6);
+  }
+</style>

@@ -1,0 +1,65 @@
+# Publications by AASML members.
+# Add a new entry at the top. `id` must be unique; a short author-year-word key works well.
+# `area` should match a research area title so the page can filter by it.
+
+- id: ifraj-2025-fidget-spinner
+  authors: [N. F. Ifraj, F. Akter, M. K. Fahad, D. H. Ahmed]
+  title: >-
+    Thermal-hydraulic performance enhancement with minimum entropy generation of a heat exchanger
+    using fidget spinner vortex generators
+  venue: International Communications in Heat and Mass Transfer
+  year: 2025
+  volume: "162"
+  pages: "108610"
+  doi: 10.1016/j.icheatmasstransfer.2025.108610
+  area: Thermofluid Systems
+
+- id: ifraj-2025-ml-y-inserts
+  authors: [N. F. Ifraj, M. K. Fahad, Fatema-Tuj-Zohora, N. M. Chowdhury, M. R. Haque]
+  title: >-
+    CFD data-driven machine learning predictions of thermal-hydraulic of Y-shaped inserts with
+    novel diamond-shaped protrusions in tubular heat exchangers
+  venue: International Communications in Heat and Mass Transfer
+  year: 2025
+  volume: "166"
+  pages: "109131"
+  doi: 10.1016/j.icheatmasstransfer.2025.109131
+  area: Thermofluid Systems
+
+- id: fahad-2025-pcm-fins
+  authors: [M. K. Fahad, et al.]
+  title: >-
+    Impact of employing rectangular and branching fins on the solidification of n-eicosane phase
+    change material in a shell and tube heat exchanger for TES
+  venue: Journal of Energy Storage
+  year: 2025
+  volume: "119"
+  pages: "116359"
+  doi: 10.1016/j.est.2025.116359
+  area: Thermofluid Systems
+
+- id: sara-2025-coronary
+  authors: [M. Sara, M. M. Billah, K. E. Hoque, N. F. Ifraj, M. S. Hossain, S. M. A. Hoq]
+  title: >-
+    Computational analysis of hemodynamic parameters in coronary arteries: effects of stenosis and
+    bifurcation angle
+  venue: Journal of Mechanical Engineering and Sciences
+  year: 2025
+  volume: "19"
+  issue: "4"
+  pages: 10908–10922
+  doi: 10.15282/jmes.19.4.2025.7.0855
+  area: Computational Fluid Dynamics
+
+- id: zohora-2025-perforated-pin-fins
+  authors: [F.-T. Zohora, M. R. Haque, N. M. Chowdhury, M. K. Fahad, N. F. Ifraj]
+  title: >-
+    Optimization of hydrothermal performance in industrial heat sinks with innovative perforated
+    pin fin designs: a numerical approach
+  venue: Heliyon
+  year: 2025
+  volume: "11"
+  issue: "1"
+  pages: e41496
+  doi: 10.1016/j.heliyon.2024.e41496
+  area: Thermofluid Systems

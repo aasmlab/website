@@ -1,0 +1,23 @@
+# installed and built files (recreated by `npm ci` and `npm run build`)
+node_modules/
+dist/
+.astro/
+
+# editor and system clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# private settings, never commit
+.env
+.env.*
+
+# LaTeX build files (the handbook PDF itself is kept)
+docs/handbook/*.aux
+docs/handbook/*.fdb_latexmk
+docs/handbook/*.fls
+docs/handbook/*.log
+docs/handbook/*.out
+docs/handbook/*.toc
+docs/handbook/*.listing

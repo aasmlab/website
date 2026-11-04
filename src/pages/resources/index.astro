@@ -1,0 +1,124 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import GlassFolder from '../../components/GlassFolder.astro';
+import { folders, folderItems } from '../../lib/resources';
+import { folderSheets, countLabel } from '../../lib/folder-sheets';
+import { site } from '../../lib/site';
+
+const cards = await Promise.all(
+  folders.map(async (f) => ({ folder: f, count: (await folderItems(f.id)).length, sheets: await folderSheets(f) })),
+);
+---
+
+<Base title="Resources" description="Articles, guides, recorded talks and higher-study material from AASML for students learning simulation: OpenFOAM, LAMMPS, OVITO and more.">
+  <PageHeader
+    title="Resources"
+    lead="Articles by members, guides to the tools we use, recordings of our talks, and help with graduate applications. Everything here is free to use."
+    motif="mesh"
+    seed={31}
+  />
+
+  <section class="section">
+    <div class="wrap">
+      <ul class="folders" aria-label="Resource folders">
+        {
+          cards.map(({ folder, count, sheets }, i) => (
+            <li>
+              <GlassFolder
+                id={folder.id}
+                href={`/resources/${folder.id}`}
+                label={folder.title}
+                meta={countLabel(folder, count)}
+                art={`/art/folder-${folder.art}-${folder.seed}.webp`}
+                tone={folder.tone}
+                sheets={sheets}
+                delay={i * 140}
+              />
+              <p class="f-lead">{folder.lead}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="hint ui" aria-hidden="true">Hover to look inside · Click to open</p>
+    </div>
+  </section>
+
+  <section class="section rule-top share">
+    <div class="wrap share-grid">
+      <h2 data-reveal>Have something worth sharing?</h2>
+      <p data-reveal style="--i:1">
+        Members can write for the blog or add a guide of their own. Send a draft or a link to
+        <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script is:inline>
+  // Old links to the blog section of this page go to the Blog folder
+  if (location.hash === '#blog') location.replace('/resources/blog');
+</script>
+
+<style>
+  .folders {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-8) var(--s-6);
+  }
+  .folders li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .f-lead {
+    margin: var(--s-4) 0 0;
+    max-width: 30ch;
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    text-align: center;
+    color: var(--c-graphite);
+  }
+  .hint {
+    margin: var(--s-8) 0 0;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--c-graphite);
+  }
+  .share-grid {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: var(--s-5) var(--s-8);
+    align-items: baseline;
+  }
+  .share h2 {
+    font-size: var(--t-3xl);
+  }
+  .share p {
+    margin: 0;
+    font-size: var(--t-lg);
+  }
+  @media (max-width: 1100px) {
+    .folders {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 620px) {
+    .folders {
+      grid-template-columns: 1fr;
+    }
+    .hint {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .share-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

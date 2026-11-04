@@ -1,0 +1,24 @@
+# Guides, videos and documents shown on the Resources pages.
+# `folders` says which folder(s) an item appears in: guides, videos, higher-study.
+# (Blog posts live in src/content/blog, and recorded talks come from the events.)
+
+- id: openfoam-beginners-guide
+  title: OpenFOAM beginners guide
+  text: Set up OpenFOAM, run your first tutorial cases and understand the case structure. A folder of notes and example cases.
+  href: https://drive.google.com/drive/folders/1c3B8lX7i0e1aikN80TdOmXR6ZE5acXxv
+  kind: Google Drive folder
+  folders: [guides]
+
+- id: lammps-ovito-install
+  title: Installing LAMMPS and OVITO for molecular dynamics
+  text: A video walkthrough for installing LAMMPS and the OVITO visualizer, so you can run and inspect your first MD simulation.
+  href: https://www.youtube.com/watch?v=bMKhihFItD0
+  kind: Video
+  folders: [guides, videos]
+
+- id: university-list
+  title: University list for graduate applications
+  text: The list of universities shared by Dr. Ashfaq Ahmed during Beyond the Continuum, Season 2.
+  href: https://drive.google.com/file/d/1UTuj_XDKwPAg2VBXVql-9zPEe_aiBCH-/view
+  kind: PDF
+  folders: [higher-study]

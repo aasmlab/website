@@ -1,0 +1,379 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PubItem from '../../components/PubItem.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  const areas = (await getCollection('areas')).sort((a, b) => a.data.order - b.data.order);
+  return areas.map((area, i) => ({
+    params: { area: area.id },
+    props: { area, prev: areas[i - 1], next: areas[i + 1] },
+  }));
+}
+
+interface Props {
+  area: CollectionEntry<'areas'>;
+  prev?: CollectionEntry<'areas'>;
+  next?: CollectionEntry<'areas'>;
+}
+const { area, prev, next } = Astro.props;
+const { Content } = await render(area);
+const pubs = (await getCollection('publications', (p) => p.data.area === area.data.title)).sort((a, b) => b.data.year - a.data.year);
+// The research groups working in this area (each group lists its areas)
+const groups = (await getCollection('groups', (g) => g.data.areas.some((a) => a.id === area.id))).sort((a, b) => a.data.order - b.data.order);
+
+const MIN = -10;
+const MAX = 2;
+const pos = (e: number) => ((e - MIN) / (MAX - MIN)) * 100;
+const motif = area.data.scale.from <= -7 ? 'lattice' : area.data.scale.from <= -4 ? 'mesh' : 'flow';
+const fmt = (e: number) => {
+  const map: Record<number, string> = { [-10]: '0.1 nm', [-9]: '1 nm', [-8]: '10 nm', [-7]: '100 nm', [-6]: '1 µm', [-5]: '10 µm', [-4]: '100 µm', [-3]: '1 mm', [-2]: '1 cm', [-1]: '10 cm', [0]: '1 m', [1]: '10 m', [2]: '100 m' };
+  return map[e] ?? `10^${e} m`;
+};
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+---
+
+<Base title={area.data.title} description={area.data.summary}>
+  <PageHeader
+    title={area.data.title}
+    lead={area.data.summary}
+    motif={motif}
+    seed={area.data.order * 3}
+    crumbs={[
+      { label: 'Research', href: '/research' },
+      { label: 'Focus areas', href: '/research/areas' },
+    ]}
+  >
+    <div class="mini-scale load-rise" style="--i:2" role="img" aria-label={`Length scales from ${fmt(area.data.scale.from)} to ${fmt(area.data.scale.to)}`}>
+      <span class="ms-track">
+        <span class="ms-bar" style={`left:${pos(area.data.scale.from)}%;width:${pos(area.data.scale.to) - pos(area.data.scale.from)}%`}></span>
+      </span>
+      <span class="ms-labels ui">
+        <span>0.1 nm</span>
+        <span class="ms-range">{fmt(area.data.scale.from)} to {fmt(area.data.scale.to)}</span>
+        <span>100 m</span>
+      </span>
+    </div>
+    <aside slot="aside" class="in-area glass load-rise" style="--i:3" aria-labelledby="in-area-h">
+      <p class="ia-k ui" id="in-area-h">Research groups in this area</p>
+      {
+        groups.length > 0 ? (
+          <ul class="ia-list">
+            {groups.map((g) => (
+              <li>
+                <a href={`/research/groups/${g.id}`}>
+                  <span class="ia-name">{g.data.title}</span>
+                  <span class="ia-meta ui">{g.data.projects.length ? `${g.data.projects.length} projects` : 'Forming now'}</span>
+                  <Icon name="arrow" size={16} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="ia-none">
+            No group works in this area yet. Interested in starting one? <a href="/join">Join the lab</a>.
+          </p>
+        )
+      }
+      <a class="ia-all text-link" href="/research/groups">All research groups <Icon name="arrow" size={14} /></a>
+    </aside>
+  </PageHeader>
+
+  {
+    area.data.cover && (
+      <div class="wrap cover-wrap">
+        <Image src={area.data.cover} alt="" width={1400} class="cover" loading="eager" />
+      </div>
+    )
+  }
+
+  <section class="section">
+    <div class="wrap">
+      <div class="prose intro" data-reveal>
+        <Content />
+      </div>
+
+      <div class="topics">
+        {
+          area.data.topics.map((t, i) => (
+            <article class:list={['topic', { 'has-fig': t.image }]} data-reveal>
+              <div class="t-text">
+                <h2>{t.title}</h2>
+                <p>{t.text}</p>
+              </div>
+              {t.image ? (
+                <figure>
+                  <Image src={t.image} alt={t.caption ?? t.title} width={880} />
+                  {t.caption && (
+                    <figcaption>
+                      {t.caption}
+                      {t.source && (
+                        <>
+                          {' '}
+                          Source:{' '}
+                          <a href={t.source} target="_blank" rel="noopener">
+                            {host(t.source)}
+                          </a>
+                        </>
+                      )}
+                    </figcaption>
+                  )}
+                </figure>
+              ) : (
+                t.source && (
+                  <p class="t-ref ui">
+                    <span>Further reading</span>
+                    <a href={t.source} target="_blank" rel="noopener">
+                      {t.caption ?? host(t.source)}
+                      <Icon name="external" size={14} />
+                    </a>
+                  </p>
+                )
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    pubs.length > 0 && (
+      <section class="section rule-top">
+        <div class="wrap">
+          <h2 class="h">Our publications in this area</h2>
+          <ol class="pub-list">
+            {pubs.map((p) => (
+              <li>
+                <PubItem pub={p.data} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+
+  <nav class="pager wrap" aria-label="Other research areas">
+    {
+      prev ? (
+        <a href={`/research/${prev.id}`} class="pg prev">
+          <span class="ui">Previous area</span>
+          {prev.data.title}
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      next && (
+        <a href={`/research/${next.id}`} class="pg next">
+          <span class="ui">Next area</span>
+          {next.data.title}
+        </a>
+      )
+    }
+  </nav>
+</Base>
+
+<style>
+  .in-area {
+    width: min(100%, 23rem);
+    padding: var(--s-5);
+  }
+  .ia-k {
+    margin: 0 0 var(--s-3);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-graphite);
+  }
+  .ia-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid rgb(11 77 44 / 0.18);
+  }
+  .ia-list li {
+    border-bottom: 1px solid rgb(11 77 44 / 0.1);
+  }
+  .ia-list a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'name go' 'meta go';
+    align-items: center;
+    column-gap: var(--s-3);
+    padding: var(--s-3) var(--s-1);
+    color: var(--c-forest-deep);
+    text-decoration: none;
+  }
+  .ia-name {
+    grid-area: name;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .ia-meta {
+    grid-area: meta;
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  .ia-list :global(svg) {
+    grid-area: go;
+    color: var(--c-rule-strong);
+    transition:
+      color var(--d-fast) ease,
+      transform var(--d-med) var(--ease-out);
+  }
+  .ia-list a:hover .ia-name {
+    color: var(--c-moss);
+  }
+  .ia-list a:hover :global(svg) {
+    color: var(--c-forest);
+    transform: translateX(3px);
+  }
+  .ia-none {
+    margin: 0;
+    font-size: var(--t-base);
+    color: var(--c-ink);
+  }
+  .ia-all {
+    margin-top: var(--s-4);
+    font-size: var(--t-sm);
+  }
+  .mini-scale {
+    margin-top: var(--s-6);
+    max-width: 30rem;
+  }
+  .ms-track {
+    position: relative;
+    display: block;
+    height: 10px;
+    border-bottom: 1px solid var(--c-ink);
+  }
+  .ms-bar {
+    position: absolute;
+    bottom: 3px;
+    height: 7px;
+    border-radius: 4px;
+    background: var(--c-forest);
+  }
+  .ms-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--s-2);
+    font-size: var(--t-xs);
+    color: var(--c-graphite);
+  }
+  .ms-range {
+    color: var(--c-forest);
+    font-weight: 600;
+  }
+  .cover-wrap {
+    margin-top: var(--s-7);
+  }
+  .cover {
+    width: 100%;
+    max-height: 32rem;
+    object-fit: cover;
+    border-radius: var(--radius-s);
+  }
+  .intro {
+    font-size: var(--t-lg);
+    margin-bottom: var(--s-8);
+  }
+  .topics {
+    border-top: 1px solid var(--c-ink);
+  }
+  .topic {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--s-7);
+    padding-block: var(--s-7);
+    border-bottom: 1px solid var(--c-rule);
+    align-items: start;
+  }
+  .topic h2 {
+    font-size: var(--t-2xl);
+    margin-bottom: var(--s-4);
+  }
+  .topic p {
+    max-width: 62ch;
+  }
+  .topic figure :global(img) {
+    width: 100%;
+    border-radius: var(--radius-s);
+    outline: 1px solid var(--c-rule);
+    background: var(--c-surface);
+  }
+  .topic figcaption a {
+    overflow-wrap: anywhere;
+  }
+  .t-ref {
+    display: grid;
+    gap: var(--s-1);
+    font-size: var(--t-sm);
+    padding-left: var(--s-4);
+    border-left: 2px solid var(--c-brass-soft);
+    align-self: center;
+  }
+  .t-ref span {
+    color: var(--c-graphite);
+  }
+  .t-ref a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+  .h {
+    font-size: var(--t-2xl);
+    margin-bottom: var(--s-5);
+  }
+  .pub-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-ink);
+  }
+  .pub-list li {
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-5);
+    padding-block: var(--s-7) var(--s-9);
+    border-top: 1px solid var(--c-rule);
+  }
+  .pg {
+    display: grid;
+    gap: var(--s-1);
+    font-family: var(--font-display);
+    font-stretch: 108%;
+    font-size: var(--t-lg);
+    font-weight: 560;
+    text-decoration: none;
+    color: var(--c-forest-deep);
+  }
+  .pg span {
+    font-size: var(--t-sm);
+    font-weight: 400;
+    color: var(--c-graphite);
+  }
+  .pg:hover {
+    color: var(--c-moss);
+  }
+  .next {
+    text-align: right;
+  }
+  @media (max-width: 860px) {
+    .topic {
+      grid-template-columns: 1fr;
+      gap: var(--s-5);
+    }
+  }
+</style>

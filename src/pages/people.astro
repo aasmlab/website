@@ -1,0 +1,483 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PersonProfile from '../components/PersonProfile.astro';
+import PythagorasTree from '../components/PythagorasTree.astro';
+import WorldMap from '../components/WorldMap.astro';
+import Icon from '../components/Icon.astro';
+import PeopleTabs from '../components/PeopleTabs.astro';
+import Portrait from '../components/Portrait.astro';
+import { personResearch, sortPeople, teams } from '../lib/people';
+
+const people = sortPeople(await getCollection('people'));
+const groups = await getCollection('groups');
+const mentors = people.filter((p) => p.data.role === 'mentor').length;
+const admins = people.length - mentors;
+const abroad = people.filter((p) => p.data.current).length;
+const batches = new Set(people.map((p) => p.data.batch)).size;
+
+// What each person's panel shows besides their own fields
+const profile = (p: (typeof people)[number]) => ({
+  batchmates: people.filter((m) => m.data.batch === p.data.batch && m.id !== p.id),
+  ...personResearch(p, people, groups),
+});
+
+// The two team pages, each with a row of its first few faces
+const teamCards = (Object.keys(teams) as (keyof typeof teams)[]).map((key) => {
+  const members = people.filter((p) => p.data.role === teams[key].role);
+  return { key, ...teams[key], count: members.length, faces: members.slice(0, 7) };
+});
+---
+
+<Base title="People" description="The academic tree of the AUST Applied Simulation and Modeling Lab, where its members are now, with links to its mentors and admins.">
+  <PageHeader
+    title="People"
+    lead={`${mentors} mentors and ${admins} admins from ${batches} AUST batches, ${abroad} of them now at universities in the USA, Canada and Germany.`}
+    motif="lattice"
+    seed={21}
+  >
+    <div class="load-rise tabs-wrap" style="--i:2"><PeopleTabs current="tree" /></div>
+  </PageHeader>
+
+  <section class="section views" id="tree" data-views>
+    <div class="wrap">
+      <div class="switch" role="group" aria-label="View">
+        <button type="button" class="glass-pill" aria-pressed="true" data-view-btn="tree">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V9m0 3-4-3m4 1 4-3M6 9a4 4 0 1 1 8 0" /></svg>
+          Academic tree
+        </button>
+        <button type="button" class="glass-pill" aria-pressed="false" data-view-btn="map">
+          <Icon name="globe" size={18} />
+          Where we are now
+        </button>
+      </div>
+      <div class="pane" data-pane="tree">
+        <p class="caption">
+          Every member, placed by AUST batch: each generation of batches sits one level higher up the tree, the
+          earliest nearest the trunk. Select a name to see their profile.
+        </p>
+        <PythagorasTree />
+      </div>
+      <div class="pane" data-pane="map" id="map" hidden>
+        <p class="caption">
+          From AUST in Dhaka to graduate programs abroad. Each route leads to a university where AASML members now
+          study and research; hover over one to see who is there.
+        </p>
+        <WorldMap />
+      </div>
+    </div>
+  </section>
+
+  <section class="section team" id="team">
+    <div class="wrap">
+      <h2 class="team-h" data-reveal>Meet the team</h2>
+      <div class="team-grid">
+        {
+          teamCards.map((t, i) => (
+            <a class="team-card glass" href={`/people/${t.key}`} data-reveal style={`--i:${i}`}>
+              <span class="faces" aria-hidden="true">
+                {t.faces.map((p) => (
+                  <Portrait person={p} width={64} class="face" />
+                ))}
+                {t.count > t.faces.length && <span class="more ui">+{t.count - t.faces.length}</span>}
+              </span>
+              <span class="tc-title">
+                {t.title}
+                <span class="tc-n ui">{t.count}</span>
+              </span>
+              <span class="tc-lead">{t.lead}</span>
+              <span class="tc-go ui">
+                See all {t.title.toLowerCase()} <Icon name="arrow" size={16} />
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <dialog class="panel" data-panel aria-labelledby="panel-title">
+    <button type="button" class="close" data-close aria-label="Close">
+      <Icon name="close" size={22} />
+    </button>
+    <div class="panel-body" data-panel-body></div>
+  </dialog>
+
+  {
+    people.map((p) => (
+      <template data-profile={p.id}>
+        <PersonProfile person={p} {...profile(p)} />
+      </template>
+    ))
+  }
+</Base>
+
+<style>
+  .tabs-wrap {
+    margin-top: var(--s-6);
+  }
+
+  /* Tree / map switch, above the tree */
+  .switch {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-2);
+    margin-bottom: var(--s-5);
+  }
+  .switch button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0 var(--s-5);
+    font-family: var(--font-display);
+    font-size: var(--t-base);
+    font-weight: 550;
+    color: var(--c-forest-deep);
+    cursor: pointer;
+  }
+  .switch button[aria-pressed='true'] {
+    color: var(--c-paper);
+  }
+  .switch svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Tree and map */
+  .views {
+    padding-top: var(--s-6);
+    background: radial-gradient(ellipse 70% 60% at 50% 45%, rgb(255 255 255 / 0.7), transparent 75%);
+    scroll-margin-top: var(--header-h);
+    /* the background ferns reach into the margins; trim them at the screen edge */
+    overflow-x: clip;
+  }
+  .caption {
+    max-width: 62ch;
+    margin: 0 auto var(--s-7);
+    text-align: center;
+    color: var(--c-graphite);
+  }
+  .pane:not([hidden]) {
+    animation: pane-in 500ms var(--ease-out);
+  }
+  @keyframes pane-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  /* Meet the team */
+  .team {
+    border-top: 1px solid var(--c-rule);
+    scroll-margin-top: var(--header-h);
+  }
+  .team-h {
+    font-size: var(--t-3xl);
+    margin-bottom: var(--s-6);
+  }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-6);
+  }
+  .team-card {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-6);
+    color: inherit;
+    text-decoration: none;
+  }
+  .team-card:hover {
+    transform: translateY(-2px);
+  }
+  .faces {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--s-3);
+  }
+  .faces :global(.face) {
+    width: 3.4rem;
+    border-radius: 50%;
+    aspect-ratio: 1;
+    box-shadow: 0 0 0 3px rgb(250 251 248 / 0.95);
+    transition: transform var(--d-med) var(--ease-out);
+  }
+  .faces :global(.face + .face) {
+    margin-left: -0.7rem;
+  }
+  .faces :global(.face .ph) {
+    font-size: 0.9rem;
+  }
+  .team-card:hover .faces :global(.face) {
+    transform: translateY(-2px);
+  }
+  .more {
+    margin-left: var(--s-3);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--c-graphite);
+  }
+  .tc-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: var(--t-2xl);
+    color: var(--c-forest-deep);
+  }
+  .tc-n {
+    font-size: var(--t-base);
+    font-weight: 500;
+    color: var(--c-graphite);
+  }
+  .tc-lead {
+    color: var(--c-graphite);
+    max-width: 46ch;
+  }
+  .tc-go {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+    font-weight: 600;
+    font-size: var(--t-sm);
+    color: var(--c-forest);
+  }
+  @media (max-width: 760px) {
+    .team-grid {
+      grid-template-columns: 1fr;
+    }
+    .team-card {
+      padding: var(--s-5);
+    }
+    .faces {
+      min-width: 0;
+      overflow: hidden;
+      padding: 3px;
+    }
+    .faces :global(.face) {
+      flex: none;
+      width: 2.75rem;
+    }
+    .faces :global(.face + .face) {
+      margin-left: -0.75rem;
+    }
+    .faces :global(.face .ph) {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Side panel */
+  .panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(28rem, 100vw);
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--c-ink);
+    background: linear-gradient(180deg, rgb(250 251 248 / 0.86) 0%, rgb(244 247 242 / 0.92) 100%);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    backdrop-filter: blur(24px) saturate(1.5);
+    box-shadow:
+      inset 1px 0 0 rgb(255 255 255 / 0.9),
+      -30px 0 60px -30px rgb(4 28 16 / 0.45);
+  }
+  .panel[open] {
+    animation: panel-in 380ms var(--ease-out);
+  }
+  .panel.closing {
+    animation: panel-out 220ms ease-in forwards;
+  }
+  .panel::backdrop {
+    background: rgb(4 28 16 / 0.22);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  @keyframes panel-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes panel-out {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  .panel-body {
+    padding: clamp(2rem, 1.5rem + 2vw, 3rem) clamp(1.25rem, 1rem + 1.5vw, 2.25rem) var(--s-8);
+  }
+  .close {
+    position: sticky;
+    top: var(--s-4);
+    float: right;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: var(--s-4) var(--s-4) 0 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.8);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 0 0 1px rgb(11 77 44 / 0.14);
+    color: var(--c-forest-deep);
+    cursor: pointer;
+  }
+  .close:hover {
+    background: #fff;
+  }
+  :global(html:has(.panel[open])) {
+    overflow: hidden;
+  }
+
+  @media (max-width: 640px) {
+    .switch button {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding-inline: var(--s-4);
+    }
+    .caption {
+      text-align: left;
+      margin-bottom: var(--s-6);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel[open],
+    .panel.closing,
+    .pane:not([hidden]) {
+      animation-duration: 1ms;
+    }
+  }
+</style>
+
+<script>
+  /** The People page: Tree / map switch and the profile panel. */
+  function initPeople() {
+    const views = document.querySelector<HTMLElement>('[data-views]');
+    const panel = document.querySelector<HTMLDialogElement>('[data-panel]');
+    if (!views || !panel || views.dataset.ready) return;
+    views.dataset.ready = '1';
+    const body = panel.querySelector<HTMLElement>('[data-panel-body]')!;
+    const viewBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view-btn]')];
+    const panes = [...views.querySelectorAll<HTMLElement>('[data-pane]')];
+
+    // ---- Tree / map ------------------------------------------------------
+    const showView = (name: string) => {
+      viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewBtn === name)));
+      panes.forEach((p) => (p.hidden = p.dataset.pane !== name));
+    };
+    viewBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        showView(b.dataset.viewBtn!);
+        history.replaceState(null, '', b.dataset.viewBtn === 'map' ? '#map' : location.pathname);
+      }),
+    );
+
+    // ---- Profile panel ---------------------------------------------------
+    let opener: HTMLElement | null = null;
+    const open = (id: string, from?: HTMLElement | null) => {
+      const tpl = document.querySelector<HTMLTemplateElement>(`template[data-profile="${CSS.escape(id)}"]`);
+      if (!tpl) return false;
+      body.replaceChildren(tpl.content.cloneNode(true));
+      body.querySelector('[data-pf-title]')?.setAttribute('id', 'panel-title');
+      panel.scrollTop = 0;
+      if (!panel.open) {
+        opener = from ?? (document.activeElement as HTMLElement);
+        panel.classList.remove('closing');
+        panel.showModal();
+      }
+      history.replaceState(null, '', `#${id}`);
+      return true;
+    };
+    const close = () => {
+      if (!panel.open || panel.classList.contains('closing')) return;
+      const done = () => {
+        panel.classList.remove('closing');
+        panel.close();
+      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) done();
+      else {
+        panel.classList.add('closing');
+        // animationend, or a timeout in case the animation never runs (a background tab)
+        const t = setTimeout(done, 320);
+        panel.addEventListener('animationend', () => (clearTimeout(t), done()), { once: true });
+      }
+    };
+    panel.addEventListener('close', () => {
+      history.replaceState(null, '', location.pathname + (views.querySelector('[data-pane="map"]:not([hidden])') ? '#map' : ''));
+      opener?.focus({ preventScroll: true });
+    });
+    panel.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
+    });
+    panel.querySelector('[data-close]')!.addEventListener('click', close);
+    // A press on the dimmed page outside the panel closes it
+    panel.addEventListener('click', (e) => {
+      if (e.target === panel) {
+        const r = panel.getBoundingClientRect();
+        if (e.clientX < r.left) close();
+      }
+    });
+
+    // Any name on the page (tree leaves, map, batchmates) opens its profile.
+    // Capture phase, so this runs before the page router handles the #link itself.
+    document.addEventListener('click', onPersonClick, true);
+
+    // "Show in the academic tree": close the panel and point at the leaf
+    body.addEventListener('click', (e) => {
+      const btn = (e.target as Element).closest<HTMLElement>('[data-show-in-tree]');
+      if (!btn) return;
+      const id = btn.dataset.showInTree!;
+      close();
+      showView('tree');
+      const leaf = [...views.querySelectorAll<HTMLElement>(`[data-person="${CSS.escape(id)}"]`)].find((el) => el.getClientRects().length);
+      if (!leaf) return;
+      setTimeout(() => {
+        leaf.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        leaf.classList.remove('is-found');
+        void leaf.getBoundingClientRect();
+        leaf.classList.add('is-found');
+      }, 260);
+    });
+
+    // Links from elsewhere: /people#map, /people#where, /people#tree, /people#<person>
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (hash === 'map' || hash === 'where') showView('map');
+    else if (hash && hash !== 'tree' && hash !== 'team') open(hash);
+
+    stopPeople = () => document.removeEventListener('click', onPersonClick, true);
+
+    function onPersonClick(e: MouseEvent) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const el = (e.target as Element).closest<HTMLElement>('[data-person]');
+      if (el && open(el.dataset.person!, el)) e.preventDefault();
+    }
+  }
+
+  let stopPeople: (() => void) | undefined;
+  document.addEventListener('astro:page-load', initPeople);
+  document.addEventListener('astro:before-swap', () => {
+    stopPeople?.();
+    stopPeople = undefined;
+  });
+</script>

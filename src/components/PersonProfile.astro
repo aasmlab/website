@@ -1,0 +1,280 @@
+---
+/**
+ * One person's details, as shown in the People page's side panel. Rendered into a <template>
+ * per person; the panel script copies it in when a name is selected.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import { initials } from '../lib/site';
+import { ordinal, photoOf } from '../lib/people';
+
+type Person = CollectionEntry<'people'>;
+
+interface Props {
+  person: Person;
+  /** Others from the same batch */
+  batchmates: Person[];
+  groups: { id: string; title: string }[];
+  projects: { title: string; group: string; groupId: string; supervises: boolean }[];
+}
+const { person, batchmates, groups, projects } = Astro.props;
+const d = person.data;
+const photo = photoOf(person);
+const links = [
+  d.email && { icon: 'mail', href: `mailto:${d.email}`, label: 'Email' },
+  d.linkedin && { icon: 'linkedin', href: d.linkedin, label: 'LinkedIn' },
+  d.scholar && { icon: 'scholar', href: d.scholar, label: 'Google Scholar' },
+  d.researchgate && { icon: 'researchgate', href: d.researchgate, label: 'ResearchGate' },
+  d.website && { icon: 'globe', href: d.website, label: 'Website' },
+].filter(Boolean) as { icon: 'mail' | 'linkedin' | 'scholar' | 'researchgate' | 'globe'; href: string; label: string }[];
+---
+
+<div class="pf">
+  <div class="pf-photo">
+    {
+      photo ? (
+        <Image src={photo} alt={`Portrait of ${d.name}`} width={240} height={240} fit="cover" position="top" />
+      ) : (
+        <span class="ph" aria-hidden="true">{initials(d.name)}</span>
+      )
+    }
+  </div>
+
+  <p class:list={['pf-role ui', `r-${d.role}`]}>
+    {d.role === 'mentor' ? 'Mentor' : 'Admin'}<span class="sep" aria-hidden="true"></span>ME {ordinal(d.batch)} batch, AUST
+  </p>
+  <h2 class="pf-name" data-pf-title>{d.name}</h2>
+  {d.position && <p class="pf-pos">{d.position}</p>}
+  {
+    d.current && (
+      <p class="pf-now ui">
+        <Icon name="pin" size={16} />
+        {d.country ? `${d.current}, ${d.country}` : d.current}
+      </p>
+    )
+  }
+
+  {
+    links.length > 0 && (
+      <ul class="pf-links">
+        {links.map((l) => (
+          <li>
+            <a class="glass-pill" href={l.href} target={l.icon === 'mail' ? undefined : '_blank'} rel="noopener">
+              <Icon name={l.icon} size={16} />
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    (groups.length > 0 || projects.length > 0) && (
+      <section class="pf-block">
+        <h3 class="ui">Research</h3>
+        {groups.length > 0 && (
+          <p class="pf-groups">
+            {groups.map((g, i) => (
+              <>
+                <a href={`/research/groups/${g.id}`}>{g.title}</a>
+                {i < groups.length - 1 && <span aria-hidden="true">, </span>}
+              </>
+            ))}
+          </p>
+        )}
+        {projects.length > 0 && (
+          <ul class="pf-projects">
+            {projects.map((p) => (
+              <li>
+                <a href={`/research/groups/${p.groupId}`}>{p.title}</a>
+                <span class="ui">{p.supervises ? 'Supervisor' : 'Team'}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )
+  }
+
+  {
+    batchmates.length > 0 && (
+      <section class="pf-block">
+        <h3 class="ui">Also from the {ordinal(d.batch)} batch</h3>
+        <ul class="pf-mates">
+          {batchmates.map((m) => (
+            <li>
+              <a href={`#${m.id}`} data-person={m.id} class:list={['glass-pill', `r-${m.data.role}`]}>
+                <i aria-hidden="true"></i>
+                {m.data.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <button type="button" class="pf-tree text-link" data-show-in-tree={person.id}>
+    Show in the academic tree <Icon name="arrow" size={18} />
+  </button>
+</div>
+
+<style>
+  .pf {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .pf-photo {
+    position: relative;
+    width: 7.5rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--c-forest-deep);
+    margin-bottom: var(--s-4);
+    box-shadow:
+      0 0 0 4px rgb(255 255 255 / 0.8),
+      0 18px 36px -20px rgb(4 28 16 / 0.6);
+  }
+  .pf-photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 500;
+    font-size: 2.1rem;
+    letter-spacing: 0.02em;
+    color: var(--c-sage);
+    /* close-packed lattice, drawn as outlines */
+    background-color: var(--c-forest-deep);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'%3E%3Cg fill='none' stroke='%239fbcaa' stroke-opacity='.22' stroke-width='.8'%3E%3Ccircle cx='0' cy='0' r='6'/%3E%3Ccircle cx='28' cy='0' r='6'/%3E%3Ccircle cx='14' cy='24.25' r='6'/%3E%3Ccircle cx='0' cy='48.5' r='6'/%3E%3Ccircle cx='28' cy='48.5' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 28px 48.5px;
+  }
+  .pf-role {
+    margin: 0;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--c-moss);
+  }
+  .pf-role.r-admin {
+    color: var(--c-brass);
+  }
+  .sep {
+    display: inline-block;
+    width: 1px;
+    height: 0.9em;
+    margin: 0 var(--s-3);
+    vertical-align: -0.1em;
+    background: var(--c-rule-strong);
+  }
+  .pf-name {
+    font-size: var(--t-3xl);
+    line-height: 1.1;
+  }
+  .pf-pos {
+    margin: 0;
+    font-size: var(--t-md);
+    color: var(--c-ink);
+  }
+  .pf-now {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    font-weight: 600;
+    color: var(--c-brass);
+  }
+  .pf-links,
+  .pf-mates,
+  .pf-projects {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+  }
+  .pf-links a,
+  .pf-mates a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 38px;
+    padding: 0 var(--s-4);
+    font-family: var(--font-display);
+    font-size: var(--t-sm);
+    font-weight: 550;
+    color: var(--c-forest-deep);
+    text-decoration: none;
+  }
+  .pf-block {
+    margin-top: var(--s-5);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--c-rule);
+  }
+  .pf-block h3 {
+    margin-bottom: var(--s-3);
+    font-size: var(--t-sm);
+    font-stretch: 100%;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-graphite);
+  }
+  .pf-groups {
+    margin: 0 0 var(--s-2);
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  .pf-projects li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding-block: var(--s-2);
+    border-bottom: 1px solid var(--c-rule);
+    font-size: var(--t-base);
+    line-height: 1.4;
+  }
+  .pf-projects .ui {
+    flex: none;
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  .pf-mates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .pf-mates i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--c-forest);
+  }
+  .pf-mates .r-admin i {
+    background: var(--c-paper);
+    box-shadow: inset 0 0 0 1.5px var(--c-brass);
+  }
+  .pf-tree {
+    justify-self: start;
+    margin-top: var(--s-6);
+    border: 0;
+    background-color: transparent;
+    cursor: pointer;
+    padding-inline: 0;
+  }
+</style>

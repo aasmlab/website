@@ -1,0 +1,228 @@
+---
+/**
+ * An instrument-style gauge for the Research page header: the needle sweeps to the number
+ * of ongoing projects (those listed in the group files, or site.ongoingProjects if that is
+ * higher, for projects not written up yet) and then rests with a faint flicker, like a live
+ * reading. Small readouts beside it count groups, focus areas and journal articles.
+ */
+import { getCollection } from 'astro:content';
+import { site } from '../lib/site';
+
+const groupList = await getCollection('groups');
+const listed = groupList.reduce((n, g) => n + g.data.projects.length, 0);
+const value = Math.max(listed, site.ongoingProjects);
+const max = Math.max(20, Math.ceil((value * 1.3) / 5) * 5); // leave headroom on the scale
+const groups = groupList.length;
+const areas = (await getCollection('areas')).length;
+const pubs = (await getCollection('publications')).length;
+
+// Gauge geometry: a 270° sweep starting at the lower left
+const C = 110;
+const R = 84;
+const start = 135;
+const sweep = 270;
+const angle = (v: number) => start + (sweep * v) / max;
+const pt = (deg: number, r: number) => {
+  const a = (deg * Math.PI) / 180;
+  return [C + r * Math.cos(a), C + r * Math.sin(a)].map((n) => Math.round(n * 10) / 10);
+};
+const arc = (from: number, to: number, r: number) => {
+  const [x1, y1] = pt(from, r);
+  const [x2, y2] = pt(to, r);
+  return `M${x1} ${y1}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x2} ${y2}`;
+};
+const ticks = Array.from({ length: max + 1 }, (_, v) => {
+  const major = v % 5 === 0;
+  const [x1, y1] = pt(angle(v), R - 14);
+  const [x2, y2] = pt(angle(v), R - (major ? 26 : 20));
+  const [lx, ly] = pt(angle(v), R - 38);
+  return { v, major, x1, y1, x2, y2, lx, ly };
+});
+const valueFrac = value / max;
+---
+
+<div class="dial glass load-rise" style="--i:2" data-dial>
+  <figure class="gauge" style={`--turn:${(sweep * valueFrac).toFixed(2)}deg;--frac:${valueFrac.toFixed(4)}`}>
+    <svg viewBox="0 0 220 236" role="img" aria-label={`${value} or more ongoing research projects`}>
+      <path d={arc(start, start + sweep, R)} class="track" />
+      <path d={arc(start, start + sweep, R)} class="fill" pathLength="1" />
+      {
+        ticks.map((t) => (
+          <>
+            <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} class:list={['tick', { major: t.major }]} />
+            {t.major && (
+              <text x={t.lx} y={t.ly + 3.5} text-anchor="middle" class="tick-label">
+                {t.v}
+              </text>
+            )}
+          </>
+        ))
+      }
+      <g class="needle" style={`transform-origin:${C}px ${C}px`}>
+        <path d={`M${C} ${C - 3}L${C + R - 18} ${C}L${C} ${C + 3}Z`} transform={`rotate(${start} ${C} ${C})`} />
+      </g>
+      <circle cx={C} cy={C} r="9" class="hub" />
+      <circle cx={C} cy={C} r="3" class="hub-dot" />
+      <text x={C} y={C + 96} text-anchor="middle" class="value">{value}+</text>
+      <text x={C} y={C + 118} text-anchor="middle" class="unit">ongoing projects</text>
+    </svg>
+  </figure>
+  <div class="readouts ui">
+    <p class="note">
+      Across CFD, thermofluids and molecular dynamics, with parts of this work already submitted to, and accepted at,
+      some of the country's most reputed engineering conferences.
+    </p>
+    <dl>
+      <div><dt>Research groups</dt><dd>{groups}</dd></div>
+      <div><dt>Focus areas</dt><dd>{areas}</dd></div>
+      <div><dt>Journal articles</dt><dd>{pubs}</dd></div>
+    </dl>
+  </div>
+</div>
+
+<style>
+  .dial {
+    display: grid;
+    grid-template-columns: 13.5rem 15rem;
+    gap: var(--s-5);
+    align-items: center;
+    padding: var(--s-5);
+    border-radius: 18px;
+  }
+  .gauge {
+    margin: 0;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-display);
+  }
+  .track {
+    fill: none;
+    stroke: var(--c-rule);
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+  .fill {
+    fill: none;
+    stroke: var(--c-forest);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-dasharray: var(--frac) 1;
+    stroke-dashoffset: var(--frac);
+    animation: fill 1800ms cubic-bezier(0.34, 1.3, 0.64, 1) 500ms forwards;
+  }
+  .tick {
+    stroke: var(--c-graphite);
+    stroke-width: 1;
+    stroke-opacity: 0.45;
+  }
+  .tick.major {
+    stroke-width: 1.8;
+    stroke-opacity: 0.8;
+  }
+  .tick-label {
+    font-size: 10px;
+    fill: var(--c-graphite);
+    font-variant-numeric: tabular-nums;
+  }
+  .needle path {
+    fill: var(--c-brass);
+  }
+  .needle {
+    transform: rotate(0deg);
+    animation:
+      sweep 1800ms cubic-bezier(0.34, 1.45, 0.64, 1) 500ms forwards,
+      flicker 3.2s ease-in-out 2.4s infinite alternate;
+  }
+  .hub {
+    fill: var(--c-forest-deep);
+  }
+  .hub-dot {
+    fill: var(--c-brass-soft);
+  }
+  .value {
+    font-size: 40px;
+    font-weight: 650;
+    font-stretch: 118%;
+    fill: var(--c-forest-deep);
+    letter-spacing: -0.01em;
+  }
+  .unit {
+    font-size: 12px;
+    font-weight: 500;
+    fill: var(--c-graphite);
+  }
+  @keyframes sweep {
+    to {
+      transform: rotate(var(--turn));
+    }
+  }
+  @keyframes flicker {
+    from {
+      transform: rotate(var(--turn));
+    }
+    to {
+      transform: rotate(calc(var(--turn) + 1.6deg));
+    }
+  }
+  @keyframes fill {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  .note {
+    margin: 0 0 var(--s-4);
+    font-size: var(--t-sm);
+    line-height: 1.5;
+    color: var(--c-ink);
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: var(--s-2);
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--c-rule);
+  }
+  dt {
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  dd {
+    margin: 0;
+    font-weight: 650;
+    font-stretch: 112%;
+    font-size: var(--t-lg);
+    color: var(--c-forest);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .needle {
+      animation: none;
+      transform: rotate(var(--turn));
+    }
+    .fill {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .dial {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .gauge {
+      width: 13rem;
+    }
+    .readouts {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,595 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import HeroSim from '../components/HeroSim.astro';
+import MdViewer from '../components/MdViewer.astro';
+import ScaleChart from '../components/ScaleChart.astro';
+import Motif from '../components/Motif.astro';
+import Icon from '../components/Icon.astro';
+import PubItem from '../components/PubItem.astro';
+import GroupList from '../components/GroupList.astro';
+import { site, formatDate, dateRange } from '../lib/site';
+import { checkContent } from '../lib/checks';
+
+await checkContent(); // plain-words warnings for content mistakes (src/lib/checks.ts)
+
+const groups = (await getCollection('groups')).sort((a, b) => a.data.order - b.data.order);
+const pubs = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year).slice(0, 3);
+const events = await getCollection('events');
+const featured = events.find((e) => e.data.featured);
+const open = events.filter((e) => e.data.open);
+const soon = events.filter((e) => e.data.soon && !e.data.open);
+const alumni = (await getCollection('people', (p) => !!p.data.current)).sort((a, b) => a.data.batch - b.data.batch || a.data.order - b.data.order);
+const people = await getCollection('people');
+const pubCount = (await getCollection('publications')).length;
+---
+
+<Base>
+  <section class="hero">
+    <div class="wrap hero-top">
+      <h1 class="load-rise" style="--i:1">Simulation from the continuum to the atom</h1>
+      <div class="hero-side">
+        <p class="lead load-rise" style="--i:2">
+          The AUST Applied Simulation and Modeling Lab brings students and graduates of Mechanical Engineering together
+          to model flow, heat, structures and materials, and to check every model against the literature.
+        </p>
+        <div class="hero-actions load-rise" style="--i:3">
+          <a class="btn" href="/research">Explore our research</a>
+          <a class="btn btn--ghost" href="/join">Join the lab</a>
+        </div>
+      </div>
+    </div>
+    <div class="wrap hero-sim load-rise" style="--i:4">
+      <HeroSim />
+      <MdViewer />
+    </div>
+  </section>
+
+  <section class="section intro">
+    <div class="wrap intro-grid">
+      <div data-reveal>
+        <h2>Where coursework turns into research</h2>
+      </div>
+      <div class="intro-text" data-reveal style="--i:1">
+        <p>
+          AASML is the computational modeling community of the {site.department} at {site.university}. We go beyond the
+          classroom: students and graduates meet here to share ideas, learn industry-standard tools and work on real
+          engineering problems together.
+        </p>
+        <p>
+          Through workshops, mentorship and research projects, members move from large-scale CFD and heat transfer
+          down to nanoscale molecular dynamics, and turn curiosity into practical expertise.
+        </p>
+        <a class="text-link" href="/about">About the lab <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section events-band">
+    <Motif kind="contours" seed={4} tone="dark" fade="left" />
+    <div class="wrap events-grid">
+      <div class="events-intro">
+        <h2 data-reveal>Talks, workshops and challenges</h2>
+        <p data-reveal style="--i:1">
+          We bring researchers from MIT, Dartmouth, UT Dallas and beyond to talk with AUST students, and run hands-on
+          workshops on the tools behind modern simulation.
+        </p>
+        <a class="btn btn--outline-light" href="/events" data-reveal style="--i:2">All events</a>
+      </div>
+
+      {
+        featured && (
+          <article class="featured" data-reveal style="--i:1">
+            <p class="ev-meta ui">
+              {featured.data.kind}, {dateRange(featured.data.date, featured.data.endDate)}
+            </p>
+            <h3>
+              <a href={`/events/${featured.id}`}>{featured.data.title}</a>
+            </h3>
+            <ol class="sessions">
+              {featured.data.speakers.map((s) => (
+                <li>
+                  {s.date && <span class="s-date ui">{formatDate(s.date, { day: 'numeric', month: 'short' })}</span>}
+                  <span class="s-topic">{s.topic}</span>
+                  <span class="s-who ui">
+                    {s.name}, {s.role.split(',').slice(-1)[0].trim()}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </article>
+        )
+      }
+
+      <div class="side">
+      {
+        soon.map((e) => (
+          <aside class="open-call soon-call glass glass--dark" data-reveal style="--i:2">
+            <p class="ev-meta ui">Coming soon</p>
+            <h3>
+              <a href={`/events/${e.id}`}>{e.data.title}</a>
+            </h3>
+            <p>{e.data.summary}</p>
+            <a class="btn btn--light" href={`/events/${e.id}`}>
+              What we will cover <Icon name="arrow" size={16} />
+            </a>
+          </aside>
+        ))
+      }
+      {
+        open.map((e) => (
+          <aside class="open-call glass glass--dark" data-reveal style="--i:3">
+            <p class="ev-meta ui">Open now</p>
+            <h3>
+              <a href={`/events/${e.id}`}>{e.data.title}</a>
+            </h3>
+            <p>{e.data.summary}</p>
+            {e.data.register && (
+              <a class="btn btn--light" href={e.data.register} target="_blank" rel="noopener">
+                Register <Icon name="external" size={16} />
+              </a>
+            )}
+          </aside>
+        ))
+      }
+      </div>
+    </div>
+  </section>
+
+  <section class="section groups">
+    <div class="wrap">
+      <div class="section-head split">
+        <h2 data-reveal>Research groups</h2>
+        <a class="text-link" href="/research" data-reveal>All research <Icon name="arrow" size={18} /></a>
+      </div>
+      <GroupList groups={groups} />
+    </div>
+  </section>
+
+  <section class="section scales rule-top">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-reveal>Twelve orders of magnitude</h2>
+        <p class="lead" data-reveal style="--i:1">
+          Our seven research areas span from single atoms in LAMMPS to the wake of a wind turbine. Select an area to
+          see its topics.
+        </p>
+      </div>
+      <ScaleChart />
+    </div>
+  </section>
+
+  <section class="section pubs rule-top">
+    <div class="wrap">
+      <div class="section-head split">
+        <h2 data-reveal>Recent publications</h2>
+        <a class="text-link" href="/publications" data-reveal>All {pubCount} publications <Icon name="arrow" size={18} /></a>
+      </div>
+      <ol class="pub-list">
+        {
+          pubs.map((p, i) => (
+            <li data-reveal style={`--i:${i}`}>
+              <PubItem pub={p.data} />
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section alumni rule-top">
+    <div class="wrap alumni-grid">
+      <div>
+        <h2 data-reveal>From AUST to the world's graduate schools</h2>
+        <p class="lead" data-reveal style="--i:1">
+          Members who trained at AASML now study and research abroad. Our academic tree places every member by AUST batch, across
+          {new Set(people.map((p) => p.data.batch)).size} batches so far.
+        </p>
+        <a class="text-link" href="/people#tree" data-reveal style="--i:2">See the academic tree <Icon name="arrow" size={18} /></a>
+      </div>
+      <ul class="alumni-list">
+        {
+          alumni.map((a, i) => (
+            <li data-reveal style={`--i:${i}`}>
+              <span class="al-inst">{a.data.current}</span>
+              <span class="al-meta ui">
+                {a.data.name}{a.data.position && `, ${a.data.position.toLowerCase().replace(/^phd/, 'PhD')}`}
+                {a.data.country && <span class="al-country">{a.data.country}</span>}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="quote-band">
+    <Motif kind="flow" seed={1} fade="left" class="quote-lines" />
+    <div class="wrap quotes">
+      <blockquote data-reveal>
+        <p>
+          “I suppose when the bees crowd round the flowers, it is for the sake of the honey that they do, never thinking
+          that it is the dust which they are carrying from flower to flower which is to render possible a more splendid
+          array of flowers and a busier crowd of bees in the years to come. We cannot, therefore, do better than improve
+          the shining hour in helping forward the cross-fertilization of the sciences.”
+        </p>
+        <footer class="ui">James Clerk Maxwell</footer>
+      </blockquote>
+      <blockquote data-reveal style="--i:1">
+        <p>
+          “The essence of university education does not lie merely in knowing facts and frameworks, but more
+          importantly, in acquiring the ability to question their authenticity.”
+        </p>
+        <footer class="ui">
+          <a href="https://sites.google.com/view/muhammadrizwanur/home" target="_blank" rel="noopener">Dr. Muhammad Rizwanur Rahman</a>
+        </footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section join-band">
+    <div class="wrap join-grid">
+      <h2 data-reveal>Ready to push the boundaries of simulation?</h2>
+      <div data-reveal style="--i:1">
+        <p>
+          Whether you are a student eager to start computational research or an industry partner looking to collaborate,
+          AASML welcomes you.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href={site.applyUrl} target="_blank" rel="noopener">Apply to join <Icon name="external" size={16} /></a>
+          <a class="btn btn--ghost" href={`mailto:${site.email}`}>Email the lab</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) clamp(3rem, 2rem + 4vw, 6rem);
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .hero-top {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s-5) var(--s-8);
+    align-items: end;
+    margin-bottom: clamp(2rem, 1rem + 3vw, 3.5rem);
+  }
+  .hero-top h1 {
+    font-size: var(--t-6xl);
+    font-stretch: 118%;
+    font-weight: 620;
+    max-width: 14ch;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+  .hero-side .lead {
+    color: var(--c-ink);
+    margin: 0;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  /* Two simulations side by side: the RMI run, and a molecular dynamics run beside it */
+  .hero-sim {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 22vw, 19rem);
+    gap: var(--s-5);
+    align-items: stretch;
+  }
+  @media (max-width: 1080px) {
+    .hero-sim {
+      grid-template-columns: 1fr;
+    }
+    /* below the RMI viewer, the MD run shows wide and short */
+    .hero-sim :global(.md) {
+      height: min(30rem, 110vw);
+    }
+  }
+  @media (max-width: 900px) {
+    .hero-top {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 760px) {
+    .hero-sim {
+      padding-inline: 0;
+    }
+    .hero-sim :global(.viewer),
+    .hero-sim :global(.md) {
+      border-radius: 0;
+      border-inline: 0;
+    }
+  }
+
+  /* Shared section heading */
+  .section-head {
+    margin-bottom: var(--s-7);
+  }
+  .section-head .lead {
+    margin-top: var(--s-4);
+  }
+  .section-head.split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+  }
+
+  /* Intro */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .intro h2 {
+    font-size: var(--t-3xl);
+    max-width: 16ch;
+  }
+  .intro-text p {
+    font-size: var(--t-lg);
+    line-height: 1.6;
+  }
+  @media (max-width: 860px) {
+    .intro-grid {
+      grid-template-columns: 1fr;
+      gap: var(--s-5);
+    }
+  }
+
+  /* Events band */
+  .events-band {
+    position: relative;
+    overflow: hidden;
+    background: var(--c-forest-deep);
+    color: #d6e4da;
+  }
+  .events-band h2,
+  .events-band h3 {
+    color: var(--c-paper);
+  }
+  .events-band h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .events-band h3 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--c-brass-soft);
+  }
+  .events-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4fr 5fr 3fr;
+    gap: var(--s-7);
+    align-items: start;
+  }
+  .events-intro p {
+    margin-top: var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+  .ev-meta {
+    font-size: var(--t-sm);
+    color: var(--c-brass-soft);
+    margin-bottom: var(--s-3);
+  }
+  .featured h3 {
+    font-size: var(--t-2xl);
+  }
+  .sessions {
+    list-style: none;
+    margin: var(--s-5) 0 0;
+    padding: 0;
+  }
+  .sessions li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    column-gap: var(--s-4);
+    padding-block: var(--s-4);
+    border-top: 1px solid rgba(212, 230, 218, 0.18);
+  }
+  .s-date {
+    grid-row: span 2;
+    font-size: var(--t-sm);
+    color: var(--c-sage);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.2em;
+  }
+  .s-topic {
+    color: var(--c-paper);
+    font-size: var(--t-md);
+    line-height: 1.4;
+  }
+  .s-who {
+    font-size: var(--t-sm);
+    color: var(--c-sage);
+    margin-top: var(--s-1);
+  }
+  .side {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .soon-call {
+    background: linear-gradient(160deg, rgb(201 171 114 / 0.2) 0%, rgb(4 28 16 / 0.3) 55%, rgb(2 14 8 / 0.5) 100%);
+  }
+  .open-call {
+    padding: var(--s-5);
+  }
+  .open-call h3 {
+    font-size: var(--t-lg);
+  }
+  .open-call p:not(.ev-meta) {
+    font-size: var(--t-base);
+    margin: var(--s-3) 0 var(--s-5);
+  }
+  @media (max-width: 1080px) {
+    .events-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .events-intro {
+      grid-column: 1 / -1;
+    }
+    .side {
+      align-content: start;
+    }
+  }
+  @media (max-width: 720px) {
+    .events-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Publications */
+  .pub-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-ink);
+  }
+  .pub-list li {
+    border-bottom: 1px solid var(--c-rule);
+  }
+
+  /* Alumni */
+  .alumni-grid {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: var(--s-8);
+  }
+  .alumni h2 {
+    font-size: var(--t-3xl);
+  }
+  .alumni .lead {
+    margin: var(--s-4) 0 var(--s-5);
+  }
+  .alumni-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-ink);
+  }
+  .alumni-list li {
+    display: grid;
+    gap: var(--s-1);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .al-inst {
+    font-family: var(--font-display);
+    font-stretch: 110%;
+    font-weight: 560;
+    font-size: var(--t-xl);
+    color: var(--c-forest-deep);
+    line-height: 1.2;
+  }
+  .al-meta {
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  .al-country {
+    margin-left: var(--s-3);
+    padding-left: var(--s-3);
+    border-left: 1px solid var(--c-rule-strong);
+  }
+  @media (max-width: 860px) {
+    .alumni-grid {
+      grid-template-columns: 1fr;
+      gap: var(--s-6);
+    }
+  }
+
+  /* Quote */
+  .quote-band {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--s-10);
+    border-block: 1px solid var(--c-rule);
+  }
+  .quote-band :global(.quote-lines) {
+    opacity: 0.55;
+  }
+  .quotes {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s-7) var(--s-9);
+    align-items: start;
+  }
+  .quote-band blockquote {
+    position: relative;
+    margin: 0;
+  }
+  .quote-band p {
+    font-family: var(--font-text);
+    font-style: italic;
+    font-size: var(--t-xl);
+    line-height: 1.55;
+    color: var(--c-forest-deep);
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .quote-band blockquote + blockquote p {
+    font-size: var(--t-2xl);
+    line-height: 1.4;
+  }
+  .quote-band footer {
+    margin-top: var(--s-5);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--c-rule-strong);
+    font-size: var(--t-base);
+    font-weight: 600;
+    color: var(--c-forest);
+  }
+  .quote-band footer a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--c-brass-soft);
+    text-underline-offset: 3px;
+  }
+  .quote-band footer a:hover {
+    color: var(--c-moss);
+  }
+  @media (max-width: 900px) {
+    .quotes {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Join */
+  .join-band {
+    overflow: hidden;
+  }
+
+  .join-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .join-band h2 {
+    font-size: var(--t-4xl);
+    max-width: 14ch;
+  }
+  .join-band p {
+    font-size: var(--t-lg);
+    max-width: 44ch;
+  }
+  @media (max-width: 860px) {
+    .join-grid {
+      grid-template-columns: 1fr;
+      gap: var(--s-5);
+    }
+  }
+</style>
