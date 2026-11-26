@@ -4,7 +4,6 @@ date: 2026-07-01
 endDate: 2026-07-05
 kind: Webinar series
 series: Beyond the Continuum
-featured: true
 summary: >-
   Three researchers from UT Dallas, MIT and Dartmouth on fluid physics, high-entropy alloys and
   the path from Bangladesh to world-leading research institutions.

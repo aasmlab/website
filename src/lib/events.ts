@@ -3,10 +3,21 @@ import { dateRange } from './site';
 
 type Event = CollectionEntry<'events'>;
 
-/** Open calls, events marked `soon`, and anything whose date has not passed yet. */
+/**
+ * When an event is over: the end of its last day in Dhaka. Dates are stored without a time
+ * (midnight UTC), and midnight in Dhaka (UTC+6) is 18:00 UTC, so an evening webinar stays
+ * "upcoming", with its Register button, for the whole of its day.
+ */
+export function endsAt(e: Event) {
+  const d = e.data.endDate ?? e.data.date;
+  return d ? new Date(+d + 18 * 3600 * 1000) : undefined;
+}
+
+/** Open calls, events marked `soon`, and anything whose last day has not ended yet. */
 export function isUpcoming(e: Event, now = new Date()) {
   const d = e.data;
-  return d.open || d.soon || (!!d.date && (d.endDate ?? d.date) >= now);
+  const end = endsAt(e);
+  return d.open || d.soon || (!!end && end > now);
 }
 
 /** The short "when" line for an upcoming event. */

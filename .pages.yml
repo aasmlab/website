@@ -166,6 +166,10 @@ content:
         description: Only for events that run over several days.
         options:
           format: yyyy-MM-dd
+      - name: time
+        label: Time
+        type: string
+        description: 'Shown beside the date, e.g. "9:30 PM Bangladesh time (4:30 PM Germany)".'
       - name: soon
         label: Coming soon (date not fixed yet)
         type: boolean
@@ -194,9 +198,14 @@ content:
       - name: cover
         label: Cover image
         type: image
+        description: A wide banner works best; it is shown across the page below the description.
         options:
           media: event_images
           rename: true
+      - name: coverAlt
+        label: Cover image description
+        type: string
+        description: Describe the image in a sentence, for readers who cannot see it.
       - name: speakers
         label: Speakers
         type: object

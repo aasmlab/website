@@ -8,6 +8,7 @@
  */
 import { getCollection } from 'astro:content';
 import { findPerson } from './people';
+import { endsAt } from './events';
 
 const photoFiles = import.meta.glob('../content/people/photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}');
 
@@ -89,9 +90,9 @@ async function run() {
 
   for (const e of events) {
     const file = `src/content/events/${e.id}.md`;
-    const { date, endDate, soon, open } = e.data;
-    const end = endDate ?? date;
-    if (soon && date && end! < now) warn(file, `"${e.data.title}" still says "soon: true", but its date has passed. Remove the soon line.`);
+    const { soon, open } = e.data;
+    const end = endsAt(e);
+    if (soon && end && end < now) warn(file, `"${e.data.title}" still says "soon: true", but its date has passed. Remove the soon line.`);
     if (open && end && end < now) warn(file, `"${e.data.title}" is marked "open: true" (registration open), but its date has passed. Remove the open line.`);
   }
 }

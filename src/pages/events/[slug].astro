@@ -6,7 +6,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import Icon from '../../components/Icon.astro';
 import AsciiFlow from '../../components/AsciiFlow.astro';
 import { formatDate, initials, site } from '../../lib/site';
-import { whenLabel } from '../../lib/events';
+import { whenLabel, isUpcoming } from '../../lib/events';
 
 export async function getStaticPaths() {
   const events = await getCollection('events', (e) => e.data.page);
@@ -19,7 +19,7 @@ interface Props {
 const { event } = Astro.props;
 const e = event.data;
 const { Content } = await render(event);
-const isPast = !e.open && !e.soon && e.date && (e.endDate ?? e.date) < new Date();
+const isPast = !!e.date && !isUpcoming(event);
 const facebook = site.social.find((s) => s.icon === 'facebook')!;
 ---
 
@@ -30,6 +30,14 @@ const facebook = site.social.find((s) => s.icon === 'facebook')!;
         <dt>When</dt>
         <dd>{e.soon && !e.date ? 'Date to be announced' : whenLabel(event)}</dd>
       </div>
+      {
+        e.time && (
+          <div>
+            <dt>Time</dt>
+            <dd>{e.time}</dd>
+          </div>
+        )
+      }
       <div>
         <dt>Format</dt>
         <dd>{e.kind}</dd>
@@ -112,7 +120,7 @@ const facebook = site.social.find((s) => s.icon === 'facebook')!;
       e.cover && (
         <div class="wrap">
           <figure class="cover" data-reveal>
-            <Image src={e.cover} alt={`Workshop programme for ${e.title}`} width={1200} />
+            <Image src={e.cover} alt={e.coverAlt ?? `Programme for ${e.title}`} width={1200} />
           </figure>
         </div>
       )

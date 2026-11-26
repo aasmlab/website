@@ -118,8 +118,11 @@ const events = defineCollection({
       asciiFlow: z.preprocess(blank, z.boolean().default(false)), // true to show the live ASCII flow on its page
       kind: z.enum(['Webinar', 'Webinar series', 'Workshop', 'Training programme', 'Competition', 'Seminar', 'Talk']),
       summary: z.string(),
+      // e.g. "9:30 PM Bangladesh time (4:30 PM Germany)"; shown beside the date
+      time: opt(z.string()),
       series: opt(z.string()),
       cover: img(image, 'events'),
+      coverAlt: opt(z.string()), // describe the cover image for screen readers
       speakers: list(
         z.object({
           name: z.string(),

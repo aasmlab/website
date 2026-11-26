@@ -572,7 +572,8 @@ and the Events page.
 \end{steps}
 
 \begin{steps}{2. Date fixed, registration open}
-Set \textsf{Date} (and \textsf{End date} for several days), untick \textsf{Coming soon}, paste the
+Set \textsf{Date} (and \textsf{End date} for several days) and \textsf{Time}, e.g.
+``9:30 PM Bangladesh time (4:30 PM Germany)''. Untick \textsf{Coming soon}, paste the
 \textsf{Registration link} (Google Form). A \btn{Register} button appears while the event is
 upcoming. Tick \textsf{Registration open now} for an open call without a fixed date, such as a
 competition. Add speakers under \textsf{Speakers}.
@@ -591,7 +592,8 @@ Videos automatically.
 
 \begin{tip}[The featured event]
 Tick \textsf{Feature on the home page} for one event to put it in the large dark band on the home
-page. Only the first featured event is shown, so untick the old one when you feature a new one.
+page, with a \btn{Register} button while it is upcoming. Only the first featured event is shown,
+so untick the old one when you feature a new one.
 \end{tip}
 
 \textbf{On GitHub:} one file per event in \file{src/content/events/}. Images for event pages go in
@@ -1113,7 +1115,9 @@ order & Lower numbers first among people of the same batch. \\
 title$\ast$ & Event title. \\
 kind$\ast$ & Webinar, Webinar series, Workshop, Training programme, Competition, Seminar or Talk. \\
 summary$\ast$ & One or two sentences for event cards. \\
-date, endDate & Year-month-day. Leave out if not fixed. \\
+date, endDate & Year-month-day. Leave out if not fixed. An event counts as upcoming until the end
+of its last day in Dhaka. \\
+time & Shown beside the date: ``9:30 PM Bangladesh time (4:30 PM Germany)''. \\
 soon & \texttt{true} while the date is not fixed (shows ``Coming soon''). \\
 open & \texttt{true} while an open call or registration has no fixed date. \\
 speakers & List of \texttt{name}$\ast$, \texttt{role}$\ast$, \texttt{date}, \texttt{topic},
@@ -1122,7 +1126,8 @@ register, recording, post & Registration form, YouTube recording, social media p
 series & Name of a series the event belongs to. \\
 featured & \texttt{true} for the large band on the home page (one at a time). \\
 page & \texttt{false} for archive-only events without their own page. \\
-cover & Image in \file{events/img/}: \texttt{./img/file.jpg}. \\
+cover, coverAlt & A wide banner in \file{events/img/} (\texttt{./img/file.jpg}), shown across the
+page, and a one-sentence description of it. \\
 \bottomrule
 \end{tabularx}
 
