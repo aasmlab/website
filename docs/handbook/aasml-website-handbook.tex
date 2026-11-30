@@ -507,7 +507,9 @@ person's file}: \file{tanvir-ahasan.md} \textrightarrow{} \file{photos/tanvir-ah
 all; the site finds the photo by its name.
 
 \begin{itemize}
-  \item Shape: portrait, 4:5 (for example 800$\times$1000 pixels), face in the upper half.
+  \item Shape: portrait, 4:5 (for example 800$\times$1000 pixels), face in the upper half. A
+        landscape photo is cropped to its middle strip, so if the face is off to one side, crop
+        it to 4:5 yourself first (any photo app can; \url{https://squoosh.app} too).
   \item Size: under 1~MB. Phone photos are often 5~MB; shrink them first at
         \url{https://squoosh.app} (choose WebP or MozJPEG, quality about 80).
   \item Format: JPG, PNG or WebP. The site makes small, fast versions automatically.
@@ -516,10 +518,8 @@ all; the site finds the photo by its name.
 \end{itemize}
 
 \begin{careful}[Ask first]
-Only publish a photo the person has agreed to. Two photos taken from the old Google Site are
-parked as \file{_unverified-meherab-hossen.jpg} and \file{_unverified-araf-hossan.png}: files
-whose names start with \texttt{\_} are ignored. Check that they show the right people, then rename
-them (remove \texttt{\_unverified-}) to publish them.
+Only publish a photo the person has agreed to. To hold a photo back without deleting it, start
+its name with \texttt{\_} (e.g. \file{_tanvir-ahasan.jpg}): such files are ignored.
 \end{careful}
 
 \subsection{A member goes abroad, or moves}
