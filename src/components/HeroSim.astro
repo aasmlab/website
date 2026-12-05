@@ -4,8 +4,14 @@
  * The callouts follow the physics: their paths were tracked from the video frames and
  * fitted with smooth curves (x(t) quadratic, y(t) linear, in fractions of the frame).
  * To swap the video, replace public/media/hero-density.* and re-fit `tracks` (or remove them).
+ * The frame is the site's milk glass (.glass, as on the Resources folders); the simulation's author
+ * is credited from their People file, so the credit follows any change to their name or profile.
  */
 import Icon from './Icon.astro';
+import { getPeople, ordinal } from '../lib/people';
+
+// who ran this simulation: a file name from src/content/people
+const author = (await getPeople()).find((p) => p.id === 'prithul-das');
 
 const tracks = [
   { id: 'front', label: 'Shock front', dir: 'up', t0: 0.8, t1: 6.8, x: [-0.00119, 0.11615, 0.20531], y: [0, 0.196] },
@@ -21,14 +27,13 @@ const ticks = [5, 10, 15, 20, 25, 30, 35];
 const tickPos = (v: number) => ((v - rhoMin) / (rhoMax - rhoMin)) * 100;
 ---
 
-<figure class="viewer" data-sim={JSON.stringify(tracks)}>
+<figure class="viewer glass" data-sim={JSON.stringify(tracks)}>
   <div class="bar ui">
-    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="title">Richtmyer–Meshkov instability</span>
     <span class="sub">density ρ</span>
     <span class="spacer"></span>
     <span class="clock" aria-hidden="true" data-clock>0%</span>
-    <button type="button" class="ctrl" data-toggle aria-label="Pause simulation">
+    <button type="button" class="ctrl glass-pill" data-toggle aria-label="Pause simulation">
       <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
       <Icon name="play" size={18} class="i-play" />
     </button>
@@ -81,49 +86,41 @@ const tickPos = (v: number) => ((v - rhoMin) / (rhoMax - rhoMin)) * 100;
       <strong>Richtmyer–Meshkov instability (RMI)</strong>, simulated at AASML. A shock wave crosses a perturbed
       interface between gases of different density; the impulse makes the perturbation grow and roll up into
       mushroom-shaped vortices.
+      {
+        author && (
+          <span class="credit">
+            Simulation by <a href={`/people#${author.id}`} data-person={author.id}>{author.data.name}</a>, ME{' '}
+            {ordinal(author.data.batch)} batch
+          </span>
+        )
+      }
     </figcaption>
   </div>
 </figure>
 
 <style>
+  /* The frame: milk glass (global .glass) holding the simulation as an inset pane */
   .viewer {
-    position: relative;
     margin: 0;
-    border-radius: 12px;
-    background: var(--c-forest-night);
-    border: 1px solid #0c3a22;
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.6) inset,
-      0 30px 60px -30px rgb(4 28 16 / 0.55),
-      0 12px 24px -16px rgb(4 28 16 / 0.35);
-    overflow: hidden;
+    padding: 6px 8px 8px;
+    border-radius: 20px;
   }
   .bar {
     display: flex;
     align-items: center;
     gap: var(--s-3);
-    height: 44px;
-    padding: 0 var(--s-2) 0 var(--s-4);
-    color: var(--c-sage);
+    height: 46px;
+    padding: 0 0 0 var(--s-3);
+    color: var(--c-graphite);
     font-size: var(--t-sm);
-    border-bottom: 1px solid rgb(159 188 170 / 0.15);
-  }
-  .dots {
-    display: flex;
-    gap: 6px;
-  }
-  .dots i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    border: 1px solid rgb(159 188 170 / 0.45);
   }
   .title {
-    color: var(--c-paper);
-    font-weight: 500;
+    color: var(--c-forest-deep);
+    font-weight: 650;
+    letter-spacing: 0.01em;
   }
   .sub {
-    color: var(--c-sage);
+    color: var(--c-graphite);
   }
   .spacer {
     flex: 1;
@@ -136,17 +133,13 @@ const tickPos = (v: number) => ((v - rhoMin) / (rhoMax - rhoMin)) * 100;
   .ctrl {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--c-paper);
+    width: 36px;
+    height: 36px;
+    color: var(--c-forest);
     cursor: pointer;
-    transition: background-color var(--d-fast) ease;
   }
   .ctrl:hover {
-    background: rgb(159 188 170 / 0.15);
+    color: var(--c-forest-deep);
   }
   .ctrl :global(.i-play),
   .viewer.paused .i-pause {
@@ -158,6 +151,11 @@ const tickPos = (v: number) => ((v - rhoMin) / (rhoMax - rhoMin)) * 100;
 
   .stage {
     position: relative;
+    overflow: hidden;
+    border-radius: 13px;
+    box-shadow:
+      0 0 0 1px rgb(4 28 16 / 0.12),
+      0 10px 24px -16px rgb(4 28 16 / 0.6);
     aspect-ratio: 1440 / 476;
     background: #12a3b9 url('/media/hero-density-poster.jpg') center / cover;
   }
@@ -267,14 +265,14 @@ const tickPos = (v: number) => ((v - rhoMin) / (rhoMax - rhoMin)) * 100;
     grid-template-columns: auto minmax(10rem, 22rem) 1fr;
     align-items: center;
     gap: var(--s-4) var(--s-5);
-    padding: var(--s-4) var(--s-5) var(--s-5);
-    color: var(--c-sage);
+    padding: var(--s-4) var(--s-3) var(--s-2);
+    color: var(--c-graphite);
   }
   .lg-label {
     font-family: var(--font-text);
     font-style: italic;
     font-size: var(--t-lg);
-    color: var(--c-paper);
+    color: var(--c-forest-deep);
   }
   .cbar {
     position: relative;
@@ -293,14 +291,26 @@ const tickPos = (v: number) => ((v - rhoMin) / (rhoMax - rhoMin)) * 100;
     font-variant-numeric: tabular-nums;
   }
   figcaption strong {
-    color: var(--c-paper);
-    font-weight: 600;
+    color: var(--c-forest-deep);
+    font-weight: 650;
   }
   figcaption {
     margin: 0;
     font-size: var(--t-sm);
-    color: #c4d6ca;
-    max-width: 52ch;
+    line-height: 1.5;
+    color: var(--c-graphite);
+    max-width: 56ch;
+  }
+  .credit {
+    display: block;
+    margin-top: var(--s-2);
+    font-size: var(--t-xs);
+    letter-spacing: 0.02em;
+    color: var(--c-brass);
+  }
+  .credit a {
+    font-weight: 650;
+    color: var(--c-forest);
   }
 
   @media (max-width: 760px) {
@@ -311,7 +321,7 @@ const tickPos = (v: number) => ((v - rhoMin) / (rhoMax - rhoMin)) * 100;
     }
     .legend {
       grid-template-columns: auto 1fr;
-      padding-inline: var(--s-4);
+      padding-inline: var(--s-2);
     }
     figcaption {
       grid-column: 1 / -1;

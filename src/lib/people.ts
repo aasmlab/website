@@ -73,23 +73,38 @@ export function sortPeople(people: Person[]) {
 }
 
 /** The research groups a person belongs to, and the projects that list them by name */
-export function personResearch(person: Person, people: Person[], groups: CollectionEntry<'groups'>[]) {
+type Group = CollectionEntry<'groups'>;
+
+/** The projects in a group that a person supervises or works on (matched by name) */
+function projectsIn(person: Person, people: Person[], g: Group) {
+  return g.data.projects
+    .map((pr) => ({
+      title: pr.title,
+      group: g.data.title,
+      groupId: g.id,
+      supervises: !!pr.supervisor && findPerson(pr.supervisor, people)?.id === person.id,
+      member: pr.team.some((n) => findPerson(n, people)?.id === person.id),
+    }))
+    .filter((pr) => pr.supervises || pr.member);
+}
+
+/**
+ * Whether a person belongs to a group: listed under "Research groups" in their file, or named
+ * on any of the group's projects. So adding someone to a project's team on the Research pages
+ * is enough to show them in that group everywhere.
+ */
+export function inGroup(person: Person, g: Group, people: Person[]) {
+  return person.data.groups.some((r) => r.id === g.id) || projectsIn(person, people, g).length > 0;
+}
+
+/** A person's groups and projects, for their profile and the Mentors and Admins pages */
+export function personResearch(person: Person, people: Person[], groups: Group[]) {
   return {
-    groups: person.data.groups
-      .map((g) => groups.find((x) => x.id === g.id))
-      .filter((g): g is CollectionEntry<'groups'> => !!g)
+    groups: [...groups]
+      .sort((a, b) => a.data.order - b.data.order)
+      .filter((g) => inGroup(person, g, people))
       .map((g) => ({ id: g.id, title: g.data.title })),
-    projects: groups.flatMap((g) =>
-      g.data.projects
-        .map((pr) => ({
-          title: pr.title,
-          group: g.data.title,
-          groupId: g.id,
-          supervises: !!pr.supervisor && findPerson(pr.supervisor, people)?.id === person.id,
-          member: pr.team.some((n) => findPerson(n, people)?.id === person.id),
-        }))
-        .filter((pr) => pr.supervises || pr.member),
-    ),
+    projects: groups.flatMap((g) => projectsIn(person, people, g)),
   };
 }
 

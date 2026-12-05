@@ -1,7 +1,8 @@
 ---
 /**
- * /people/mentors and /people/admins. Mentors are laid out like a university faculty
- * directory (portrait beside name, position, research and links); admins as a portrait grid.
+ * /people/mentors and /people/admins, both laid out like a university faculty directory:
+ * portrait beside name, position, research groups and projects (worked out from the Research
+ * pages, src/lib/people.ts) and links.
  */
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -34,93 +35,69 @@ const lead =
 
   <section class="section">
     <div class="wrap">
-      {
-        team === 'mentors' ? (
-          <ol class="faculty">
-            {people.map((p, k) => {
-              const d = p.data;
-              const { groups: gs, projects } = personResearch(p, all, groups);
-              const links = personLinks(d);
-              return (
-                <li id={p.id} data-reveal style={`--i:${k % 2}`}>
-                  <Portrait person={p} width={152} class="f-photo" />
-                  <div class="f-body">
-                    <h2 class="f-name">{d.name}</h2>
-                    {positionOf(p) && <p class="f-pos">{positionOf(p)}</p>}
-                    {d.current && (
-                      <p class="f-now ui">
-                        <Icon name="pin" size={15} />
-                        {d.country ? `${d.current}, ${d.country}` : d.current}
-                      </p>
+      <ol class="faculty">
+        {people.map((p, k) => {
+          const d = p.data;
+          const { groups: gs, projects } = personResearch(p, all, groups);
+          const links = personLinks(d);
+          return (
+            <li id={p.id} data-reveal style={`--i:${k % 2}`}>
+              <Portrait person={p} width={152} class="f-photo" />
+              <div class="f-body">
+                <h2 class="f-name">{d.name}</h2>
+                {positionOf(p) && <p class="f-pos">{positionOf(p)}</p>}
+                {d.current && (
+                  <p class="f-now ui">
+                    <Icon name="pin" size={15} />
+                    {d.country ? `${d.current}, ${d.country}` : d.current}
+                  </p>
+                )}
+                <p class="f-batch ui">ME {ordinal(d.batch)} batch, AUST</p>
+                {(gs.length > 0 || projects.length > 0) && (
+                  <dl class="f-research">
+                    {gs.length > 0 && (
+                      <div>
+                        <dt class="ui">{gs.length > 1 ? 'Groups' : 'Group'}</dt>
+                        <dd>
+                          {gs.map((g, i) => (
+                            <>
+                              <a href={`/research/groups/${g.id}`}>{g.title}</a>
+                              {i < gs.length - 1 && ', '}
+                            </>
+                          ))}
+                        </dd>
+                      </div>
                     )}
-                    <p class="f-batch ui">ME {ordinal(d.batch)} batch, AUST</p>
-                    {(gs.length > 0 || projects.length > 0) && (
-                      <dl class="f-research">
-                        {gs.length > 0 && (
-                          <div>
-                            <dt class="ui">Group</dt>
-                            <dd>
-                              {gs.map((g, i) => (
-                                <>
-                                  <a href={`/research/groups/${g.id}`}>{g.title}</a>
-                                  {i < gs.length - 1 && ', '}
-                                </>
-                              ))}
-                            </dd>
-                          </div>
-                        )}
-                        {projects.length > 0 && (
-                          <div>
-                            <dt class="ui">{projects.some((pr) => pr.supervises) ? 'Supervises' : 'Projects'}</dt>
-                            <dd>{projects.map((pr) => pr.title).join('; ')}</dd>
-                          </div>
-                        )}
-                      </dl>
+                    {projects.some((pr) => pr.supervises) && (
+                      <div>
+                        <dt class="ui">Supervises</dt>
+                        <dd>{projects.filter((pr) => pr.supervises).map((pr) => pr.title).join('; ')}</dd>
+                      </div>
                     )}
-                    {links.length > 0 && (
-                      <ul class="links">
-                        {links.map((l) => (
-                          <li>
-                            <a href={l.href} aria-label={`${l.label}: ${d.name}`} title={l.label} target={l.icon === 'mail' ? undefined : '_blank'} rel="noopener">
-                              <Icon name={l.icon} size={17} />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
+                    {projects.some((pr) => !pr.supervises) && (
+                      <div>
+                        <dt class="ui">Projects</dt>
+                        <dd>{projects.filter((pr) => !pr.supervises).map((pr) => pr.title).join('; ')}</dd>
+                      </div>
                     )}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        ) : (
-          <ol class="grid">
-            {people.map((p, k) => {
-              const d = p.data;
-              const links = personLinks(d);
-              return (
-                <li id={p.id} data-reveal style={`--i:${k % 5}`}>
-                  <Portrait person={p} width={168} class="g-photo" />
-                  <h2 class="g-name">{d.name}</h2>
-                  <p class="g-batch ui">ME {ordinal(d.batch)} batch</p>
-                  {positionOf(p) && <p class="g-pos">{positionOf(p)}</p>}
-                  {links.length > 0 && (
-                    <ul class="links">
-                      {links.map((l) => (
-                        <li>
-                          <a href={l.href} aria-label={`${l.label}: ${d.name}`} title={l.label} target={l.icon === 'mail' ? undefined : '_blank'} rel="noopener">
-                            <Icon name={l.icon} size={16} />
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        )
-      }
+                  </dl>
+                )}
+                {links.length > 0 && (
+                  <ul class="links">
+                    {links.map((l) => (
+                      <li>
+                        <a href={l.href} aria-label={`${l.label}: ${d.name}`} title={l.label} target={l.icon === 'mail' ? undefined : '_blank'} rel="noopener">
+                          <Icon name={l.icon} size={17} />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   </section>
 
@@ -146,7 +123,7 @@ const lead =
     outline-offset: 3px;
   }
 
-  /* Mentors: a faculty directory, two columns of portrait-and-text rows */
+  /* A faculty directory, two columns of portrait-and-text rows */
   .faculty {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -209,34 +186,6 @@ const lead =
     font-weight: 550;
   }
 
-  /* Admins: a portrait grid */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
-    gap: var(--s-8) var(--s-6);
-  }
-  .grid > li :global(.g-photo) {
-    width: 100%;
-    max-width: 10.5rem;
-    margin-bottom: var(--s-4);
-  }
-  .g-name {
-    font-size: var(--t-md);
-    font-stretch: 104%;
-    line-height: 1.25;
-  }
-  .g-batch {
-    margin: var(--s-1) 0 0;
-    font-size: var(--t-sm);
-    font-weight: 600;
-    color: var(--c-brass);
-  }
-  .g-pos {
-    margin: 2px 0 0;
-    font-size: var(--t-sm);
-    line-height: 1.4;
-    color: var(--c-graphite);
-  }
 
   /* Shared */
   .links {
@@ -278,10 +227,6 @@ const lead =
     .f-research div {
       grid-template-columns: 1fr;
       gap: 0;
-    }
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--s-7) var(--s-4);
     }
   }
 </style>

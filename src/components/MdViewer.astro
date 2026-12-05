@@ -3,16 +3,16 @@
  * Home hero, beside the RMI viewer: a molecular dynamics run of a droplet wetting a surface,
  * in the same viewer window. Converted from public/media/md-droplet-wetting.gif to a looping
  * video (cropped to the atoms, played at half the GIF's speed): md-droplet.webm / .mp4.
+ * Framed in the same milk glass as the RMI viewer beside it.
  */
 import Icon from './Icon.astro';
 ---
 
-<figure class="md" data-md>
+<figure class="md glass" data-md>
   <div class="bar ui">
-    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="title">Molecular dynamics</span>
     <span class="spacer"></span>
-    <button type="button" class="ctrl" data-md-toggle aria-label="Pause simulation">
+    <button type="button" class="ctrl glass-pill" data-md-toggle aria-label="Pause simulation">
       <svg class="i-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
       <Icon name="play" size={18} class="i-play" />
     </button>
@@ -42,43 +42,27 @@ import Icon from './Icon.astro';
 </figure>
 
 <style>
+  /* The frame: milk glass (global .glass) holding the simulation as an inset pane */
   .md {
     display: flex;
     flex-direction: column;
     margin: 0;
-    border-radius: 12px;
-    background: #000;
-    border: 1px solid #0c3a22;
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.6) inset,
-      0 30px 60px -30px rgb(4 28 16 / 0.55),
-      0 12px 24px -16px rgb(4 28 16 / 0.35);
-    overflow: hidden;
+    padding: 6px 8px 8px;
+    border-radius: 20px;
   }
   .bar {
     display: flex;
     align-items: center;
     gap: var(--s-3);
-    height: 44px;
-    padding: 0 var(--s-2) 0 var(--s-4);
-    color: var(--c-sage);
+    height: 46px;
+    padding: 0 0 0 var(--s-3);
+    color: var(--c-graphite);
     font-size: var(--t-sm);
-    background: var(--c-forest-night);
-    border-bottom: 1px solid rgb(159 188 170 / 0.15);
-  }
-  .dots {
-    display: flex;
-    gap: 6px;
-  }
-  .dots i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    border: 1px solid rgb(159 188 170 / 0.45);
   }
   .title {
-    color: var(--c-paper);
-    font-weight: 500;
+    color: var(--c-forest-deep);
+    font-weight: 650;
+    letter-spacing: 0.01em;
   }
   .spacer {
     flex: 1;
@@ -86,17 +70,13 @@ import Icon from './Icon.astro';
   .ctrl {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--c-paper);
+    width: 36px;
+    height: 36px;
+    color: var(--c-forest);
     cursor: pointer;
-    transition: background-color var(--d-fast) ease;
   }
   .ctrl:hover {
-    background: rgb(159 188 170 / 0.15);
+    color: var(--c-forest-deep);
   }
   .ctrl :global(.i-play),
   .md.paused .i-pause {
@@ -109,6 +89,11 @@ import Icon from './Icon.astro';
     position: relative;
     flex: 1;
     min-height: 0;
+    overflow: hidden;
+    border-radius: 13px;
+    box-shadow:
+      0 0 0 1px rgb(4 28 16 / 0.12),
+      0 10px 24px -16px rgb(4 28 16 / 0.6);
     background: #000 url('/media/md-droplet-poster.jpg') center / contain no-repeat;
   }
   video {
@@ -119,22 +104,21 @@ import Icon from './Icon.astro';
     object-fit: contain;
   }
   figcaption {
-    padding: var(--s-4) var(--s-4) var(--s-5);
+    padding: var(--s-4) var(--s-3) var(--s-2);
     font-size: var(--t-sm);
     line-height: 1.45;
-    color: #c4d6ca;
-    background: var(--c-forest-night);
+    color: var(--c-graphite);
   }
   figcaption strong {
-    color: var(--c-paper);
-    font-weight: 600;
+    color: var(--c-forest-deep);
+    font-weight: 650;
   }
   .key {
     display: flex;
     align-items: center;
     gap: var(--s-2);
     margin-top: var(--s-2);
-    color: var(--c-sage);
+    color: var(--c-graphite);
   }
   .key i {
     width: 9px;
