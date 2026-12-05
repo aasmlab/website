@@ -1,7 +1,7 @@
 ---
 name: "Tanvir Ahasan"
-role: admin
-position: "Undergraduate, 4th year"
+role: mentor
+position: "Graduate, Mechanical Engineering, AUST"
 batch: 23
 email: "hello.tanvirahasan@gmail.com"
 linkedin: "https://www.linkedin.com/in/tanvirahasan"

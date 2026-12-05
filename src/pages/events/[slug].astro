@@ -6,7 +6,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import Icon from '../../components/Icon.astro';
 import AsciiFlow from '../../components/AsciiFlow.astro';
 import { formatDate, initials, site } from '../../lib/site';
-import { whenLabel, isUpcoming } from '../../lib/events';
+import { whenLabel, isUpcoming, isSoon } from '../../lib/events';
 
 export async function getStaticPaths() {
   const events = await getCollection('events', (e) => e.data.page);
@@ -28,7 +28,7 @@ const facebook = site.social.find((s) => s.icon === 'facebook')!;
     <dl class="facts load-rise ui" style="--i:2">
       <div>
         <dt>When</dt>
-        <dd>{e.soon && !e.date ? 'Date to be announced' : whenLabel(event)}</dd>
+        <dd>{isSoon(event) ? 'Date to be announced' : whenLabel(event)}</dd>
       </div>
       {
         e.time && (
@@ -60,7 +60,7 @@ const facebook = site.social.find((s) => s.icon === 'facebook')!;
         )
       }
       {
-        e.soon && !e.register && (
+        isSoon(event) && !e.register && (
           <a class="btn" href={facebook.url} target="_blank" rel="noopener">
             Get the announcement on Facebook <Icon name="external" size={16} />
           </a>

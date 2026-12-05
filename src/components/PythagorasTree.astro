@@ -6,11 +6,10 @@
  * the last, on highlighted squares, with leader lines out to cards of names on either side. On
  * phones the tree keeps its batch numbers and the cards follow below it, in batch order.
  */
-import { getCollection } from 'astro:content';
 import { pythagoras, pick, squarePath, DEPTH, ANGLE, type Square } from '../lib/pythagoras';
-import { ordinal, sortPeople } from '../lib/people';
+import { ordinal, sortPeople, getPeople } from '../lib/people';
 
-const people = sortPeople(await getCollection('people'));
+const people = sortPeople(await getPeople());
 const batchNums = [...new Set(people.map((p) => p.data.batch))].sort((a, b) => a - b);
 const membersOf = (b: number) =>
   people

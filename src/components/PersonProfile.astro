@@ -7,7 +7,7 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import { initials } from '../lib/site';
-import { ordinal, photoOf } from '../lib/people';
+import { ordinal, photoOf, positionOf } from '../lib/people';
 
 type Person = CollectionEntry<'people'>;
 
@@ -45,7 +45,7 @@ const links = [
     {d.role === 'mentor' ? 'Mentor' : 'Admin'}<span class="sep" aria-hidden="true"></span>ME {ordinal(d.batch)} batch, AUST
   </p>
   <h2 class="pf-name" data-pf-title>{d.name}</h2>
-  {d.position && <p class="pf-pos">{d.position}</p>}
+  {positionOf(person) && <p class="pf-pos">{positionOf(person)}</p>}
   {
     d.current && (
       <p class="pf-now ui">

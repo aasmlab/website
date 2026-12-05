@@ -55,6 +55,7 @@ const people = defineCollection({
       groups: refs('groups'),
       order: z.preprocess(blank, z.number().default(100)), // within the same batch, lower numbers first
     }),
+  // (an admin whose batch has graduated is shown as a mentor: see getPeople in src/lib/people.ts)
 });
 
 const groups = defineCollection({

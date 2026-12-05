@@ -6,8 +6,9 @@
 import { getCollection } from 'astro:content';
 import { projection, MAP_W, MAP_H } from '../lib/worldmap';
 import { site } from '../lib/site';
+import { positionOf, getPeople } from '../lib/people';
 
-const people = await getCollection('people', (p) => !!p.data.current);
+const people = await getPeople((p) => !!p.data.current);
 const institutions = await getCollection('institutions');
 const proj = projection();
 const [ox, oy] = proj([site.location.lng, site.location.lat])!;
@@ -108,7 +109,7 @@ const off = { ne: [12, -10, 'start'], nw: [-12, -10, 'end'], se: [12, 18, 'start
             <p class="pl-names">
               {p.members.map((m, k) => (
                 <>
-                  <a href={`#${m.id}`} data-person={m.id}>{m.data.name}</a>{m.data.position && <span class="pl-pos">{`, ${m.data.position.toLowerCase().replace(/^phd/, 'PhD')}`}</span>}
+                  <a href={`#${m.id}`} data-person={m.id}>{m.data.name}</a>{positionOf(m) && <span class="pl-pos">{`, ${positionOf(m)!.toLowerCase().replace(/^phd/, 'PhD')}`}</span>}
                   {k < p.members.length - 1 && <br />}
                 </>
               ))}

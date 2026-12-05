@@ -7,8 +7,11 @@
  * In the GitHub build they appear as yellow warnings on the run's summary page.
  */
 import { getCollection } from 'astro:content';
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { findPerson } from './people';
 import { endsAt } from './events';
+import { hasGraduated } from './batches';
 
 const photoFiles = import.meta.glob('../content/people/photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}');
 
@@ -42,6 +45,26 @@ async function run() {
     }
     const twin = people.find((q) => q !== p && q.data.name.trim().toLowerCase() === p.data.name.trim().toLowerCase());
     if (twin && p.id < twin.id) warn(file, `${p.data.name} has two files (${p.id}.md and ${twin.id}.md). Delete one of them.`);
+    const pos = p.data.position?.trim() ?? '';
+    if (/^undergraduate,\s*\d/i.test(pos)) {
+      warn(file, `Write the position as just "Undergraduate": the site adds the year and semester from the batch and keeps them current.`);
+    }
+    // graduation already moves them (src/lib/batches.ts); this only keeps the file in step
+    if (p.data.role === 'admin' && hasGraduated(p.data.batch)) {
+      warn(
+        file,
+        `Batch ${p.data.batch} has graduated, so ${p.data.name} is now shown as a mentor. To match, change "role" to mentor in this file, and the position if you know their new one.`,
+      );
+    }
+  }
+
+  // Large images make the repository slow to download; the site resizes them anyway
+  for (const dir of ['src/content', 'src/assets']) {
+    for (const f of readdirSync(dir, { recursive: true }) as string[]) {
+      if (!/\.(jpe?g|png|webp|gif)$/i.test(f)) continue;
+      const mb = statSync(join(dir, f)).size / 1e6;
+      if (mb > 2) warn(`${dir}/${f.replaceAll('\\', '/')}`, `This image is ${mb.toFixed(1)} MB. Shrink it below 1 MB (https://squoosh.app) and upload it again.`);
+    }
   }
 
   // A misspelled group or area would silently link to nothing, so these stop the build
@@ -92,7 +115,8 @@ async function run() {
     const file = `src/content/events/${e.id}.md`;
     const { soon, open } = e.data;
     const end = endsAt(e);
-    if (soon && end && end < now) warn(file, `"${e.data.title}" still says "soon: true", but its date has passed. Remove the soon line.`);
-    if (open && end && end < now) warn(file, `"${e.data.title}" is marked "open: true" (registration open), but its date has passed. Remove the open line.`);
+    // both already stop applying by themselves (src/lib/events.ts); these are tidy-up hints
+    if (soon && e.data.date) warn(file, `"${e.data.title}" has a date now, so "Coming soon" no longer applies. You can untick it (remove the soon line).`);
+    if (open && end && end < now) warn(file, `"${e.data.title}" closed automatically on its date. You can untick "Registration open" (remove the open line).`);
   }
 }

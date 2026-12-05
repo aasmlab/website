@@ -5,11 +5,12 @@ import PageHeader from '../components/PageHeader.astro';
 import Motif from '../components/Motif.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../lib/site';
+import { getPeople } from '../lib/people';
 
 const counts = {
   areas: (await getCollection('areas')).length,
   groups: (await getCollection('groups')).length,
-  people: (await getCollection('people')).length,
+  people: (await getPeople()).length,
   pubs: (await getCollection('publications')).length,
 };
 

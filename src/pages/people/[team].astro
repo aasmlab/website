@@ -9,7 +9,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import PeopleTabs from '../../components/PeopleTabs.astro';
 import Portrait from '../../components/Portrait.astro';
 import Icon from '../../components/Icon.astro';
-import { ordinal, personLinks, personResearch, sortPeople, teams } from '../../lib/people';
+import { ordinal, personLinks, personResearch, sortPeople, teams, positionOf, getPeople } from '../../lib/people';
 
 export function getStaticPaths() {
   return (Object.keys(teams) as (keyof typeof teams)[]).map((team) => ({ params: { team } }));
@@ -17,7 +17,7 @@ export function getStaticPaths() {
 
 const team = Astro.params.team as keyof typeof teams;
 const t = teams[team];
-const all = await getCollection('people');
+const all = await getPeople();
 const groups = await getCollection('groups');
 const people = sortPeople(all.filter((p) => p.data.role === t.role));
 const batches = [...new Set(people.map((p) => p.data.batch))];
@@ -46,7 +46,7 @@ const lead =
                   <Portrait person={p} width={152} class="f-photo" />
                   <div class="f-body">
                     <h2 class="f-name">{d.name}</h2>
-                    {d.position && <p class="f-pos">{d.position}</p>}
+                    {positionOf(p) && <p class="f-pos">{positionOf(p)}</p>}
                     {d.current && (
                       <p class="f-now ui">
                         <Icon name="pin" size={15} />
@@ -103,7 +103,7 @@ const lead =
                   <Portrait person={p} width={168} class="g-photo" />
                   <h2 class="g-name">{d.name}</h2>
                   <p class="g-batch ui">ME {ordinal(d.batch)} batch</p>
-                  {d.position && <p class="g-pos">{d.position}</p>}
+                  {positionOf(p) && <p class="g-pos">{positionOf(p)}</p>}
                   {links.length > 0 && (
                     <ul class="links">
                       {links.map((l) => (

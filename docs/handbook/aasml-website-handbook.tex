@@ -464,6 +464,50 @@ abroad} matches it. \\
 \end{tabularx}
 
 % ================================================================== 7
+\clearpage
+\section{What the site does by itself}
+\label{sec:auto}
+
+The website is rebuilt every time anyone saves a change, and also every night at midnight Dhaka
+time. At each build it works out everything that depends on the date, so the following happen
+without anyone touching a file. Do not fight them by editing things by hand.
+
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{@{}>{\sffamily\bfseries\raggedright\leavevmode\color{forest}}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+What & What happens \\
+\midrule
+Past events & An event moves from ``upcoming'' to ``past'' the night after its last day, and its
+Register button disappears. \\
+Coming soon & ``Coming soon'' stops applying as soon as the event gets a date. \\
+Open calls & ``Registration open'' closes by itself once the event's date (if it has one) has
+passed. \\
+Home page event & The large event band shows the event marked \emph{featured} while it is
+upcoming; otherwise the next event with a date; otherwise the latest past event (with its
+recording, if there is one). \\
+Year of study & For anyone whose position is just \texttt{Undergraduate}, the site adds the year
+and semester (``Undergraduate, 3rd year, 1st semester'') from their batch, and keeps it current. \\
+Graduation & AUST admits a batch every semester and each graduates after eight. Batch 23
+graduated in December 2026; from then on, every six months (plus two weeks' grace) the next
+batch graduates. Its admins then appear in the Mentors section with ``Graduate, Mechanical
+Engineering, AUST'', on the tree and everywhere else. A yellow note then suggests changing
+their file to match. \\
+Counts & Member, group, publication and project counts, and the year in the footer. \\
+Links inside the site & Checked on every build; a broken one stops the build (nothing
+changes on the live site) and the message names the page and the link. \\
+Links to other sites & Checked every Monday. If any are broken, an issue titled ``Broken links
+on the website'' appears on the repository's \menu{Issues} tab, and GitHub emails the owner. \\
+\bottomrule
+\end{tabularx}
+
+\begin{tip}[If the university calendar shifts]
+The graduation schedule is set by one line in \file{src/lib/site.ts}:
+\texttt{batches: \{ graduated: 23, on: '2026-12-01', ... \}}. If a semester runs late and a
+batch should be moved later, change \texttt{graduated} and \texttt{on} to the latest batch that
+has really graduated and the month it did.
+\end{tip}
+
+% ================================================================== 8
 \section{Recipes for common tasks}
 \label{sec:recipes}
 
@@ -478,8 +522,11 @@ prefer that way.
   \item \textsf{Full name}: as they want it shown, e.g. \texttt{Md. Rakib Chowdhury}.
   \item \textsf{Role in the lab}: Mentor or Admin.
   \item \textsf{AUST batch}: just the number, e.g. \texttt{29}.
-  \item \textsf{Position}, \textsf{Email}, \textsf{LinkedIn link}, etc.: fill in what you have;
-        leave the rest empty. Links must start with \texttt{https://}.
+  \item \textsf{Position}: for a current student write just \texttt{Undergraduate}; the site adds
+        the year and semester and keeps them current. For anyone else, e.g. ``PhD student,
+        Virginia Tech''.
+  \item \textsf{Email}, \textsf{LinkedIn link}, etc.: fill in what you have; leave the rest
+        empty. Links must start with \texttt{https://}.
   \item \textsf{Research groups}: choose the groups they work in, if any.
   \item \textsf{Institution abroad} and \textsf{Country}: only if they are studying or working
         abroad (see \ref{sec:abroad}).
@@ -552,8 +599,11 @@ marker, and the build shows a yellow warning saying so.
 \begin{itemize}
   \item \textbf{Admin becomes mentor:} change \textsf{Role in the lab}. They move pages and change
         colour on the tree.
-  \item \textbf{They graduate or stop being active:} usually keep them. The tree is the lab's
-        lineage, and past members are part of it. Update their position and institution instead.
+  \item \textbf{Their batch graduates:} nothing to do; admins move to Mentors by themselves
+        (Section~\ref{sec:auto}). When the yellow note appears, change their \textsf{Role} to
+        Mentor and update their position if you know their new one.
+  \item \textbf{They stop being active:} usually keep them. The tree is the lab's lineage, and
+        past members are part of it. Update their position and institution instead.
   \item \textbf{They ask to be removed:} delete their file (Pages CMS: open the entry's menu and choose
         \menu{Delete}) and their photo. If they appear in a
         project's team, remove the name there too.
@@ -580,8 +630,8 @@ competition. Add speakers under \textsf{Speakers}.
 \end{steps}
 
 \begin{steps}{3. After the event}
-Nothing to do: the night after the date, the event moves to ``Past events'' by itself and the
-Register button disappears. If you ticked \textsf{Registration open now}, untick it.
+Nothing to do: the night after the date, the event moves to ``Past events'' by itself, the
+Register button disappears, and the home page moves on to the next event.
 \end{steps}
 
 \begin{steps}{4. Recording published}
@@ -769,8 +819,11 @@ how to fix each one in plain words:
   \item a photo whose name matches no one's file;
   \item two files for the same person;
   \item a project supervisor whose name matches no one on the People page;
-  \item an event whose date has passed but is still marked \emph{Coming soon} or
-        \emph{Registration open}.
+  \item an admin whose batch has graduated but whose file still says Admin;
+  \item a position written as ``Undergraduate, 4th year'' instead of just ``Undergraduate'';
+  \item an image file over 2~MB;
+  \item an event with a date that is still ticked \emph{Coming soon}, or a past one still ticked
+        \emph{Registration open} (both already stop applying; the note is a tidy-up hint).
 \end{itemize}
 
 % ================================================================== 9
@@ -984,6 +1037,8 @@ shuts down. Editors would then use GitHub directly (Section~\ref{sec:github}).
 \subsection{Once a month (10 minutes)}
 \begin{itemize}
   \item Open the Actions tab: are recent runs green? Any yellow warnings to fix?
+  \item Open the Issues tab: is there a ``Broken links on the website'' issue? Fix those links in
+        the content files, then close the issue.
   \item Click through the home page, Events and People on a phone.
   \item Make sure past events have their recordings linked and upcoming ones have dates.
 \end{itemize}
@@ -1096,7 +1151,8 @@ Required fields are marked with $\ast$. Anything else can be left out.
 name$\ast$ & Full name as shown. \\
 role$\ast$ & \texttt{mentor} or \texttt{admin}. \\
 batch$\ast$ & AUST Mechanical Engineering batch number. Places them on the tree. \\
-position & e.g. ``PhD student, Virginia Tech''. \\
+position & e.g. ``PhD student, Virginia Tech''; for a current student just
+\texttt{Undergraduate} (the year and semester are added). \\
 current & Institution abroad; must match an entry in \file{institutions.yaml}. \\
 country & Country of that institution. \\
 photo & Only if the photo is not named after the file: \texttt{./photos/file-name.jpg}. \\

@@ -4,9 +4,11 @@ import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../lib/site';
+import { isOpen } from '../lib/events';
+import { getPeople } from '../lib/people';
 
-const open = await getCollection('events', (e) => e.data.open);
-const alumni = await getCollection('people', (p) => !!p.data.current);
+const open = await getCollection('events', (e) => isOpen(e));
+const alumni = await getPeople((p) => !!p.data.current);
 
 const reasons = [
   {

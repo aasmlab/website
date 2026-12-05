@@ -1,0 +1,54 @@
+# Checks the links to other websites once a week (Google Drive folders, Forms, YouTube, DOIs...).
+# If any are broken, it opens an issue on the repository's Issues tab listing them, and GitHub
+# emails it to the repository's owner. Fix the link in the content file, then close the issue.
+# (Links between pages of the site are checked on every build by scripts/check-links.mjs.)
+#
+# LinkedIn, Facebook and X refuse automated checkers, so they are skipped rather than reported.
+
+name: Check links
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays, 9:00 in Dhaka
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - name: Check links to other websites
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress
+            --root-dir ${{ github.workspace }}/dist
+            --exclude-path dist/_astro
+            --exclude linkedin\.com --exclude facebook\.com --exclude x\.com --exclude twitter\.com
+            --exclude mailto:
+            --accept 200..=299,403,429
+            --max-retries 3
+            --timeout 30
+            'dist/**/*.html'
+          output: lychee/report.md
+          fail: false
+
+      - name: Open an issue listing broken links
+        if: steps.lychee.outputs.exit_code != 0
+        uses: peter-evans/create-issue-from-file@v5
+        with:
+          title: Broken links on the website
+          content-filepath: lychee/report.md
+          labels: broken-links

@@ -1,7 +1,7 @@
 ---
 name: "Niloy Das Ankit"
 role: admin
-position: "Undergraduate, 2nd year"
+position: "Undergraduate"
 batch: 27
 email: "niloydasankit@gmail.com"
 linkedin: "https://www.linkedin.com/in/niloydasankit"

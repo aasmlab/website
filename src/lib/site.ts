@@ -12,6 +12,11 @@ export const site = {
   location: { lat: 23.7639, lng: 90.4066 }, // AUST campus, origin of the map routes
   email: 'aasmlab@gmail.com',
   applyUrl: 'https://forms.gle/Y8bebTRF6Usb7u8p7',
+  // AUST Mechanical Engineering batches: one admitted each semester, graduating after 8. From this
+  // anchor the site works out, by date, each undergraduate's year and semester, and moves admins
+  // to the Mentors section once their batch graduates (src/lib/batches.ts). Leave it as it is
+  // unless the university's calendar shifts.
+  batches: { graduated: 23, on: '2026-12-01', monthsApart: 6, graceMonths: 0.5, semesters: 8 },
   ongoingProjects: 15, // the Research page dial shows this or the number of projects in the group files, whichever is higher
   social: [
     { name: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com/aasmlab' },

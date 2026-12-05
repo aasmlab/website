@@ -92,6 +92,20 @@ outlined, members abroad in brass). Hovering a batch lights its line down to the
 leans gently toward the cursor. On phones the cards become a list below the tree. Add a person
 file and they appear in both; a new batch gets its own square automatically.
 
+### What happens by itself
+
+Every build (each save, and nightly) works out everything date-dependent:
+
+- **Events** (`src/lib/events.ts`): past events move to "past" after their last day (Dhaka
+  time); `soon` stops applying once a date is set; `open` closes on its date; the home page's
+  large band picks the featured upcoming event, else the next dated one, else the latest past one.
+- **Batches** (`src/lib/batches.ts`, anchored by `site.batches` in `src/lib/site.ts`): one batch a
+  semester, graduating after 8. A position of just `Undergraduate` shows the current year and
+  semester; when a batch graduates (every 6 months, with half a month's grace) its admins are shown
+  as mentors everywhere (`getPeople()` in `src/lib/people.ts` applies this; always use it instead of `getCollection('people')`).
+- **Links**: `scripts/check-links.mjs` fails the build on any broken link inside the site;
+  `.github/workflows/links.yml` checks external links every Monday and opens an issue if any break.
+
 ### Content checks
 
 `src/lib/checks.ts` runs on every build. It stops the build for a misspelled research group or

@@ -1,12 +1,12 @@
 ---
 /** Tabs linking the three People pages: the academic tree, Mentors and Admins. */
-import { getCollection } from 'astro:content';
+import { getPeople } from '../lib/people';
 
 interface Props {
   current: 'tree' | 'mentors' | 'admins';
 }
 const { current } = Astro.props;
-const people = await getCollection('people');
+const people = await getPeople();
 const tabs = [
   { key: 'tree', label: 'Academic tree', href: '/people' },
   { key: 'mentors', label: 'Mentors', href: '/people/mentors', count: people.filter((p) => p.data.role === 'mentor').length },

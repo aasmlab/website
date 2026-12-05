@@ -64,7 +64,7 @@ content:
         label: Role in the lab
         type: select
         required: true
-        description: Mentors and admins appear on their own pages and in different colours on the tree.
+        description: Mentors and admins appear on their own pages and in different colours on the tree. Admins move to Mentors by themselves when their batch graduates.
         options:
           values:
             - { name: mentor, label: Mentor }
@@ -77,7 +77,7 @@ content:
       - name: position
         label: Position
         type: string
-        description: 'e.g. "PhD student, Virginia Tech" or "Lecturer, Mechanical Engineering, AUST"'
+        description: 'For a current student write just "Undergraduate": the year and semester are added and kept current. Otherwise e.g. "PhD student, Virginia Tech".'
       - name: current
         label: Institution abroad
         type: string

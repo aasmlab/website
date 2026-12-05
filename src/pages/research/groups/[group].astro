@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import Base from '../../../layouts/Base.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import Icon from '../../../components/Icon.astro';
-import { findPerson } from '../../../lib/people';
+import { findPerson, positionOf, getPeople } from '../../../lib/people';
 import { site } from '../../../lib/site';
 
 export async function getStaticPaths() {
@@ -22,7 +22,7 @@ interface Props {
 }
 const { group, prev, next } = Astro.props;
 const { Content } = await render(group);
-const people = await getCollection('people');
+const people = await getPeople();
 const members = people.filter((p) => p.data.groups.some((g) => g.id === group.id));
 const allAreas = await getCollection('areas');
 const areas = group.data.areas.map((r) => allAreas.find((a) => a.id === r.id)).filter((a) => !!a);
@@ -137,7 +137,7 @@ const areas = group.data.areas.map((r) => allAreas.find((a) => a.id === r.id)).f
                 {members.map((m) => (
                   <li>
                     <a href={`/people#${m.id}`}>{m.data.name}</a>
-                    <span>{m.data.position}</span>
+                    <span>{positionOf(m)}</span>
                   </li>
                 ))}
               </ul>

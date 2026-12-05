@@ -11,18 +11,21 @@ import PubItem from '../components/PubItem.astro';
 import GroupList from '../components/GroupList.astro';
 import { site, formatDate, dateRange } from '../lib/site';
 import { checkContent } from '../lib/checks';
-import { isUpcoming } from '../lib/events';
+import { featuredEvent, isOpen, isSoon, isUpcoming } from '../lib/events';
+import { positionOf, getPeople } from '../lib/people';
 
 await checkContent(); // plain-words warnings for content mistakes (src/lib/checks.ts)
 
 const groups = (await getCollection('groups')).sort((a, b) => a.data.order - b.data.order);
 const pubs = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year).slice(0, 3);
 const events = await getCollection('events');
-const featured = events.find((e) => e.data.featured);
-const open = events.filter((e) => e.data.open);
-const soon = events.filter((e) => e.data.soon && !e.data.open);
-const alumni = (await getCollection('people', (p) => !!p.data.current)).sort((a, b) => a.data.batch - b.data.batch || a.data.order - b.data.order);
-const people = await getCollection('people');
+// chosen by date at every build (src/lib/events.ts), so the band is never out of date
+const featured = featuredEvent(events.filter((e) => e.data.page));
+const featuredPast = !!featured && !isUpcoming(featured);
+const open = events.filter((e) => isOpen(e) && e !== featured);
+const soon = events.filter((e) => isSoon(e) && !isOpen(e) && e !== featured);
+const alumni = (await getPeople((p) => !!p.data.current)).sort((a, b) => a.data.batch - b.data.batch || a.data.order - b.data.order);
+const people = await getPeople();
 const pubCount = (await getCollection('publications')).length;
 ---
 
@@ -83,7 +86,8 @@ const pubCount = (await getCollection('publications')).length;
         featured && (
           <article class="featured" data-reveal style="--i:1">
             <p class="ev-meta ui">
-              {[featured.data.kind, dateRange(featured.data.date, featured.data.endDate), featured.data.time].filter(Boolean).join(', ')}
+              {featuredPast && 'Latest event: '}
+              {[featured.data.kind, dateRange(featured.data.date, featured.data.endDate), !featuredPast && featured.data.time].filter(Boolean).join(', ')}
             </p>
             <h3>
               <a href={`/events/${featured.id}`}>{featured.data.title}</a>
@@ -99,16 +103,21 @@ const pubCount = (await getCollection('publications')).length;
                 </li>
               ))}
             </ol>
-            {featured.data.register && isUpcoming(featured) && (
-              <div class="ft-cta">
+            <div class="ft-cta">
+              {featured.data.register && !featuredPast && (
                 <a class="btn btn--light" href={featured.data.register} target="_blank" rel="noopener">
                   Register <Icon name="external" size={16} />
                 </a>
-                <a class="btn btn--outline-light" href={`/events/${featured.id}`}>
-                  What we will cover <Icon name="arrow" size={16} />
+              )}
+              {featured.data.recording && featuredPast && (
+                <a class="btn btn--light" href={featured.data.recording} target="_blank" rel="noopener">
+                  <Icon name="play" size={18} /> Watch the recording
                 </a>
-              </div>
-            )}
+              )}
+              <a class="btn btn--outline-light" href={`/events/${featured.id}`}>
+                {featuredPast ? 'About this event' : 'What we will cover'} <Icon name="arrow" size={16} />
+              </a>
+            </div>
           </article>
         )
       }
@@ -205,7 +214,7 @@ const pubCount = (await getCollection('publications')).length;
             <li data-reveal style={`--i:${i}`}>
               <span class="al-inst">{a.data.current}</span>
               <span class="al-meta ui">
-                {a.data.name}{a.data.position && `, ${a.data.position.toLowerCase().replace(/^phd/, 'PhD')}`}
+                {a.data.name}{positionOf(a) && `, ${positionOf(a)!.toLowerCase().replace(/^phd/, 'PhD')}`}
                 {a.data.country && <span class="al-country">{a.data.country}</span>}
               </span>
             </li>

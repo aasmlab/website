@@ -1,6 +1,7 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { type CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
+import { getPeople } from '../lib/people';
 
 interface Props {
   pub: CollectionEntry<'publications'>['data'];
@@ -10,7 +11,7 @@ interface Props {
 const { pub, tools = false } = Astro.props;
 
 // Bold authors who are (or were) AASML members: match surname and first initial
-const members = (await getCollection('people')).map((p) => {
+const members = (await getPeople()).map((p) => {
   const parts = p.data.name.replace(/^Md\.?\s+/i, '').split(/\s+/);
   return { last: parts.at(-1)!.toLowerCase(), first: parts[0][0].toLowerCase() };
 });

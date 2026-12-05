@@ -5,12 +5,12 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import Icon from '../../components/Icon.astro';
 import { formatDate } from '../../lib/site';
-import { isUpcoming, whenLabel } from '../../lib/events';
+import { isOpen, isSoon, isUpcoming, whenLabel } from '../../lib/events';
 
 const all = await getCollection('events');
 const upcoming = all
   .filter((e) => isUpcoming(e))
-  .sort((a, b) => +b.data.soon - +a.data.soon || +(a.data.date ?? 0) - +(b.data.date ?? 0));
+  .sort((a, b) => +isSoon(b) - +isSoon(a) || +(a.data.date ?? 0) - +(b.data.date ?? 0));
 const past = all
   .filter((e) => !upcoming.includes(e))
   .sort((a, b) => +(b.data.date ?? 0) - +(a.data.date ?? 0));
@@ -39,9 +39,9 @@ const external = (e: (typeof all)[number]) => !e.data.page;
           <h2 class="h" data-reveal>Open now and upcoming</h2>
           <ul class="upcoming">
             {upcoming.map((e) => (
-              <li class:list={['up', 'glass', { soon: e.data.soon }]} data-reveal>
+              <li class:list={['up', 'glass', { soon: isSoon(e) }]} data-reveal>
                 <p class="when ui">
-                  {e.data.open ? 'Open call' : whenLabel(e)}
+                  {isOpen(e) ? 'Open call' : whenLabel(e)}
                   <span class="kind">{e.data.kind}</span>
                 </p>
                 <h3>

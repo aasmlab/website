@@ -8,9 +8,9 @@ import WorldMap from '../components/WorldMap.astro';
 import Icon from '../components/Icon.astro';
 import PeopleTabs from '../components/PeopleTabs.astro';
 import Portrait from '../components/Portrait.astro';
-import { personResearch, sortPeople, teams } from '../lib/people';
+import { personResearch, sortPeople, teams, getPeople } from '../lib/people';
 
-const people = sortPeople(await getCollection('people'));
+const people = sortPeople(await getPeople());
 const groups = await getCollection('groups');
 const mentors = people.filter((p) => p.data.role === 'mentor').length;
 const admins = people.length - mentors;

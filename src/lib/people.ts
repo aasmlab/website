@@ -1,5 +1,7 @@
-import type { CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import { ordinal } from './ordinal';
+import { hasGraduated, studyLabel } from './batches';
 
 type Person = CollectionEntry<'people'>;
 
@@ -33,11 +35,31 @@ export const roleLabel: Record<Person['data']['role'], string> = {
   admin: 'Admins',
 };
 
-export const ordinal = (n: number) => {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
-};
+export { ordinal };
+
+/**
+ * Everyone, as the site shows them. Use this instead of getCollection('people'): an admin whose
+ * batch has graduated comes back as a mentor (src/lib/batches.ts), worked out at every build so
+ * it never goes stale, and without anyone editing their file.
+ */
+export async function getPeople(filter: (p: Person) => boolean = () => true) {
+  return (await getCollection('people'))
+    .map((p) => (p.data.role === 'admin' && hasGraduated(p.data.batch) ? { ...p, data: { ...p.data, role: 'mentor' as const } } : p))
+    .filter(filter);
+}
+
+/**
+ * A person's position as shown. Write just "Undergraduate" in a person's file and the year and
+ * semester are added and kept current ("Undergraduate, 3rd year, 1st semester"); once their batch
+ * graduates it reads "Graduate, Mechanical Engineering, AUST". Anything else is shown as written.
+ */
+export function positionOf(p: Person) {
+  const pos = p.data.position?.trim();
+  if (!pos || !/^undergraduate$/i.test(pos)) return pos;
+  if (hasGraduated(p.data.batch)) return 'Graduate, Mechanical Engineering, AUST';
+  const now = studyLabel(p.data.batch);
+  return now ? `Undergraduate, ${now}` : 'Undergraduate';
+}
 
 /** Mentors first, then by batch and the `order` field */
 export function sortPeople(people: Person[]) {
