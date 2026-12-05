@@ -30,7 +30,7 @@ const teamCards = (Object.keys(teams) as (keyof typeof teams)[]).map((key) => {
 });
 ---
 
-<Base title="People" description="The academic tree of the AUST Applied Simulation and Modeling Lab, where its members are now, with links to its mentors and admins.">
+<Base title="People" description="The AASML tree: every member of the AUST Applied Simulation and Modeling Lab by batch, where they are now, and its mentors and admins.">
   <PageHeader
     title="People"
     lead={`${mentors} mentors and ${admins} admins from ${batches} AUST batches, ${abroad} of them now at universities in the USA, Canada and Germany.`}
@@ -45,7 +45,7 @@ const teamCards = (Object.keys(teams) as (keyof typeof teams)[]).map((key) => {
       <div class="switch" role="group" aria-label="View">
         <button type="button" class="glass-pill" aria-pressed="true" data-view-btn="tree">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V9m0 3-4-3m4 1 4-3M6 9a4 4 0 1 1 8 0" /></svg>
-          Academic tree
+          AASML tree
         </button>
         <button type="button" class="glass-pill" aria-pressed="false" data-view-btn="map">
           <Icon name="globe" size={18} />
@@ -443,7 +443,7 @@ const teamCards = (Object.keys(teams) as (keyof typeof teams)[]).map((key) => {
     // Capture phase, so this runs before the page router handles the #link itself.
     document.addEventListener('click', onPersonClick, true);
 
-    // "Show in the academic tree": close the panel and point at the leaf
+    // "Show in the AASML tree": close the panel and point at the leaf
     body.addEventListener('click', (e) => {
       const btn = (e.target as Element).closest<HTMLElement>('[data-show-in-tree]');
       if (!btn) return;

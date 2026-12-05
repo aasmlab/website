@@ -40,9 +40,9 @@ const people = defineCollection({
   schema: ({ image }) =>
     z.object({
       name: z.string(),
-      // Lab role: sets the People page section and the colour on the academic tree
+      // Lab role: sets the People page section and the colour on the AASML tree
       role: z.enum(['mentor', 'admin']),
-      batch: z.coerce.number(), // AUST Mechanical Engineering batch; the academic tree is built from this
+      batch: z.coerce.number(), // AUST Mechanical Engineering batch; the AASML tree is built from this
       position: opt(z.string()), // e.g. "Lecturer, Mechanical Engineering, AUST"
       current: opt(z.string()), // members abroad: present institution
       country: opt(z.string()),

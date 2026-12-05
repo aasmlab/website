@@ -73,7 +73,7 @@ content:
         label: AUST batch
         type: number
         required: true
-        description: "Mechanical Engineering batch number, e.g. 27. The academic tree is built from this."
+        description: "Mechanical Engineering batch number, e.g. 27. The AASML tree is built from this."
       - name: position
         label: Position
         type: string

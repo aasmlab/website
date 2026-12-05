@@ -82,7 +82,7 @@ order: 100                          # optional; lower numbers first within a bat
 
 People without a photo get a monogram tile.
 
-### The academic tree
+### The AASML tree
 
 The tree on the People page is built from `batch` alone. It is a Pythagoras tree
 (`src/components/PythagorasTree.astro`, geometry in `src/lib/pythagoras.ts`): squares on squares
@@ -196,7 +196,7 @@ and a date at the start sorts them: `2026-07-01-beyond-the-continuum-session-one
   and a small void outlined in faint brass, vibrating very slightly. Near the footer the clouds return. Everything stays still for visitors who
   prefer reduced motion. To change cloud colours, edit the `render(...)` calls at the bottom of
   the script and run `python scripts/render-clouds.py`.
-- **Order within a batch** (People page and academic tree) follows each person's `order` field.
+- **Order within a batch** (People page and AASML tree) follows each person's `order` field.
 - Old Google Sites addresses (for example `/why-join-aasml`) redirect to their new pages. The list
   is in `astro.config.mjs`.
 

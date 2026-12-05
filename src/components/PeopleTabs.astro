@@ -1,5 +1,5 @@
 ---
-/** Tabs linking the three People pages: the academic tree, Mentors and Admins. */
+/** Tabs linking the three People pages: the AASML tree, Mentors and Admins. */
 import { getPeople } from '../lib/people';
 
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
 const { current } = Astro.props;
 const people = await getPeople();
 const tabs = [
-  { key: 'tree', label: 'Academic tree', href: '/people' },
+  { key: 'tree', label: 'AASML tree', href: '/people' },
   { key: 'mentors', label: 'Mentors', href: '/people/mentors', count: people.filter((p) => p.data.role === 'mentor').length },
   { key: 'admins', label: 'Admins', href: '/people/admins', count: people.filter((p) => p.data.role === 'admin').length },
 ] as const;

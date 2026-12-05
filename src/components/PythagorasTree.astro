@@ -1,12 +1,16 @@
 ---
 /**
- * Academic tree, design B: the Pythagoras tree (geometry in src/lib/pythagoras.ts).
+ * The AASML tree: a Pythagoras tree (geometry in src/lib/pythagoras.ts).
  *
- * Squares on squares, nine levels deep. Each generation of batches sits one level higher than
- * the last, on highlighted squares, with leader lines out to cards of names on either side. On
- * phones the tree keeps its batch numbers and the cards follow below it, in batch order.
+ * Squares on squares, nine levels deep (more if ever needed). Each generation of batches sits one
+ * level higher than the last, on badges, with leader lines out to cards of names on either side.
+ * On phones the tree keeps its batch numbers and the cards follow below it, in batch order.
+ *
+ * Built to grow: badges never shrink below a readable size, a generation that does not fit on its
+ * level moves up a level (and the tree grows deeper) so no batch is ever left out, and once the
+ * cards would stack far below the tree, they move to a grid under it on wide screens too.
  */
-import { pythagoras, pick, squarePath, DEPTH, ANGLE, type Square } from '../lib/pythagoras';
+import { pythagoras, pick, squarePath, badgePath, badgeSide, DEPTH, ANGLE, type Square } from '../lib/pythagoras';
 import { ordinal, sortPeople, getPeople } from '../lib/people';
 
 const people = sortPeople(await getPeople());
@@ -23,13 +27,32 @@ for (const b of batchNums) {
   gens.set(g, [...(gens.get(g) ?? []), b]);
 }
 const S = 118;
-const squares = pythagoras(S);
+const MIN_BADGE = 29; // badges never get smaller than this, so every batch number stays readable
+const genList = [...gens.values()];
+// a level per generation, with room to spare for generations that have to move up
+const room = Math.max(DEPTH, genList.length + 3);
+const grown = pythagoras(S, room);
 const labelled: { batch: number; q: Square }[] = [];
-[...gens.values()].forEach((list, k) => {
-  // level 1 has only two squares, side by side, so they may sit closer than deeper ones
-  pick(squares, k + 1, list.length, k === 0 ? 1.1 : 1.7).forEach((q, i) => labelled.push({ batch: list[i], q }));
-});
+let level = 0;
+for (const list of genList) {
+  let got: Square[] = [];
+  // the next level up; if it has no room for the whole generation, the one above that
+  while (got.length < list.length) {
+    level += 1;
+    if (level > room) throw new Error(`The AASML tree has no room for batches ${list.join(', ')}`);
+    // level 1 has only two squares, side by side, so they may sit closer than deeper ones; any
+    // level may close up like that before giving up its generation to the level above
+    const opts = { min: MIN_BADGE, taken: labelled.map((l) => l.q) };
+    got = pick(grown, level, list.length, { ...opts, sep: level === 1 ? 1.1 : 1.7 });
+    if (got.length < list.length) got = pick(grown, level, list.length, { ...opts, sep: 1.1 });
+  }
+  got.forEach((q, i) => labelled.push({ batch: list[i], q }));
+}
 labelled.sort((a, b) => a.batch - b.batch);
+// draw as deep as the highest badge (nine levels at least), but no deeper than ten: each level
+// doubles the squares, and past ten they are too small to see (badges are still drawn)
+const depth = Math.max(DEPTH, level);
+const squares = grown.filter((q) => q.level <= Math.min(depth, 10));
 const isLabel = new Set(labelled.map((l) => l.q));
 
 // Cards of names beside the tree, on the side of their square, kept from overlapping
@@ -51,16 +74,26 @@ for (const side of [true, false]) {
     bottom = c.y + c.h;
   }
 }
-const vx0 = minX - 46 - CW - 12;
-const vx1 = maxX + 46 + CW + 12;
-const vy0 = Math.min(Math.min(...ys), ...cards.map((c) => c.y)) - 20;
-const vy1 = Math.max(Math.max(...ys) + 60, ...cards.map((c) => c.y + c.h)) + 16;
+// Phones, and wide screens once the cards outgrow the tree: the tree alone, without card margins
+const tx0 = minX - 12;
+const ty0 = Math.min(...ys) - 12;
+const tw = maxX - minX + 24;
+const th = Math.max(...ys) + 60 - ty0;
+// Cards stay beside the tree while they end no lower than a quarter of the tree's height below
+// it; past that they move to a grid under the tree, so it never runs short of room
+const treeTop = Math.min(...ys);
+const treeBottom = Math.max(...ys) + 60;
+const stacked = cards.some((c) => c.y + c.h > treeBottom + 0.25 * (treeBottom - treeTop));
+const vx0 = stacked ? tx0 : minX - 46 - CW - 12;
+const vx1 = stacked ? tx0 + tw : maxX + 46 + CW + 12;
+const vy0 = stacked ? ty0 : Math.min(Math.min(...ys), ...cards.map((c) => c.y)) - 20;
+const vy1 = stacked ? ty0 + th : Math.max(Math.max(...ys) + 60, ...cards.map((c) => c.y + c.h)) + 16;
 const leaderEnds = (c: (typeof cards)[number]) => {
   const tx = c.left ? c.x + CW : c.x;
   const ty = c.y + c.h / 2;
   const d = Math.hypot(tx - c.q.c.x, ty - c.q.c.y);
-  const sx = c.q.c.x + ((tx - c.q.c.x) / d) * c.q.s * 0.62;
-  const sy = c.q.c.y + ((ty - c.q.c.y) / d) * c.q.s * 0.62;
+  const sx = c.q.c.x + ((tx - c.q.c.x) / d) * badgeSide(c.q, MIN_BADGE) * 0.62;
+  const sy = c.q.c.y + ((ty - c.q.c.y) / d) * badgeSide(c.q, MIN_BADGE) * 0.62;
   return [sx, sy, tx, ty].map((n) => n.toFixed(1));
 };
 // a soft curve that arrives level with its card (the script redraws it as the tree leans)
@@ -69,35 +102,31 @@ const leader = (c: (typeof cards)[number]) => {
   const mx = (sx + (tx - sx) * 0.55).toFixed(1);
   return `M${sx} ${sy}C${mx} ${sy} ${mx} ${ty} ${tx} ${ty}`;
 };
-// Phones: the tree alone, without the card margins
-const tx0 = minX - 12;
-const ty0 = Math.min(...ys) - 12;
-const tw = maxX - minX + 24;
-const th = Math.max(...ys) + 60 - ty0;
-const lvs = [...Array(DEPTH + 1).keys()];
+const lvs = [...Array(depth + 1).keys()];
 const levels = lvs.map((lv) => squares.filter((q) => q.level === lv && !isLabel.has(q)).map(squarePath).join(''));
 // Each batch's line of descent: the square it grows from on every level below, down to the trunk
 const lineage = lvs.map(() => [] as { batch: number; d: string }[]);
 // a line that runs through another batch's square lights that square too (its data-via)
 const via = new Map<Square, number[]>();
 for (const l of labelled) {
-  for (let p = l.q.parent; p >= 0; p = squares[p].parent) {
-    const q = squares[p];
+  for (let p = l.q.parent; p >= 0; p = grown[p].parent) {
+    const q = grown[p];
     if (isLabel.has(q)) via.set(q, [...(via.get(q) ?? []), l.batch]);
     else lineage[q.level].push({ batch: l.batch, d: squarePath(q) });
   }
 }
 const viaOf = (q: Square) => via.get(q)?.join(' ');
-// batch numbers shrink to fit the smaller squares of later generations
-const tagFont = (q: Square) => Math.min(21, q.s * 0.95);
+// batch numbers sized to their badge
+const tagFont = (q: Square) => Math.min(21, badgeSide(q, MIN_BADGE) * 0.72);
 const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) => l.q.level === lv);
 ---
 
-<div class="ptree" data-reveal>
+<div class:list={["ptree", { stacked }]} data-reveal>
   <svg
     class="with-cards"
     viewBox={`${vx0.toFixed(0)} ${vy0.toFixed(0)} ${(vx1 - vx0).toFixed(0)} ${(vy1 - vy0).toFixed(0)}`}
     data-half={((maxX - minX) / 2).toFixed(0)}
+    data-depth={depth}
     role="group"
     aria-label="Members by AUST batch, as a Pythagoras tree: each generation one level higher"
   >
@@ -120,15 +149,19 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
     </g>
     <circle class="glow" cx="0" cy="-400" r="190" fill="url(#ptree-glow)" clip-path="url(#ptree-clip)" />
     <text x="0" y="34" text-anchor="middle" class="root">AASML</text>
-    <g class="leaders">
-      {cards.map((c) => <path d={leader(c)} data-b={c.batch} data-at={c.q.level} data-p={leaderEnds(c).join(' ')} />)}
-    </g>
+    {
+      !stacked && (
+        <g class="leaders">
+          {cards.map((c) => <path d={leader(c)} data-b={c.batch} data-at={c.q.level} data-p={leaderEnds(c).join(' ')} />)}
+        </g>
+      )
+    }
     <g class="tags">
       {lvs.map((lv) => tagsAt(lv).length > 0 && (
         <g data-lv={lv}>
           {tagsAt(lv).map((l) => (
             <g class="tag" style={`--i:${l.i}`} data-b={l.batch} data-via={viaOf(l.q)} aria-label={`${ordinal(l.batch)} batch`}>
-              <path d={squarePath(l.q)} />
+              <path d={badgePath(l.q, MIN_BADGE)} />
               <text x={l.q.c.x} y={l.q.c.y + tagFont(l.q) * 0.29} text-anchor="middle" style={`font-size:${tagFont(l.q).toFixed(1)}px`}>
                 {l.batch}
               </text>
@@ -137,7 +170,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
         </g>
       ))}
     </g>
-    <g class="cards">
+    {!stacked && <g class="cards">
       {cards.map((c, i) => (
         <g class="card" style={`--i:${i}`} data-b={c.batch}>
           <rect x={c.x} y={c.y} width={CW} height={c.h} rx="12" />
@@ -154,7 +187,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
           ))}
         </g>
       ))}
-    </g>
+    </g>}
   </svg>
 
   <svg class="tree-only" viewBox={`${tx0.toFixed(0)} ${ty0.toFixed(0)} ${tw.toFixed(0)} ${th.toFixed(0)}`} aria-hidden="true">
@@ -168,7 +201,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
     {
       labelled.map((l, i) => (
         <g class="tag" style={`--i:${i}`} data-b={l.batch} data-via={viaOf(l.q)} aria-label={`${ordinal(l.batch)} batch`}>
-          <path d={squarePath(l.q)} />
+          <path d={badgePath(l.q, MIN_BADGE)} />
           <text x={l.q.c.x} y={l.q.c.y + tagFont(l.q) * 0.29} text-anchor="middle" style={`font-size:${tagFont(l.q).toFixed(1)}px`}>
             {l.batch}
           </text>
@@ -201,7 +234,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
     <span><i class="k k-mentor"></i>Mentor</span>
     <span><i class="k k-admin"></i>Admin</span>
     <span><i class="k k-abroad"></i>Now studying abroad</span>
-    <span class="rule">Pythagoras tree, {ANGLE}°: each square carries two squares 1/√2 its size, {DEPTH} levels; each generation of batches one level higher</span>
+    <span class="rule">Pythagoras tree, {ANGLE}°: each square carries two squares 1/√2 its size, {depth} levels; each generation of batches one level higher</span>
   </div>
 </div>
 
@@ -494,6 +527,19 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
   .tree-only {
     display: none;
   }
+  /* Once the cards outgrow the tree: the tree on top, the batches in a grid below it */
+  .stacked .with-cards {
+    max-width: 54rem;
+    margin-inline: auto;
+  }
+  .stacked .plist {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 0 var(--s-6);
+  }
+  .plist > li:global(.on) {
+    background: linear-gradient(90deg, rgb(201 171 114 / 0.16), transparent 80%);
+  }
   @media (max-width: 860px) {
     .with-cards {
       display: none;
@@ -522,8 +568,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
    * - a soft brass light follows the cursor across the squares.
    * - a batch square or its card lights that batch's line of descent to the trunk (a tap on phones).
    */
-  const DEPTH = 9;
-  const LEAN = 2.4; // degrees at the finest level when the cursor is at the tree's edge or beyond
+  const LEAN = 1.4; // degrees at the finest level when the cursor is at the tree's edge or beyond
 
   let stopTree: (() => void) | undefined;
 
@@ -551,10 +596,17 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
     const toggle = (b: string | null | undefined) => light(b && b !== active ? b : null);
     root.querySelector('.tree-only')?.addEventListener('click', (e) => toggle(batchAt(e.target)));
     root.querySelectorAll<HTMLElement>('.p-num').forEach((el) => el.addEventListener('click', () => toggle(el.parentElement?.dataset.b)));
+    // the batch list under the tree (phones, and wide screens once it outgrows the tree side)
+    const list = root.querySelector('.plist');
+    list?.addEventListener('pointerover', (e) => {
+      if ((e as PointerEvent).pointerType === 'mouse') light((e.target as Element).closest<HTMLElement>('.plist > li')?.dataset.b ?? null);
+    });
+    list?.addEventListener('pointerleave', () => light(null));
 
     // Lean and light: only with a mouse or trackpad
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DEPTH = Number(wide.dataset.depth) || 9; // the tree grows deeper as generations are added
     const levels = Array.from({ length: DEPTH + 1 }, (_, lv) => [...wide.querySelectorAll<SVGElement>(`[data-lv="${lv}"]`)]);
     const leaders = [...wide.querySelectorAll<SVGPathElement>('.leaders path')].map((el) => {
       const [sx, sy, tx, ty] = el.dataset.p!.split(' ').map(Number);
@@ -632,7 +684,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
       // a quick pass sets the crown rustling, more at the tips
       if (!still && inside && now - lastMove.t < 80) {
         const v = Math.max(-4000, Math.min(4000, ((p.x - lastMove.x) / (now - lastMove.t)) * 1000));
-        for (let lv = 1; lv <= DEPTH; lv++) om[lv] += v * 0.0011 * amp(lv);
+        for (let lv = 1; lv <= DEPTH; lv++) om[lv] += v * 0.0006 * amp(lv);
       }
       lastMove = { x: p.x, t: now };
       if (!inside) {
