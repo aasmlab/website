@@ -11,6 +11,8 @@ import { site } from '../lib/site';
 const groupList = await getCollection('groups');
 const listed = groupList.reduce((n, g) => n + g.data.projects.length, 0);
 const value = Math.max(listed, site.ongoingProjects);
+// exact when it is the count of listed projects; "15+" only when the minimum in site.ts is higher
+const more = site.ongoingProjects > listed;
 const max = Math.max(20, Math.ceil((value * 1.3) / 5) * 5); // leave headroom on the scale
 const groups = groupList.length;
 const areas = (await getCollection('areas')).length;
@@ -43,7 +45,7 @@ const valueFrac = value / max;
 
 <div class="dial glass load-rise" style="--i:2" data-dial>
   <figure class="gauge" style={`--turn:${(sweep * valueFrac).toFixed(2)}deg;--frac:${valueFrac.toFixed(4)}`}>
-    <svg viewBox="0 0 220 236" role="img" aria-label={`${value} or more ongoing research projects`}>
+    <svg viewBox="0 0 220 236" role="img" aria-label={`${value}${more ? ' or more' : ''} ongoing research projects`}>
       <path d={arc(start, start + sweep, R)} class="track" />
       <path d={arc(start, start + sweep, R)} class="fill" pathLength="1" />
       {
@@ -63,7 +65,7 @@ const valueFrac = value / max;
       </g>
       <circle cx={C} cy={C} r="9" class="hub" />
       <circle cx={C} cy={C} r="3" class="hub-dot" />
-      <text x={C} y={C + 96} text-anchor="middle" class="value">{value}+</text>
+      <text x={C} y={C + 96} text-anchor="middle" class="value">{value}{more && '+'}</text>
       <text x={C} y={C + 118} text-anchor="middle" class="unit">ongoing projects</text>
     </svg>
   </figure>
