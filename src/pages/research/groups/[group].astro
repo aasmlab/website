@@ -61,7 +61,8 @@ const areas = group.data.areas.map((r) => allAreas.find((a) => a.id === r.id)).f
         <div class="prose intro" data-reveal><Content /></div>
 
         {
-          group.data.cover && (
+          // shown large only when the image is big enough; smaller covers appear only as thumbnails
+          group.data.cover && group.data.cover.width >= 800 && (
             <figure class="cover" data-reveal>
               <Image src={group.data.cover} alt={group.data.coverCaption ?? ''} width={1100} />
               {group.data.coverCaption && <figcaption>{group.data.coverCaption}</figcaption>}

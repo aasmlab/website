@@ -4,6 +4,8 @@ short: NextGen Aero-Energy
 order: 2
 areas: [computational-fluid-dynamics, thermofluid-systems, renewable-energy]
 motif: mesh
+cover: ./img/nextgen-cover.webp
+coverCaption: "Pressure contours around a crew module in hypersonic flow, from the atmospheric re-entry vehicle project."
 summary: >-
   Hypersonic aerothermodynamics and energy conversion: re-entry vehicles, scramjet inlets and
   fuel cells.

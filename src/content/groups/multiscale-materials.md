@@ -4,6 +4,8 @@ short: Multiscale Materials
 order: 4
 areas: [additive-manufacturing-materials, molecular-dynamics-dft, finite-element-analysis]
 motif: lattice
+cover: ./img/multiscale-cover.webp
+coverCaption: "Topology optimization of an aircraft wing rib (from published work)."
 summary: >-
   Linking atomistic results to continuum material models. The group is being formed now.
 projects: []

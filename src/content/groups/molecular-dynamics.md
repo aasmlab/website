@@ -4,6 +4,8 @@ short: Molecular Dynamics
 order: 3
 areas: [molecular-dynamics-dft]
 motif: lattice
+cover: ./img/md-cover.webp
+coverCaption: "A non-equilibrium MD setup for pressure-driven flow through a membrane (from published work)."
 summary: >-
   Atomistic simulation of nanowires, nanotubes and machine-learned potentials using LAMMPS.
 projects:

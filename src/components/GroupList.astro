@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import Motif from './Motif.astro';
 import Icon from './Icon.astro';
 import { projectHref } from '../lib/projects';
 
@@ -9,7 +8,47 @@ interface Props {
   groups: CollectionEntry<'groups'>[];
 }
 const { groups } = Astro.props;
+
+/*
+ * Thumbnails. A group's cover is shown in a forest-and-brass duotone (the svg filter below), so
+ * any image, from a CFD colour map to a photo, sits with the others in the site's palette. A
+ * group without a cover gets a brass-on-green pattern drawn from its motif until it has one.
+ */
+const W = 330;
+const H = 248;
+function pattern(kind: string) {
+  let out = '';
+  if (kind === 'flow') {
+    for (let k = 0; k < 14; k++) {
+      const y = 18 + k * 16;
+      out += `<path d="M0 ${y}C${W * 0.3} ${(y - 22 * Math.sin(k)).toFixed(1)} ${W * 0.6} ${(y + 26 * Math.cos(k)).toFixed(1)} ${W} ${y + 6}" stroke-opacity="${(0.35 + 0.04 * k).toFixed(2)}"/>`;
+    }
+  } else if (kind === 'lattice') {
+    for (let i = 0; i <= 16; i++)
+      for (let j = 0; j <= 12; j++) out += `<circle cx="${i * 21 + (j % 2) * 10.5}" cy="${j * 21}" r="${(4 + 1.5 * Math.sin(i * 0.7 + j)).toFixed(1)}" stroke-opacity="0.65"/>`;
+  } else {
+    for (let i = 0; i <= 12; i++)
+      for (let j = 0; j <= 9; j++) {
+        const x = i * 28 + (j % 2) * 14;
+        const y = j * 28;
+        out += `<path d="M${x} ${y}L${x + 28} ${y}L${x + 14} ${y + 28}Z" stroke-opacity="${(0.25 + (0.5 * y) / H).toFixed(2)}"/>`;
+      }
+  }
+  return out;
+}
 ---
+
+<svg class="defs" aria-hidden="true" width="0" height="0">
+  {/* duotone: brightness mapped from deep forest through brass to warm paper */}
+  <filter id="group-duotone" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0" />
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.024 0.604 0.953" />
+      <feFuncG type="table" tableValues="0.169 0.463 0.906" />
+      <feFuncB type="table" tableValues="0.098 0.216 0.776" />
+    </feComponentTransfer>
+  </filter>
+</svg>
 
 <ol class="group-list">
         {
@@ -21,7 +60,7 @@ const { groups } = Astro.props;
                   {g.data.cover ? (
                     <Image src={g.data.cover} alt="" width={480} class="group-img" />
                   ) : (
-                    <Motif kind={g.data.motif} seed={i * 7 + 3} fade="none" tone="strong" />
+                    <svg class="pattern" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={pattern(g.data.motif)} />
                   )}
                 </span>
                 <span class="group-body">
@@ -81,7 +120,22 @@ const { groups } = Astro.props;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: url(#group-duotone);
     transition: transform 900ms var(--ease-out);
+  }
+  .defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  .pattern {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(130% 110% at 30% 20%, #1f6a43, #04170d);
+    fill: none;
+    stroke: #c9ab72;
+    stroke-width: 1;
   }
   .group-body {
     display: grid;
