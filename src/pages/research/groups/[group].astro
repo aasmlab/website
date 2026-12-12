@@ -6,7 +6,7 @@ import PageHeader from '../../../components/PageHeader.astro';
 import Icon from '../../../components/Icon.astro';
 import { findPerson, positionOf, getPeople, inGroup } from '../../../lib/people';
 import { site } from '../../../lib/site';
-import { projectHref } from '../../../lib/projects';
+import { projectHref, parseTool } from '../../../lib/projects';
 
 export async function getStaticPaths() {
   const groups = (await getCollection('groups')).sort((a, b) => a.data.order - b.data.order);
@@ -116,9 +116,10 @@ const areas = group.data.areas.map((r) => allAreas.find((a) => a.id === r.id)).f
                         <div>
                           <dt>Tools</dt>
                           <dd class="tools">
-                            {p.tools.map((t) => (
-                              <span class="tag">{t}</span>
-                            ))}
+                            {p.tools.map((t) => {
+                              const tool = parseTool(t);
+                              return tool.href ? <a class="tag" href={tool.href} target="_blank" rel="noopener">{tool.name}</a> : <span class="tag">{tool.name}</span>;
+                            })}
                           </dd>
                         </div>
                       )}

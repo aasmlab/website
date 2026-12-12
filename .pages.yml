@@ -398,6 +398,7 @@ content:
             label: Software and tools
             type: string
             list: true
+            description: 'One per line. To link one, write it as [HISA](https://hisa.gitlab.io/).'
           - name: status
             label: Status
             type: string

@@ -9,7 +9,7 @@ import Base from '../../../layouts/Base.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import Icon from '../../../components/Icon.astro';
 import { findPerson, getPeople } from '../../../lib/people';
-import { getProjects, projectHref } from '../../../lib/projects';
+import { getProjects, projectHref, parseTool } from '../../../lib/projects';
 
 export async function getStaticPaths() {
   const all = await getProjects();
@@ -121,9 +121,10 @@ const figures = await Promise.all(
             <div class="side-block">
               <h2>Tools</h2>
               <p class="tools">
-                {p.tools.map((t) => (
-                  <span class="tag">{t}</span>
-                ))}
+                {p.tools.map((t) => {
+                  const tool = parseTool(t);
+                  return tool.href ? <a class="tag" href={tool.href} target="_blank" rel="noopener">{tool.name}</a> : <span class="tag">{tool.name}</span>;
+                })}
               </p>
             </div>
           )

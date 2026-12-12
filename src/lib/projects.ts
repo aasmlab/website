@@ -20,6 +20,12 @@ export const projectSlug = (title: string) =>
 
 export const projectHref = (title: string) => `/research/projects/${projectSlug(title)}`;
 
+/** A tool as written: "ANSYS Fluent", or with a link, "[HISA](https://hisa.gitlab.io/)" */
+export function parseTool(t: string) {
+  const m = t.trim().match(/^\[(.+?)\]\((https?:\/\/[^)\s]+)\)$/);
+  return m ? { name: m[1], href: m[2] } : { name: t.trim(), href: undefined };
+}
+
 /** Every project with its group, groups in their order */
 export async function getProjects() {
   const groups = (await getCollection('groups')).sort((a, b) => a.data.order - b.data.order);

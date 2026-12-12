@@ -21,7 +21,7 @@ projects:
       their aerodynamic and aerothermodynamic impacts.
     status: Accepted for presentation at BSME ICTE 2026
     team: [Prithul Das, Ananya Jahan Chowdhury, Nowroze Farhan Ifraj]
-    tools: [ANSYS Fluent]
+    tools: [ANSYS Fluent, OpenFOAM, "[HISA](https://hisa.gitlab.io/)"]
     figures:
       - image: ./img/reentry-mesh.webp
         caption: >-
