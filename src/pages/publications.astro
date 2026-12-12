@@ -23,7 +23,7 @@ const venues = new Set(pubs.map((p) => p.data.venue)).size;
 <Base title="Publications" description="Peer-reviewed publications by members of the AUST Applied Simulation and Modeling Lab.">
   <PageHeader
     title="Publications"
-    lead={`${pubs.length} peer-reviewed articles in ${venues} journals${confCount ? ` and ${confCount} conference presentations` : ''}. Names in bold are AASML members.`}
+    lead={`${pubs.length} peer-reviewed articles in ${venues} journals${confCount ? ` and ${confCount} conference presentations` : ''}.`}
     motif="contours"
     seed={8}
   />
