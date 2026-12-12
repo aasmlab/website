@@ -25,33 +25,6 @@ projects:
     statusDate: 2026-12-01
     team: [Prithul Das, Ananya Jahan Chowdhury, Abdur Rahman Alif, Mahir Labib Chowdhury, Nowroze Farhan Ifraj]
     tools: [ANSYS Fluent, OpenFOAM, "[HISA](https://hisa.gitlab.io/)"]
-    paper:
-      title: >-
-        Effects of a Parametric Sinusoidal Heat-Shield Profile on the Aerodynamic and
-        Aerothermodynamic Characteristics of the Orion Reentry Vehicle
-      authors: [Prithul Das, Ananya Jahan Chowdhury, Abdur Rahman Alif, Mahir Labib Chowdhury, Nowroze Farhan Ifraj]
-      id: "281"
-      abstract: >-
-        The heat-shield geometry of a re-entry capsule sets both its heating and the drag that fixes
-        the entry corridor. Forward-facing concavities push the bow shock upstream at the cost of lip
-        heating, but a parametrically controlled sinusoidal waviness on the heat shield itself has not
-        been examined. Eight sinusoidal profiles on the Orion crew module are compared with the smooth
-        shield at Mach 6 and zero incidence with a density-based RANS solver and the SST k–ω model,
-        validated to a mean error of 6.73% in baseline shock standoff. Amplitude is varied from 15 to
-        60 mm at one and at three waves, and the wave count, which for a fixed shield extent is
-        equivalent to the angular frequency, from one to four at 60 mm. With the wall held at 300 K as
-        in the reference study, the shock standoff distance rises monotonically with amplitude at both
-        wave counts, from 0.87 to 1.49 m at N = 1 and from 0.95 to 1.72 m at N = 3, and along both
-        amplitude sweeps the peak shield heat flux falls as the standoff grows (r = −0.94 and −0.98).
-        At N = 1 the area-averaged flux also falls, by up to 11.9%, whereas at N = 3 it is unchanged up
-        to 30 mm and falls by 6.8% at 60 mm. At fixed amplitude, more waves raise the standoff by up to
-        49.8% while the averaged flux varies non-monotonically (−6.8% to −20.9%) and the peak rises by
-        up to 30.9%, so the standoff indicates the heating trend only when amplitude changes. Every
-        profile raises the drag coefficient, by 3.9–16.5%. Because the waves add wetted area, the
-        integrated shield heat-transfer rate changes by only −3.9% to +9.9%. The single-wave 60 mm
-        profile is the most effective configuration for a peak-limited thermal protection system,
-        lowering the peak flux by 12.5% and the averaged flux by 11.9% and raising the drag
-        coefficient by 16.5%.
     figures:
       - image: ./img/reentry-mesh.webp
         caption: >-

@@ -83,20 +83,6 @@ const groups = defineCollection({
           status: opt(z.string()),
           // when the status last changed, e.g. the day an acceptance arrived; feeds the Latest updates
           statusDate: opt(z.coerce.date()),
-          // the paper written from the project, once there is one: its title, authors in the
-          // paper's order, abstract and the conference's paper ID; shown on the project page and
-          // used for the project's entry under Conference presentations
-          paper: z.preprocess(
-            blank,
-            z
-              .object({
-                title: z.string(),
-                authors: list(z.string()),
-                abstract: opt(z.string()),
-                id: opt(z.coerce.string()),
-              })
-              .optional(),
-          ),
           // the full description, shown on the project's own page (the summary goes on cards)
           details: opt(z.string()),
           // contours, meshes and other figures for the project's page

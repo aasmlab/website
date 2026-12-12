@@ -1,0 +1,163 @@
+---
+/**
+ * A project's progress as a five-step bar, from literature review to a conference or journal,
+ * worked out from its status (projectProgress in src/lib/projects.ts). The last step carries the
+ * outcome, e.g. "Accepted for oral presentation · BSME ICTE 2026", and the status date.
+ */
+import { projectProgress, STAGES } from '../lib/projects';
+
+interface Props {
+  status?: string;
+  date?: Date;
+}
+const { status, date } = Astro.props;
+const progress = projectProgress(status);
+const when = date?.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+{
+  progress && (
+    <section class="progress glass" aria-labelledby="progress-h" data-reveal>
+      <h2 id="progress-h" class="ui">Progress</h2>
+      <ol style={`--done:${Math.min(progress.current, STAGES.length - 1) / (STAGES.length - 1)}`}>
+        {STAGES.map((label, i) => {
+          const state = i < progress.current ? 'done' : i === progress.current ? 'current' : 'todo';
+          const last = i === STAGES.length - 1;
+          return (
+            <li class={state} aria-current={state === 'current' ? 'step' : undefined}>
+              <span class="node" aria-hidden="true" />
+              <span class="label">{label}</span>
+              {last && progress.outcome && <span class="outcome">{progress.outcome}</span>}
+              {last && progress.current >= STAGES.length && when && <span class="when ui">{when}</span>}
+              <span class="sr-only">{state === 'done' ? '(completed)' : state === 'current' ? '(in progress)' : '(not started)'}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  )
+}
+
+<style>
+  .progress {
+    margin-top: var(--s-6);
+    padding: var(--s-5) var(--s-6) var(--s-6);
+  }
+  h2 {
+    margin: 0 0 var(--s-5);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-graphite);
+  }
+  ol {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  /* the track behind the nodes, filled up to the current step */
+  ol::before,
+  ol::after {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 10%;
+    height: 3px;
+    border-radius: 2px;
+  }
+  ol::before {
+    right: 10%;
+    background: rgb(11 77 44 / 0.12);
+  }
+  ol::after {
+    width: calc(80% * var(--done));
+    background: linear-gradient(90deg, var(--c-forest), var(--c-moss) 70%, var(--c-brass));
+  }
+  li {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--s-2);
+    text-align: center;
+    padding-inline: var(--s-1);
+  }
+  .node {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #f6f7f3;
+    box-shadow: inset 0 0 0 2px rgb(11 77 44 / 0.25);
+  }
+  .done .node {
+    background: var(--c-forest);
+    box-shadow:
+      inset 0 0 0 2px var(--c-forest),
+      0 0 0 3px rgb(255 255 255 / 0.8);
+  }
+  .done .node::after {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 10px;
+    margin: 3px auto 0;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .current .node {
+    background: #fbf6ea;
+    box-shadow:
+      inset 0 0 0 3px var(--c-brass),
+      0 0 0 5px rgb(201 171 114 / 0.25);
+  }
+  .label {
+    font-family: var(--font-display);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--c-graphite);
+  }
+  .done .label,
+  .current .label {
+    color: var(--c-forest-deep);
+  }
+  .outcome {
+    font-size: var(--t-sm);
+    line-height: 1.35;
+    color: var(--c-brass);
+    font-weight: 600;
+  }
+  .when {
+    font-size: var(--t-xs);
+    color: var(--c-graphite);
+  }
+  @media (max-width: 640px) {
+    /* a vertical list on phones */
+    ol {
+      grid-template-columns: 1fr;
+      gap: var(--s-4);
+    }
+    ol::before,
+    ol::after {
+      display: none;
+    }
+    li {
+      grid-template-columns: 21px 1fr;
+      justify-items: start;
+      text-align: left;
+      column-gap: var(--s-3);
+    }
+    li > :not(.node) {
+      grid-column: 2;
+    }
+    .node {
+      grid-row: 1 / span 3;
+    }
+  }
+</style>

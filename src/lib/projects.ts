@@ -40,13 +40,36 @@ export async function getConferenceTalks() {
       const venue = m[2].trim().replace(/\.$/, '');
       const year = project.statusDate?.getUTCFullYear() ?? Number(venue.match(/\b(20\d\d)\b/)?.[1] ?? new Date().getFullYear());
       const format = m[1]?.trim().toLowerCase() === 'oral' ? 'Oral presentation' : m[1]?.trim().toLowerCase() === 'poster' ? 'Poster' : 'Presentation';
-      // the paper's own title and authors once it has them, else the project's name and team
-      const paper = project.paper;
-      const authors = paper?.authors.length ? paper.authors : [...project.team, ...(project.supervisor ? [project.supervisor] : [])];
-      return { title: paper?.title ?? project.title, project: project.title, authors, paperId: paper?.id, venue, year, date: project.statusDate, format, group, href: projectHref(project.title), slug };
+      const authors = [...project.team, ...(project.supervisor ? [project.supervisor] : [])];
+      return { title: project.title, authors, venue, year, date: project.statusDate, format, group, href: projectHref(project.title), slug };
     })
     .filter((t): t is NonNullable<typeof t> => !!t)
     .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
+}
+
+export const STAGES = ['Literature review', 'Validation', 'Simulations', 'Manuscript', 'Conference or journal'] as const;
+
+/**
+ * How far a project has come, read from its status in plain words, for the progress bar on its
+ * page: `current` is the stage under way (STAGES.length once the last is reached), and `outcome`
+ * the conference or journal result. Statuses it cannot place return undefined (no bar shown).
+ */
+export function projectProgress(status?: string) {
+  if (!status) return undefined;
+  const s = status.toLowerCase();
+  const at = (current: number, outcome?: string) => ({ current, outcome });
+  if (/\b(accepted|published|presented)\b/.test(s)) {
+    // "Accepted for oral presentation at BSME ICTE 2026" -> "Accepted for oral presentation", "BSME ICTE 2026"
+    const m = status.match(/^(.*?)\s+(?:at|in)\s+(.+)$/i);
+    return at(STAGES.length, m ? `${m[1]} · ${m[2]}` : status);
+  }
+  if (/under review|submitted/.test(s)) return at(4, 'Under review');
+  if (/manuscript/.test(s)) return at(3);
+  if (/case run|research cases|simulation|parametric/.test(s)) return at(2);
+  if (/validation (completed|complete|done)/.test(s)) return at(2);
+  if (/validation/.test(s)) return at(1);
+  if (/literature/.test(s)) return at(0);
+  return undefined;
 }
 
 /** Every project with its group, groups in their order */
