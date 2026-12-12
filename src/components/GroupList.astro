@@ -33,9 +33,8 @@ const { groups } = Astro.props;
                     <span class="group-projects ui">
                       {g.data.projects.length} projects:{' '}
                       {g.data.projects.slice(0, 3).map((p, k) => (
-                        <><a href={projectHref(p.title)} class="proj">{p.title}</a>{k < Math.min(3, g.data.projects.length) - 1 && '; '}</>
+                        <><a href={projectHref(p.title)} class="proj">{p.title}</a>{k < Math.min(3, g.data.projects.length) - 1 ? '; ' : g.data.projects.length > 3 ? `; and ${g.data.projects.length - 3} more` : ''}</>
                       ))}
-                      {g.data.projects.length > 3 && `; and ${g.data.projects.length - 3} more`}
                     </span>
                   ) : (
                     <span class="group-projects ui">Forming now</span>
