@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Icon from '../components/Icon.astro';
-import { site } from '../lib/site';
+import { site, applicationMailto } from '../lib/site';
 import { isOpen } from '../lib/events';
 import { getPeople } from '../lib/people';
 
@@ -38,7 +38,7 @@ const reasons = [
     seed={17}
   >
     <div class="cta load-rise" style="--i:2">
-      <a class="btn" href={site.applyUrl} target="_blank" rel="noopener">Apply to join <Icon name="external" size={16} /></a>
+      <a class="btn" href="#apply">How to apply <Icon name="arrow" size={16} /></a>
       <a class="btn btn--ghost" href={`mailto:${site.email}`}><Icon name="mail" size={18} /> {site.email}</a>
     </div>
   </PageHeader>
@@ -60,19 +60,41 @@ const reasons = [
   </section>
 
   <section class="section rule-top">
-    <div class="wrap apply">
+    <div class="wrap apply" id="apply">
       <div>
         <h2 class="h" data-reveal>How to apply</h2>
         <p class="lead" data-reveal style="--i:1">
-          Fill in the application form with your background and the research that interests you, and the lab will be in
-          touch about next steps.
+          Applications are made by email. Write to <a href={`mailto:${site.email}`}>{site.email}</a> with your CV and a short
+          note that covers the following.
+        </p>
+        <ol class="steps" data-reveal style="--i:2">
+          <li>
+            <strong>Who you are.</strong> Your name, program, batch or year of study, and institution.
+          </li>
+          <li>
+            <strong>Your purpose.</strong> Whether you want to join a research group or a specific project (name it), learn
+            computational methods, work on a thesis, or collaborate with the lab.
+          </li>
+          <li>
+            <strong>Your interests and experience.</strong> The research that interests you, and any relevant courses,
+            software or past projects. Our <a href="/research/groups">research groups</a> and their projects are a good place
+            to start.
+          </li>
+          <li>
+            <strong>Your CV,</strong> attached as a PDF.
+          </li>
+        </ol>
+        <p class="note" data-reveal style="--i:3">
+          Please use the subject line <em>Application to AASML: your name, program and batch</em>. A mentor will reply
+          about next steps.
         </p>
       </div>
       <div class="apply-side">
-        <a class="apply-card" href={site.applyUrl} target="_blank" rel="noopener" data-reveal>
-          <span class="ui">Application form</span>
-          <strong>Apply to join AASML</strong>
-          <Icon name="external" size={20} />
+        <a class="apply-card" href={applicationMailto()} data-reveal>
+          <span class="ui">By email</span>
+          <strong>Email your application</strong>
+          <span class="small">Opens your email with the subject and an outline filled in. Remember to attach your CV.</span>
+          <Icon name="mail" size={20} />
         </a>
         {
           open.map((e) => (
@@ -147,7 +169,28 @@ const reasons = [
     margin: 0;
     color: var(--c-graphite);
   }
+  .steps {
+    margin: var(--s-5) 0 0;
+    padding-left: 1.3em;
+    display: grid;
+    gap: var(--s-3);
+    max-width: 58ch;
+  }
+  .steps li::marker {
+    color: var(--c-brass);
+    font-weight: 700;
+  }
+  .steps strong {
+    color: var(--c-forest-deep);
+  }
+  .note {
+    margin-top: var(--s-5);
+    max-width: 58ch;
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
   .apply {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: var(--s-8);
@@ -198,8 +241,20 @@ const reasons = [
     top: 50%;
     transform: translateY(-50%);
   }
+  .apply-card .small {
+    color: rgb(212 230 218 / 0.85);
+  }
+  /* the second card in milk glass, so the email card stays the main one */
   .apply-card.alt {
     color: var(--c-ink);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.72) 0%, rgb(248 250 246 / 0.55) 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      0 0 0 1px rgb(11 77 44 / 0.12),
+      0 22px 40px -28px rgb(4 28 16 / 0.4);
+  }
+  .apply-card.alt .small {
+    color: var(--c-graphite);
   }
   .apply-card.alt:hover {
     filter: none;

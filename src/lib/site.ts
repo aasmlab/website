@@ -11,7 +11,8 @@ export const site = {
   address: ['141–142 Love Road, Tejgaon Industrial Area', 'Dhaka 1208, Bangladesh'],
   location: { lat: 23.7639, lng: 90.4066 }, // AUST campus, origin of the map routes
   email: 'aasmlab@gmail.com',
-  applyUrl: 'https://forms.gle/Y8bebTRF6Usb7u8p7',
+  // Applications come by email (see /join#apply): every "Apply" button leads there
+  applyHref: '/join#apply',
   // AUST Mechanical Engineering batches: one admitted each semester, graduating after 8. From this
   // anchor the site works out, by date, each undergraduate's year and semester, and moves admins
   // to the Mentors section once their batch graduates (src/lib/batches.ts). Leave it as it is
@@ -25,6 +26,26 @@ export const site = {
     { name: 'X', icon: 'x', url: 'https://x.com/aasmlab' },
   ],
 } as const;
+
+/** An email to the lab with an application outline filled in, for the "Email your application" button */
+export const applicationMailto = () => {
+  const subject = 'Application to AASML: [your name], [program and batch]';
+  const body = [
+    'Dear AASML team,',
+    '',
+    'About me: [name, program, batch or year, institution]',
+    '',
+    'My purpose: [joining a research group or project (which one), learning computational methods, a thesis, or a collaboration]',
+    '',
+    'Interests and experience: [research interests, relevant courses, software you have used, past projects]',
+    '',
+    'My CV is attached.',
+    '',
+    'Best regards,',
+    '[name]',
+  ].join('\n');
+  return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+};
 
 export const nav = [
   { label: 'Research', href: '/research' },
