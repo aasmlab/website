@@ -409,6 +409,24 @@ content:
             description: The day the status last changed (e.g. when an acceptance arrived). Recent ones appear in Latest updates for three months.
             options:
               format: yyyy-MM-dd
+          - name: paper
+            label: Paper (once written)
+            type: object
+            description: The paper from this project. Its title and authors are used under Conference presentations; the abstract shows on the project page.
+            fields:
+              - name: title
+                label: Paper title
+                type: string
+              - name: authors
+                label: Authors (in the paper's order)
+                type: string
+                list: true
+              - name: id
+                label: Paper ID at the conference
+                type: string
+              - name: abstract
+                label: Abstract
+                type: text
           - name: details
             label: Full description
             type: text
