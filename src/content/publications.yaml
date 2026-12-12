@@ -1,5 +1,6 @@
 # Publications by AASML members.
 # Add a new entry at the top. `id` must be unique; a short author-year-word key works well.
+# `date` (YYYY-MM-DD, when it was published or accepted) puts it in "Latest" on the Publications page.
 # `area` should match a research area title so the page can filter by it.
 
 - id: ifraj-2025-fidget-spinner
@@ -12,6 +13,7 @@
   volume: "162"
   pages: "108610"
   doi: 10.1016/j.icheatmasstransfer.2025.108610
+  date: 2025-03-01 # published (month only where the journal gives no day)
   area: Thermofluid Systems
 
 - id: ifraj-2025-ml-y-inserts
@@ -24,6 +26,7 @@
   volume: "166"
   pages: "109131"
   doi: 10.1016/j.icheatmasstransfer.2025.109131
+  date: 2025-08-01 # published (month only where the journal gives no day)
   area: Thermofluid Systems
 
 - id: fahad-2025-pcm-fins
@@ -36,6 +39,7 @@
   volume: "119"
   pages: "116359"
   doi: 10.1016/j.est.2025.116359
+  date: 2025-05-01 # published (month only where the journal gives no day)
   area: Thermofluid Systems
 
 - id: sara-2025-coronary
@@ -49,6 +53,7 @@
   issue: "4"
   pages: 10908–10922
   doi: 10.15282/jmes.19.4.2025.7.0855
+  date: 2025-12-29 # published (month only where the journal gives no day)
   area: Computational Fluid Dynamics
 
 - id: zohora-2025-perforated-pin-fins
@@ -62,4 +67,5 @@
   issue: "1"
   pages: e41496
   doi: 10.1016/j.heliyon.2024.e41496
+  date: 2025-01-01 # published (month only where the journal gives no day)
   area: Thermofluid Systems

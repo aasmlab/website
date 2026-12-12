@@ -497,6 +497,13 @@ their file to match. \\
 The AASML tree & A new batch gets its own badge, one level higher per generation of five
 batches. Badges never shrink below a readable size, no batch is ever left off, and once the name
 cards would reach far below the tree, wide screens show them in a grid under it instead. \\
+Latest updates & The top of the Publications page and the ``Latest from the lab'' row on the home
+page show research output from the last three months: papers with a \textsf{Date published}, and
+projects whose status reads ``Accepted for \ldots{} presentation at \ldots'' with a
+\textsf{Status date}. Items drop off by themselves after three months; if nothing is that recent,
+the three most recent are shown. \\
+Conference presentations & A project whose status reads ``Accepted for (oral) presentation at
+\ldots'' is listed under Conference presentations on the Publications page. \\
 Counts & Member, group, publication and project counts, and the year in the footer. \\
 Links inside the site & Checked on every build; a broken one stops the build (nothing
 changes on the live site) and the message names the page and the link. \\
@@ -674,7 +681,8 @@ shared on Facebook gets most of its readers in the first day.
 \subsection{Add a publication}
 
 Pages CMS \textrightarrow{} \menu{Publications}. Press \btn{\faPlus\ Add} (new entries go at the
-top of the list). Fill in:
+top of the list). Fill in \textsf{Date published} too, so the paper appears in Latest updates for
+its first three months. Fill in:
 
 \begin{itemize}
   \item \textsf{Short unique key}: first author, year and a word, e.g.
@@ -714,6 +722,13 @@ Pages CMS \textrightarrow{} \menu{Research groups} \textrightarrow{} open the gr
 one or two sentences, the team (one name per line), the supervisor, the tools used and
 optionally an image. Team names written exactly as on the People page become links to their
 profiles, and those members then show the group and project on their own card and profile.
+
+\begin{tip}[When a paper is accepted at a conference]
+Set the project's \textsf{Status} to ``Accepted for oral presentation at BSME ICTE 2026'' (or
+``\ldots{} for presentation at \ldots'', ``\ldots{} for poster presentation at \ldots'') and its
+\textsf{Status date} to the day the acceptance arrived. It then appears under Conference
+presentations, and in Latest updates on the Publications and home pages for three months.
+\end{tip}
 
 \begin{result}
 The project appears on the group's page, and the ``ongoing projects'' dial on the Research page

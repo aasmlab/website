@@ -38,9 +38,9 @@ export async function getConferenceTalks() {
       const m = project.status?.match(/accepted for (oral |poster )?presentation (?:at|in) (.+)$/i);
       if (!m) return undefined;
       const venue = m[2].trim().replace(/\.$/, '');
-      const year = Number(venue.match(/\b(20\d\d)\b/)?.[1] ?? new Date().getFullYear());
+      const year = project.statusDate?.getUTCFullYear() ?? Number(venue.match(/\b(20\d\d)\b/)?.[1] ?? new Date().getFullYear());
       const format = m[1]?.trim().toLowerCase() === 'oral' ? 'Oral presentation' : m[1]?.trim().toLowerCase() === 'poster' ? 'Poster' : 'Presentation';
-      return { title: project.title, authors: [...project.team, ...(project.supervisor ? [project.supervisor] : [])], venue, year, format, group, href: projectHref(project.title), slug };
+      return { title: project.title, authors: [...project.team, ...(project.supervisor ? [project.supervisor] : [])], venue, year, date: project.statusDate, format, group, href: projectHref(project.title), slug };
     })
     .filter((t): t is NonNullable<typeof t> => !!t)
     .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));

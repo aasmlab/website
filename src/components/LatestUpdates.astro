@@ -1,0 +1,147 @@
+---
+/**
+ * The lab's latest research output as glass cards: anything from the last three months, newest
+ * first (src/lib/updates.ts). Used at the top of the Publications page and on the home page.
+ */
+import Icon from './Icon.astro';
+import { getUpdates, updateWhen, WINDOW_MONTHS } from '../lib/updates';
+
+interface Props {
+  /** home page: the newest `max` items of any age, under the page's own heading */
+  home?: boolean;
+  max?: number;
+}
+const { home = false, max = 3 } = Astro.props;
+const { items, all, label, recent } = await getUpdates();
+const shown = home ? all.slice(0, max) : items;
+---
+
+{
+  shown.length > 0 && (
+    <section class="latest" aria-labelledby={home ? undefined : 'latest-h'} aria-label={home ? 'Latest from the lab' : undefined}>
+      {!home && (
+        <h2 id="latest-h" class="latest-title" data-reveal>
+          {label}
+          <span class="ui">{recent ? `from the last ${WINDOW_MONTHS} months` : 'from the lab'}</span>
+        </h2>
+      )}
+      <ul class="cards">
+        {shown.map((u, i) => (
+          <li class="card glass" data-reveal style={`--i:${i % 3}`}>
+            <p class="kind ui">
+              <span class:list={['dot', { conf: u.kind.startsWith('Accepted') }]} aria-hidden="true" />
+              {u.kind}
+            </p>
+            <h3>
+              {u.href ? (
+                <a href={u.href} target={u.external ? '_blank' : undefined} rel={u.external ? 'noopener' : undefined} class="stretch">
+                  {u.title}
+                </a>
+              ) : (
+                u.title
+              )}
+            </h3>
+            <p class="venue">{u.venue}</p>
+            <p class="when ui">
+              {updateWhen(u)}
+              {u.href && <Icon name={u.external ? 'external' : 'arrow'} size={15} />}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .latest-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-4);
+    font-size: var(--t-2xl);
+    margin: 0 0 var(--s-5);
+  }
+  .latest-title .ui {
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--c-brass);
+    letter-spacing: 0.02em;
+  }
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--s-5);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-5) var(--s-5) var(--s-4);
+    min-height: 13rem;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+  }
+  .kind {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-moss);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-forest);
+  }
+  .dot.conf {
+    background: var(--c-brass);
+  }
+  h3 {
+    margin: var(--s-3) 0 0;
+    font-family: var(--font-text);
+    font-stretch: 100%;
+    font-size: var(--t-lg);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+    color: var(--c-ink);
+  }
+  .stretch {
+    color: inherit;
+    text-decoration: none;
+  }
+  .stretch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .card:hover h3 {
+    color: var(--c-forest);
+  }
+  .venue {
+    margin: var(--s-2) 0 0;
+    font-size: var(--t-sm);
+    font-style: italic;
+    color: var(--c-graphite);
+  }
+  .when {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: auto 0 0;
+    padding-top: var(--s-4);
+    font-size: var(--t-sm);
+    color: var(--c-brass);
+    font-weight: 600;
+  }
+</style>

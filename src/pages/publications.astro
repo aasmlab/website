@@ -5,6 +5,7 @@ import PageHeader from '../components/PageHeader.astro';
 import PubItem from '../components/PubItem.astro';
 import Icon from '../components/Icon.astro';
 import TalkItem from '../components/TalkItem.astro';
+import LatestUpdates from '../components/LatestUpdates.astro';
 import { getConferenceTalks } from '../lib/projects';
 
 const all = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title));
@@ -29,6 +30,10 @@ const venues = new Set(pubs.map((p) => p.data.venue)).size;
 
   <section class="section">
     <div class="wrap">
+      <div class="latest-wrap">
+        <LatestUpdates />
+      </div>
+      <h2 class="all-h">All publications</h2>
       <div class="tools" role="search">
         <label class="search glass-pill">
           <span class="sr-only">Search publications</span>
@@ -113,6 +118,15 @@ const venues = new Set(pubs.map((p) => p.data.venue)).size;
 </Base>
 
 <style>
+  .latest-wrap {
+    margin-bottom: var(--s-8);
+  }
+  .all-h {
+    font-size: var(--t-2xl);
+    margin: 0 0 var(--s-5);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--c-ink);
+  }
   .jump {
     margin: 0 0 var(--s-3);
     font-size: var(--t-sm);

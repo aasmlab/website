@@ -17,6 +17,7 @@ projects:
 
       The findings show that material selection and pressure waveform significantly influence stress distribution, bending response and tip displacement, giving design insights for actuator durability, control precision and biomedical robotic applications.
     status: Accepted for oral presentation at BSME ICTE 2026
+    statusDate: 2026-12-01
     team: [Khondokar Shahriar Shanto, Arijit Sen Dipto, Sajin Mahbuba, Mahathir Masood Bijoy]
     tools: [ANSYS]
   - title: Blood flow through stenosis and drafting

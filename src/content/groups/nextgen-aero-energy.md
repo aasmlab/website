@@ -21,7 +21,8 @@ projects:
       Using Computational Fluid Dynamics (CFD) simulations at hypersonic velocities, the study
       systematically alters the amplitude and wavelength of these surface undulations to evaluate
       their aerodynamic and aerothermodynamic impacts.
-    status: Accepted for presentation at BSME ICTE 2026
+    status: Accepted for oral presentation at BSME ICTE 2026
+    statusDate: 2026-12-01
     team: [Prithul Das, Ananya Jahan Chowdhury, Nowroze Farhan Ifraj]
     tools: [ANSYS Fluent, OpenFOAM, "[HISA](https://hisa.gitlab.io/)"]
     figures:
@@ -45,6 +46,7 @@ projects:
 
       Parametric investigations of wall temperatures from 300 to 900 K and varying leading-edge radii revealed important trade-offs between stagnation heating, shock stand-off distance, and internal compression efficiency, providing insights into hypersonic intake performance.
     status: Accepted for oral presentation at BSME ICTE 2026
+    statusDate: 2026-12-01
     team: [Arijit Sen Dipto, Khondokar Shahriar Shanto, Sajin Mahbuba]
     tools: [RANS, SST k–ω]
   - title: Wave energy converter reduced-order modeling

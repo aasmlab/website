@@ -402,7 +402,13 @@ content:
           - name: status
             label: Status
             type: string
-            description: 'Where it stands, e.g. "Validation completed" or "Accepted for presentation at BSME ICTE 2026".'
+            description: 'Where it stands, e.g. "Validation completed" or "Accepted for oral presentation at BSME ICTE 2026". A status starting "Accepted for ... presentation at" lists the project under Conference presentations and in Latest updates.'
+          - name: statusDate
+            label: Status date
+            type: date
+            description: The day the status last changed (e.g. when an acceptance arrived). Recent ones appear in Latest updates for three months.
+            options:
+              format: yyyy-MM-dd
           - name: details
             label: Full description
             type: text
@@ -572,6 +578,12 @@ content:
         label: Focus area
         type: string
         description: The title of a research focus area, exactly as written there.
+      - name: date
+        label: Date published
+        type: date
+        description: When it was published online (or accepted). Papers from the last three months appear in Latest updates.
+        options:
+          format: yyyy-MM-dd
 
   - name: resources
     label: Resources (guides, videos, documents)

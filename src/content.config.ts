@@ -81,6 +81,8 @@ const groups = defineCollection({
           tools: list(z.string()),
           // where the project stands, e.g. "Validation completed" or "Accepted at BSME ICTE 2026"
           status: opt(z.string()),
+          // when the status last changed, e.g. the day an acceptance arrived; feeds the Latest updates
+          statusDate: opt(z.coerce.date()),
           // the full description, shown on the project's own page (the summary goes on cards)
           details: opt(z.string()),
           // contours, meshes and other figures for the project's page
@@ -178,6 +180,8 @@ const publications = defineCollection({
     url: url(),
     type: z.preprocess(blank, z.enum(['Journal article', 'Conference paper', 'Book chapter', 'Preprint']).default('Journal article')),
     area: opt(z.string()),
+    // when it was published (or accepted); recent ones appear in the Latest updates
+    date: opt(z.coerce.date()),
   }),
 });
 
