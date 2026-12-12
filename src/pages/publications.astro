@@ -4,8 +4,16 @@ import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PubItem from '../components/PubItem.astro';
 import Icon from '../components/Icon.astro';
+import TalkItem from '../components/TalkItem.astro';
+import { getConferenceTalks } from '../lib/projects';
 
-const pubs = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title));
+const all = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title));
+// journal articles and the like above; conference papers join the presentations below
+const pubs = all.filter((p) => p.data.type !== 'Conference paper');
+const confPapers = all.filter((p) => p.data.type === 'Conference paper');
+// accepted presentations, from the projects' status (src/lib/projects.ts)
+const talks = await getConferenceTalks();
+const confCount = talks.length + confPapers.length;
 const years = [...new Set(pubs.map((p) => p.data.year))];
 const areas = [...new Set(pubs.map((p) => p.data.area).filter(Boolean))] as string[];
 const venues = new Set(pubs.map((p) => p.data.venue)).size;
@@ -14,7 +22,7 @@ const venues = new Set(pubs.map((p) => p.data.venue)).size;
 <Base title="Publications" description="Peer-reviewed publications by members of the AUST Applied Simulation and Modeling Lab.">
   <PageHeader
     title="Publications"
-    lead={`${pubs.length} peer-reviewed articles in ${venues} journals. Names in bold are AASML members.`}
+    lead={`${pubs.length} peer-reviewed articles in ${venues} journals${confCount ? ` and ${confCount} conference presentations` : ''}. Names in bold are AASML members.`}
     motif="contours"
     seed={8}
   />
@@ -38,6 +46,15 @@ const venues = new Set(pubs.map((p) => p.data.venue)).size;
           }
         </div>
       </div>
+      {
+        confCount > 0 && (
+          <p class="jump ui">
+            <a href="#conferences">
+              Conference presentations ({confCount}) <Icon name="arrow" size={16} />
+            </a>
+          </p>
+        )
+      }
       <p class="count ui" aria-live="polite" data-count>{pubs.length} publications</p>
 
       {
@@ -62,6 +79,30 @@ const venues = new Set(pubs.map((p) => p.data.venue)).size;
       }
       <p class="empty" data-empty hidden>No publications match. Try a different word or clear the area filter.</p>
 
+      {
+        confCount > 0 && (
+          <section class="conf" id="conferences">
+            <h2 class="conf-h">Conference presentations</h2>
+            <p class="conf-lead">
+              Papers accepted for presentation at conferences. Each comes from a project's status on the Research pages, so it appears
+              here as soon as the project is updated.
+            </p>
+            <ol>
+              {confPapers.map((p) => (
+                <li>
+                  <PubItem pub={p.data} tools />
+                </li>
+              ))}
+              {talks.map((t) => (
+                <li>
+                  <TalkItem talk={t} />
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
       <aside class="add ui">
         <p>
           Missing a paper? Members can send the DOI to <a href="mailto:aasmlab@gmail.com">aasmlab@gmail.com</a>.
@@ -72,6 +113,38 @@ const venues = new Set(pubs.map((p) => p.data.venue)).size;
 </Base>
 
 <style>
+  .jump {
+    margin: 0 0 var(--s-3);
+    font-size: var(--t-sm);
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1);
+    font-weight: 600;
+  }
+  .conf {
+    margin-top: var(--s-8);
+    padding-top: var(--s-6);
+    border-top: 1px solid var(--c-ink);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .conf-h {
+    font-size: var(--t-2xl);
+  }
+  .conf-lead {
+    max-width: 60ch;
+    color: var(--c-graphite);
+    margin: var(--s-2) 0 var(--s-4);
+  }
+  .conf ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .conf li + li {
+    border-top: 1px solid var(--c-rule);
+  }
   .tools {
     display: flex;
     flex-wrap: wrap;

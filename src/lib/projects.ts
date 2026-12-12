@@ -26,6 +26,26 @@ export function parseTool(t: string) {
   return m ? { name: m[1], href: m[2] } : { name: t.trim(), href: undefined };
 }
 
+/**
+ * Conference presentations, gathered from the projects: any project whose status reads like
+ * "Accepted for (oral) presentation at BSME ICTE 2026" is listed, with the conference taken from
+ * the status and the year from it (or this year). Updating a project's status is all it takes.
+ */
+export async function getConferenceTalks() {
+  const all = await getProjects();
+  return all
+    .map(({ project, group, slug }) => {
+      const m = project.status?.match(/accepted for (oral |poster )?presentation (?:at|in) (.+)$/i);
+      if (!m) return undefined;
+      const venue = m[2].trim().replace(/\.$/, '');
+      const year = Number(venue.match(/\b(20\d\d)\b/)?.[1] ?? new Date().getFullYear());
+      const format = m[1]?.trim().toLowerCase() === 'oral' ? 'Oral presentation' : m[1]?.trim().toLowerCase() === 'poster' ? 'Poster' : 'Presentation';
+      return { title: project.title, authors: [...project.team, ...(project.supervisor ? [project.supervisor] : [])], venue, year, format, group, href: projectHref(project.title), slug };
+    })
+    .filter((t): t is NonNullable<typeof t> => !!t)
+    .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
+}
+
 /** Every project with its group, groups in their order */
 export async function getProjects() {
   const groups = (await getCollection('groups')).sort((a, b) => a.data.order - b.data.order);
