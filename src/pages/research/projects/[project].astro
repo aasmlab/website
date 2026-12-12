@@ -1,0 +1,285 @@
+---
+/**
+ * One page per research project: its full description, status, group, team and supervisor (linked
+ * to their profiles) and figures. Everything comes from the project's entry in its group file, so
+ * the page, the group page and people's cards all show the same project.
+ */
+import { getImage, Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import Icon from '../../../components/Icon.astro';
+import { findPerson, getPeople } from '../../../lib/people';
+import { getProjects, projectHref } from '../../../lib/projects';
+
+export async function getStaticPaths() {
+  const all = await getProjects();
+  return all.map(({ project, group, slug }) => {
+    const inGroup = all.filter((x) => x.group.id === group.id);
+    const i = inGroup.findIndex((x) => x.slug === slug);
+    return {
+      params: { project: slug },
+      props: { project, group, prev: inGroup[i - 1]?.project, next: inGroup[i + 1]?.project },
+    };
+  });
+}
+
+const { project: p, group, prev, next } = Astro.props;
+const people = await getPeople();
+const link = (name: string) => findPerson(name, people);
+// the full description, in paragraphs; the short summary if there is none
+const paragraphs = (p.details ?? p.summary).split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+// a larger copy of each figure, for "open full size"
+const figures = await Promise.all(
+  p.figures.map(async (f) => ({ ...f, full: (await getImage({ src: f.image!, width: 2400, format: 'webp' })).src })),
+);
+---
+
+<Base title={p.title} description={p.summary}>
+  <PageHeader
+    title={p.title}
+    lead={p.summary}
+    motif={group.data.motif}
+    seed={p.title.length}
+    crumbs={[
+      { label: 'Research', href: '/research' },
+      { label: 'Research groups', href: '/research/groups' },
+      { label: group.data.short, href: `/research/groups/${group.id}` },
+    ]}
+  >
+    <dl class="facts load-rise ui" style="--i:2">
+      {
+        p.status && (
+          <div>
+            <dt>Status</dt>
+            <dd>{p.status}</dd>
+          </div>
+        )
+      }
+      <div>
+        <dt>Group</dt>
+        <dd>
+          <a href={`/research/groups/${group.id}`}>{group.data.title}</a>
+        </dd>
+      </div>
+    </dl>
+  </PageHeader>
+
+  <section class="section">
+    <div class="wrap layout">
+      <div class="main">
+        <div class="prose" data-reveal>
+          {paragraphs.map((t) => <p>{t}</p>)}
+        </div>
+
+        {
+          figures.length > 0 && (
+            <div class="figures">
+              {figures.map((f, i) => (
+                <figure data-reveal style={`--i:${i % 2}`}>
+                  <a href={f.full} target="_blank" rel="noopener" class="fig-link" aria-label={`Open full size: ${f.caption ?? p.title}`}>
+                    <Image src={f.image!} alt={f.caption ?? `Figure from ${p.title}`} width={1400} />
+                  </a>
+                  {f.caption && <figcaption>{f.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <aside class="side">
+        {
+          p.team.length > 0 && (
+            <div class="side-block">
+              <h2>Team</h2>
+              <ul>
+                {p.team.map((name) => {
+                  const person = link(name);
+                  return <li>{person ? <a href={`/people#${person.id}`}>{name}</a> : <span>{name}</span>}</li>;
+                })}
+              </ul>
+            </div>
+          )
+        }
+        {
+          p.supervisor && (
+            <div class="side-block">
+              <h2>Supervisor</h2>
+              <ul>
+                <li>
+                  {(() => {
+                    const person = link(p.supervisor!);
+                    return person ? <a href={`/people#${person.id}`}>{p.supervisor}</a> : <span>{p.supervisor}</span>;
+                  })()}
+                </li>
+              </ul>
+            </div>
+          )
+        }
+        {
+          p.tools.length > 0 && (
+            <div class="side-block">
+              <h2>Tools</h2>
+              <p class="tools">
+                {p.tools.map((t) => (
+                  <span class="tag">{t}</span>
+                ))}
+              </p>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+
+  <nav class="pager wrap" aria-label={`Other projects in ${group.data.short}`}>
+    {
+      prev ? (
+        <a href={projectHref(prev.title)} class="pg">
+          <span class="ui">Previous project</span>
+          {prev.title}
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      next ? (
+        <a href={projectHref(next.title)} class="pg next">
+          <span class="ui">Next project</span>
+          {next.title}
+        </a>
+      ) : (
+        <a href={`/research/groups/${group.id}`} class="pg next">
+          <span class="ui">Back to the group</span>
+          {group.data.short} <Icon name="arrow" size={16} />
+        </a>
+      )
+    }
+  </nav>
+</Base>
+
+<style>
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-7);
+    margin: var(--s-2) 0 0;
+    font-size: var(--t-base);
+  }
+  .facts dt {
+    font-size: var(--t-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-brass);
+    font-weight: 600;
+  }
+  .facts dd {
+    margin: 2px 0 0;
+    font-style: italic;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .prose p {
+    max-width: 66ch;
+  }
+  .figures {
+    display: grid;
+    gap: var(--s-7);
+    margin-top: var(--s-7);
+  }
+  figure {
+    margin: 0;
+  }
+  .fig-link {
+    display: block;
+    border-radius: var(--radius-s, 8px);
+    overflow: hidden;
+    outline: 1px solid var(--c-rule);
+  }
+  .fig-link :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform var(--d-med, 300ms) ease;
+  }
+  .fig-link:hover :global(img) {
+    transform: scale(1.01);
+  }
+  figcaption {
+    margin-top: var(--s-3);
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  .side {
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-5));
+    display: grid;
+    gap: var(--s-6);
+  }
+  .side-block h2 {
+    font-size: var(--t-base);
+    font-stretch: 100%;
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--c-ink);
+    margin-bottom: var(--s-2);
+  }
+  .side-block ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .side-block li {
+    padding-block: var(--s-2);
+    border-bottom: 1px solid var(--c-rule);
+    font-family: var(--font-display);
+  }
+  .side-block li a {
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin: var(--s-2) 0 0;
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-5);
+    padding-block: var(--s-6) var(--s-9);
+    border-top: 1px solid var(--c-rule);
+  }
+  .pg {
+    display: grid;
+    gap: 2px;
+    max-width: 22rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .pg.next {
+    text-align: right;
+    justify-items: end;
+  }
+  .pg span {
+    font-size: var(--t-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-graphite);
+    font-weight: 500;
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+    }
+  }
+</style>

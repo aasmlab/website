@@ -6,6 +6,7 @@ import PageHeader from '../../../components/PageHeader.astro';
 import Icon from '../../../components/Icon.astro';
 import { findPerson, positionOf, getPeople, inGroup } from '../../../lib/people';
 import { site } from '../../../lib/site';
+import { projectHref } from '../../../lib/projects';
 
 export async function getStaticPaths() {
   const groups = (await getCollection('groups')).sort((a, b) => a.data.order - b.data.order);
@@ -75,8 +76,14 @@ const areas = group.data.areas.map((r) => allAreas.find((a) => a.id === r.id)).f
               <ol class="projects">
                 {group.data.projects.map((p, i) => (
                   <li class="project" data-reveal>
-                    <h3>{p.title}</h3>
+                    <h3>
+                      <a href={projectHref(p.title)}>{p.title}</a>
+                    </h3>
+                    {p.status && <p class="status ui">{p.status}</p>}
                     <p>{p.summary}</p>
+                    <a class="text-link more" href={projectHref(p.title)}>
+                      About this project <Icon name="arrow" size={16} />
+                    </a>
                     <dl class="meta ui">
                       {p.team.length > 0 && (
                         <div>
@@ -238,6 +245,24 @@ const areas = group.data.areas.map((r) => allAreas.find((a) => a.id === r.id)).f
   }
   .project p {
     max-width: 64ch;
+  }
+  .project h3 a {
+    text-decoration: none;
+  }
+  .project h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .status {
+    margin: 0 0 var(--s-3);
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--c-brass);
+  }
+  .more {
+    display: inline-flex;
+    margin-top: var(--s-3);
+    font-size: var(--t-sm);
   }
   .meta {
     display: grid;

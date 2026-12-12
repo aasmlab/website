@@ -79,6 +79,12 @@ const groups = defineCollection({
           supervisor: opt(z.string()),
           image: img(image, 'groups'),
           tools: list(z.string()),
+          // where the project stands, e.g. "Validation completed" or "Accepted at BSME ICTE 2026"
+          status: opt(z.string()),
+          // the full description, shown on the project's own page (the summary goes on cards)
+          details: opt(z.string()),
+          // contours, meshes and other figures for the project's page
+          figures: list(z.object({ image: img(image, 'groups'), caption: opt(z.string()) })),
         }),
       ),
     }),

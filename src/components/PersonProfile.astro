@@ -88,7 +88,7 @@ const links = [
           <ul class="pf-projects">
             {projects.map((p) => (
               <li>
-                <a href={`/research/groups/${p.groupId}`}>{p.title}</a>
+                <a href={p.href}>{p.title}</a>
                 <span class="ui">{p.supervises ? 'Supervisor' : 'Team'}</span>
               </li>
             ))}

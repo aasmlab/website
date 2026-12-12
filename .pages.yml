@@ -398,6 +398,29 @@ content:
             label: Software and tools
             type: string
             list: true
+          - name: status
+            label: Status
+            type: string
+            description: 'Where it stands, e.g. "Validation completed" or "Accepted for presentation at BSME ICTE 2026".'
+          - name: details
+            label: Full description
+            type: text
+            description: Shown on the project's own page. Leave a blank line between paragraphs.
+          - name: figures
+            label: Figures (contours, meshes, results)
+            type: object
+            list: true
+            description: Shown on the project's own page, in this order.
+            fields:
+              - name: image
+                label: Image
+                type: image
+                options:
+                  media: group_images
+                  rename: true
+              - name: caption
+                label: Caption
+                type: string
       - name: body
         label: About the group
         type: rich-text

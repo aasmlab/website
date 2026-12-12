@@ -71,13 +71,27 @@ const lead =
                     {projects.some((pr) => pr.supervises) && (
                       <div>
                         <dt class="ui">Supervises</dt>
-                        <dd>{projects.filter((pr) => pr.supervises).map((pr) => pr.title).join('; ')}</dd>
+                        <dd>
+                          {projects.filter((pr) => pr.supervises).map((pr, i, list) => (
+                            <>
+                              <a href={pr.href}>{pr.title}</a>
+                              {i < list.length - 1 && '; '}
+                            </>
+                          ))}
+                        </dd>
                       </div>
                     )}
                     {projects.some((pr) => !pr.supervises) && (
                       <div>
                         <dt class="ui">Projects</dt>
-                        <dd>{projects.filter((pr) => !pr.supervises).map((pr) => pr.title).join('; ')}</dd>
+                        <dd>
+                          {projects.filter((pr) => !pr.supervises).map((pr, i, list) => (
+                            <>
+                              <a href={pr.href}>{pr.title}</a>
+                              {i < list.length - 1 && '; '}
+                            </>
+                          ))}
+                        </dd>
                       </div>
                     )}
                   </dl>

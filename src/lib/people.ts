@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import { ordinal } from './ordinal';
 import { hasGraduated, studyLabel } from './batches';
+import { projectHref } from './projects';
 
 type Person = CollectionEntry<'people'>;
 
@@ -80,6 +81,7 @@ function projectsIn(person: Person, people: Person[], g: Group) {
   return g.data.projects
     .map((pr) => ({
       title: pr.title,
+      href: projectHref(pr.title),
       group: g.data.title,
       groupId: g.id,
       supervises: !!pr.supervisor && findPerson(pr.supervisor, people)?.id === person.id,
