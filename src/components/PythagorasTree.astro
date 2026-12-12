@@ -136,6 +136,20 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
         <stop offset="0.4" stop-color="#e2bd78" stop-opacity="0.32" />
         <stop offset="1" stop-color="#e2bd78" stop-opacity="0" />
       </radialGradient>
+      {/* name cards: the site's milk glass, tinted faintly with the tree's own gold and green */}
+      <linearGradient id="ptree-card-fill" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fdf6e4" stop-opacity="0.86" />
+        <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.66" />
+        <stop offset="1" stop-color="#e6efe4" stop-opacity="0.8" />
+      </linearGradient>
+      <linearGradient id="ptree-card-rim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
+        <stop offset="0.35" stop-color="#c9ab72" stop-opacity="0.55" />
+        <stop offset="1" stop-color="#4f7a52" stop-opacity="0.35" />
+      </linearGradient>
+      <filter id="ptree-card-shadow" x="-10%" y="-10%" width="120%" height="140%">
+        <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#04281a" flood-opacity="0.13" />
+      </filter>
       <clipPath id="ptree-clip">
         {lvs.map((lv) => levels[lv] && <use href={`#ptree-lv-${lv}`} />)}
       </clipPath>
@@ -174,6 +188,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
       {cards.map((c, i) => (
         <g class="card" style={`--i:${i}`} data-b={c.batch}>
           <rect x={c.x} y={c.y} width={CW} height={c.h} rx="12" />
+          <path d={`M${c.x + 14} ${c.y + 1.2}H${c.x + CW - 14}`} class="c-shine" />
           <text x={c.x + 16} y={c.y + 24} class="c-head">
             Batch {c.batch}
           </text>
@@ -315,13 +330,24 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
   :global(html:not(.js)) .leaders path {
     opacity: 1;
   }
+  /* Name cards in milk glass: a translucent fill warm at the top left and faintly green at the
+     bottom right, a rim bright along the top, and a soft shadow (gradients in the svg's defs) */
   .card rect {
-    fill: rgb(255 255 255 / 0.9);
-    stroke: rgb(154 118 55 / 0.55);
-    stroke-width: 1.2;
+    fill: url(#ptree-card-fill);
+    stroke: url(#ptree-card-rim);
+    stroke-width: 1.4;
+    filter: url(#ptree-card-shadow);
     transition:
       stroke 220ms ease,
       stroke-width 220ms ease;
+  }
+  .c-shine {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    opacity: 0.9;
+    pointer-events: none;
   }
 
   /*
