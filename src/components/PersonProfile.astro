@@ -7,7 +7,7 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import { initials } from '../lib/site';
-import { ordinal, photoOf, positionOf } from '../lib/people';
+import { ordinal, photoOf, positionOf, roundPhotoOf } from '../lib/people';
 
 type Person = CollectionEntry<'people'>;
 
@@ -20,7 +20,9 @@ interface Props {
 }
 const { person, batchmates, groups, projects } = Astro.props;
 const d = person.data;
-const photo = photoOf(person);
+// the face-centred round crop if there is one, else the portrait cropped from the top
+const round = roundPhotoOf(person);
+const photo = round ?? photoOf(person);
 const links = [
   d.email && { icon: 'mail', href: `mailto:${d.email}`, label: 'Email' },
   d.linkedin && { icon: 'linkedin', href: d.linkedin, label: 'LinkedIn' },
@@ -77,10 +79,7 @@ const links = [
         {groups.length > 0 && (
           <p class="pf-groups">
             {groups.map((g, i) => (
-              <>
-                <a href={`/research/groups/${g.id}`}>{g.title}</a>
-                {i < groups.length - 1 && <span aria-hidden="true">, </span>}
-              </>
+              <><a href={`/research/groups/${g.id}`}>{g.title}</a>{i < groups.length - 1 && <span aria-hidden="true">, </span>}</>
             ))}
           </p>
         )}

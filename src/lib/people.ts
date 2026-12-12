@@ -10,6 +10,15 @@ type Person = CollectionEntry<'people'>;
 const photoFiles = import.meta.glob<{ default: ImageMetadata }>('../content/people/photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}', { eager: true });
 const photosById = new Map(Object.entries(photoFiles).map(([path, mod]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), mod.default]));
 
+// Round crops for the profile panel, framed on the face: photos/round/tanvir-ahasan.webp
+const roundFiles = import.meta.glob<{ default: ImageMetadata }>('../content/people/photos/round/*.{jpg,jpeg,png,webp}', { eager: true });
+const roundById = new Map(Object.entries(roundFiles).map(([path, mod]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), mod.default]));
+
+/** A square crop centred on the face, if one has been made; the profile panel uses it in a circle */
+export function roundPhotoOf(p: Person): ImageMetadata | undefined {
+  return roundById.get(p.id);
+}
+
 /** A person's portrait: the `photo` in their file, or else the photo named after their file. */
 export function photoOf(p: Person): ImageMetadata | undefined {
   return p.data.photo ?? photosById.get(p.id);
