@@ -66,6 +66,55 @@ export function pick(squares: Square[], level: number, n: number, { sep = 1.7, m
   return out.sort((a, b) => a.c.x - b.c.x);
 }
 
+/**
+ * Place batch badges in rows: one row per generation (`counts[k]` batches in row k), the oldest
+ * just above the trunk and each row higher than the last, batches left to right within a row.
+ * A row takes whichever squares of the tree lie near its height, preferring larger ones, centred
+ * and spread evenly, with no badge touching another. The rows span the crown from the trunk to the
+ * top; when a generation is added they close up to make room (`spare` keeps rows free at the top).
+ */
+export function placeRows(squares: Square[], counts: number[], { min = 0, spare = 0 } = {}) {
+  const pool = squares.filter((q) => q.level >= 1 && q.level <= 7);
+  const yLow = mean(pool.filter((q) => q.level === 1).map((q) => q.c.y));
+  const yTop = Math.min(...pool.map((q) => q.c.y)) + 14;
+  const step = (yTop - yLow) / Math.max(counts.length - 1 + spare, 1); // negative: up the page
+  const size = (q: Square) => badgeSide(q, min);
+  const apart = (q: Square, o: Square) => Math.hypot(q.c.x - o.c.x, q.c.y - o.c.y) >= ((size(q) + size(o)) / 2) * 0.95;
+  const taken: Square[] = [];
+
+  return counts.map((n, k) => {
+    const target = yLow + k * step;
+    // try a narrow band around the row's height first, then wider ones
+    for (const widen of [0.4, 0.55, 0.7]) {
+      const band = pool.filter((q) => Math.abs(q.c.y - target) <= Math.abs(step) * widen && taken.every((o) => apart(q, o)));
+      if (band.length < n) continue;
+      const half = Math.max(...band.map((q) => Math.abs(q.c.x))) * 0.9;
+      const spread = Math.min(half, ((n - 1) / 2) * 110);
+      const xs = Array.from({ length: n }, (_, j) => (n === 1 ? 0 : -spread + (2 * spread * j) / (n - 1)));
+      const row: Square[] = [];
+      for (const x of xs) {
+        const prev = row.at(-1);
+        const best = band
+          .filter((q) => (!prev || q.c.x > prev.c.x) && [...taken, ...row].every((o) => apart(q, o)))
+          .sort((a, b) => score(a, x) - score(b, x))[0];
+        if (!best) break;
+        row.push(best);
+      }
+      if (row.length === n) {
+        taken.push(...row);
+        return row;
+      }
+    }
+    throw new Error(`The AASML tree has no room for a row of ${n} batches`);
+
+    // close to the place in the row, close to its height, and large
+    function score(q: Square, x: number) {
+      return Math.abs(q.c.x - x) + 2 * Math.abs(q.c.y - target) - 0.5 * Math.min(q.s, 60);
+    }
+  });
+}
+
+const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
 const f1 = (n: number) => Math.round(n * 10) / 10;
 export const squarePath = (q: Square) => `M${q.pts.map((p) => `${f1(p.x)} ${f1(p.y)}`).join('L')}Z`;
 

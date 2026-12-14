@@ -2,15 +2,16 @@
 /**
  * The AASML tree: a Pythagoras tree (geometry in src/lib/pythagoras.ts).
  *
- * Squares on squares, nine levels deep (more if ever needed). Each generation of batches sits one
- * level higher than the last, on badges, with leader lines out to cards of names on either side.
- * On phones the tree keeps its batch numbers and the cards follow below it, in batch order.
+ * Squares on squares, nine levels deep. Each generation of batches sits in a row of badges above
+ * the last, the oldest just above the trunk, batches left to right in order, with leader lines out
+ * to cards of names on either side. On phones the tree keeps its batch numbers and the cards follow
+ * below it, in batch order.
  *
- * Built to grow: badges never shrink below a readable size, a generation that does not fit on its
- * level moves up a level (and the tree grows deeper) so no batch is ever left out, and once the
- * cards would stack far below the tree, they move to a grid under it on wide screens too.
+ * Built to grow: the rows span the crown and close up when a generation is added, badges never
+ * shrink below a readable size, and once the cards would stack far below the tree, they move to a
+ * grid under it on wide screens too.
  */
-import { pythagoras, pick, squarePath, badgePath, badgeSide, DEPTH, ANGLE, type Square } from '../lib/pythagoras';
+import { pythagoras, placeRows, squarePath, badgePath, badgeSide, DEPTH, ANGLE, type Square } from '../lib/pythagoras';
 import { ordinal, sortPeople, getPeople } from '../lib/people';
 
 const people = sortPeople(await getPeople());
@@ -29,30 +30,17 @@ for (const b of batchNums) {
 const S = 118;
 const MIN_BADGE = 29; // badges never get smaller than this, so every batch number stays readable
 const genList = [...gens.values()];
-// a level per generation, with room to spare for generations that have to move up
-const room = Math.max(DEPTH, genList.length + 3);
-const grown = pythagoras(S, room);
-const labelled: { batch: number; q: Square }[] = [];
-let level = 0;
-for (const list of genList) {
-  let got: Square[] = [];
-  // the next level up; if it has no room for the whole generation, the one above that
-  while (got.length < list.length) {
-    level += 1;
-    if (level > room) throw new Error(`The AASML tree has no room for batches ${list.join(', ')}`);
-    // level 1 has only two squares, side by side, so they may sit closer than deeper ones; any
-    // level may close up like that before giving up its generation to the level above
-    const opts = { min: MIN_BADGE, taken: labelled.map((l) => l.q) };
-    got = pick(grown, level, list.length, { ...opts, sep: level === 1 ? 1.1 : 1.7 });
-    if (got.length < list.length) got = pick(grown, level, list.length, { ...opts, sep: 1.1 });
-  }
-  got.forEach((q, i) => labelled.push({ batch: list[i], q }));
-}
+const grown = pythagoras(S, DEPTH);
+// One row per generation, oldest just above the trunk and each row higher up the page, batches
+// left to right in order (placeRows in src/lib/pythagoras.ts)
+const labelled: { batch: number; q: Square }[] = placeRows(
+  grown,
+  genList.map((l) => l.length),
+  { min: MIN_BADGE },
+).flatMap((row, k) => row.map((q, i) => ({ batch: genList[k][i], q })));
 labelled.sort((a, b) => a.batch - b.batch);
-// draw as deep as the highest badge (nine levels at least), but no deeper than ten: each level
-// doubles the squares, and past ten they are too small to see (badges are still drawn)
-const depth = Math.max(DEPTH, level);
-const squares = grown.filter((q) => q.level <= Math.min(depth, 10));
+const depth = DEPTH;
+const squares = grown;
 const isLabel = new Set(labelled.map((l) => l.q));
 
 // Cards of names beside the tree, on the side of their square, kept from overlapping
@@ -128,7 +116,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
     data-half={((maxX - minX) / 2).toFixed(0)}
     data-depth={depth}
     role="group"
-    aria-label="Members by AUST batch, as a Pythagoras tree: each generation one level higher"
+    aria-label="Members by AUST batch, as a Pythagoras tree: each generation of batches in a row above the last"
   >
     <defs>
       <radialGradient id="ptree-glow">
@@ -249,7 +237,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
     <span><i class="k k-mentor"></i>Mentor</span>
     <span><i class="k k-admin"></i>Admin</span>
     <span><i class="k k-abroad"></i>Now studying abroad</span>
-    <span class="rule">Pythagoras tree, {ANGLE}°: each square carries two squares 1/√2 its size, {depth} levels; each generation of batches one level higher</span>
+    <span class="rule">Pythagoras tree, {ANGLE}°: each square carries two squares 1/√2 its size, {depth} levels; each generation of batches a row higher, oldest nearest the trunk</span>
   </div>
 </div>
 
