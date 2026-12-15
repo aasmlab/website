@@ -48,7 +48,7 @@ const xs = squares.flatMap((q) => q.pts.map((p) => p.x));
 const ys = squares.flatMap((q) => q.pts.map((p) => p.y));
 const minX = Math.min(...xs);
 const maxX = Math.max(...xs);
-const CW = 236;
+const CW = 252; // room for the longest name and its arrow
 const LINE = 22;
 const cards = labelled.map((l) => {
   const members = membersOf(l.batch);
@@ -184,7 +184,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
             <a href={`#${m.id}`} data-person={m.id} class:list={['nm', `r-${m.data.role}`, { abroad: m.data.current }]}>
               <circle cx={c.x + 21} cy={c.y + 44 + k * LINE} r="4.5" class="dot" />
               <text x={c.x + 33} y={c.y + 49 + k * LINE}>
-                {m.data.name}
+                {m.data.name}<tspan class="go" dx="7" aria-hidden="true">→</tspan>
               </text>
             </a>
           ))}
@@ -224,6 +224,7 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
                 <a href={`#${m.id}`} data-person={m.id} class:list={['pl-nm', `r-${m.data.role}`, { abroad: m.data.current }]}>
                   <i class="pdot" aria-hidden="true" />
                   {m.data.name}
+                  <span class="go" aria-hidden="true">→</span>
                 </a>
               </li>
             ))}
@@ -411,14 +412,27 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
     text-transform: uppercase;
     fill: #9a7637;
   }
+  /* names are links to profiles: a gold arrow after each one says so; green on hover */
+  .nm {
+    cursor: pointer;
+  }
   .nm text {
     font-size: 14.5px;
     font-weight: 600;
     fill: var(--c-forest-deep);
   }
+  .nm .go {
+    fill: #a5803f;
+    font-weight: 700;
+  }
+  .nm:hover text,
+  .nm:focus-visible text,
+  .nm:hover .go,
+  .nm:focus-visible .go {
+    fill: var(--c-moss);
+  }
   .nm:hover text,
   .nm:focus-visible text {
-    fill: var(--c-moss);
     text-decoration: underline;
   }
   .nm:global(.is-found) text {
@@ -478,6 +492,18 @@ const tagsAt = (lv: number) => labelled.map((l, i) => ({ ...l, i })).filter((l) 
     font-weight: 600;
     color: var(--c-forest-deep);
     text-decoration: none;
+  }
+  .pl-nm .go {
+    color: #a5803f;
+    font-weight: 700;
+    transition: transform 200ms ease;
+  }
+  .pl-nm:hover {
+    color: var(--c-moss);
+  }
+  .pl-nm:hover .go {
+    color: var(--c-moss);
+    transform: translateX(3px);
   }
   .p-num {
     cursor: pointer;
