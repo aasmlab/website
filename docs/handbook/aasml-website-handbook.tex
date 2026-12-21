@@ -494,8 +494,9 @@ graduated in December 2026; from then on, every six months (plus two weeks' grac
 batch graduates. Its admins then appear in the Mentors section with ``Graduate, Mechanical
 Engineering, AUST'', on the tree and everywhere else. A yellow note then suggests changing
 their file to match. \\
-The AASML tree & A new batch gets its own badge, one level higher per generation of five
-batches. Badges never shrink below a readable size, no batch is ever left off, and once the name
+The AASML tree & A new batch gets its own badge. Each generation of five batches sits in a row
+above the last, the oldest just above the trunk, batches left to right in order; the rows close up
+to make room for a new generation. Badges never shrink below a readable size, no batch is ever left off, and once the name
 cards would reach far below the tree, wide screens show them in a grid under it instead. \\
 Latest updates & The top of the Publications page and the ``Latest from the lab'' row on the home
 page show research output from the last three months: papers with a \textsf{Date published}, and
@@ -508,6 +509,9 @@ validation, simulations, manuscript, conference or journal), read from the proje
 ``Accepted for oral presentation at \ldots''. \\
 Conference presentations & A project whose status reads ``Accepted for (oral) presentation at
 \ldots'' is listed under Conference presentations on the Publications page. \\
+Recruitment & While a recruitment is open, a green notice at the top of every page and a card on
+the Join page link to its page. The night after its \textsf{Deadline}, both disappear, the
+\btn{Apply now} buttons go, and the page says applications are closed. \\
 Counts & Member, group, publication and project counts, and the year in the footer. \\
 Links inside the site & Checked on every build; a broken one stops the build (nothing
 changes on the live site) and the message names the page and the link. \\
@@ -664,6 +668,23 @@ so untick the old one when you feature a new one.
 
 \textbf{On GitHub:} one file per event in \file{src/content/events/}. Images for event pages go in
 \file{src/content/events/img/}.
+
+\subsection{Run a recruitment}
+\label{sec:calls}
+
+Pages CMS \textrightarrow{} \menu{Recruitment} \textrightarrow{} \btn{\faPlus\ Add}. Fill in
+\textsf{Title} (``Core Admin Panel recruitment''), the \textsf{Notice line} for the green bar at
+the top of every page, a \textsf{Short summary}, the \textsf{Deadline} (the last day to apply), the
+\textsf{Registration form link}, and one entry per team under \textsf{Teams or roles}. Add the
+\textsf{Poster}, and a wide \textsf{Link preview picture} (about 1200\,$\times$\,630) for when the
+link is shared on Facebook or LinkedIn.
+
+The page is at \texttt{www.aasmlab.org/join/<file name>}, e.g. \texttt{/join/admin-panel}: share
+that link with the poster. Nothing needs doing after the deadline; the notice and the Apply buttons
+go by themselves (Section~\ref{sec:auto}). Only one notice shows at a time, the one closing soonest.
+
+\textbf{On GitHub:} one file per recruitment in \file{src/content/calls/}, posters in
+\file{src/content/calls/img/}, link preview pictures in \file{public/og/}.
 
 \subsection{Publish a blog post}
 
@@ -1208,6 +1229,22 @@ featured & \texttt{true} for the large band on the home page (one at a time). \\
 page & \texttt{false} for archive-only events without their own page. \\
 cover, coverAlt & A wide banner in \file{events/img/} (\texttt{./img/file.jpg}), shown across the
 page, and a one-sentence description of it. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Recruitment \quad \file{src/content/calls/<name>.md}}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\normalfont Field & Meaning \\
+\midrule
+title$\ast$ & Page title, e.g. ``Core Admin Panel recruitment''. \\
+notice$\ast$ & The short line in the notice at the top of every page. \\
+summary$\ast$ & One or two sentences under the title. \\
+deadline$\ast$ & Last day to apply, year-month-day. Closes at the end of that day in Dhaka. \\
+form & The registration form link. \\
+poster & The poster in \file{calls/img/} (\texttt{img/file.webp}), shown beside the title. \\
+image & Link preview picture in \file{public/og/} (\texttt{/og/file.jpg}). \\
+teams & List of \texttt{name}$\ast$, \texttt{text}, \texttt{tasks} (a list). \\
 \bottomrule
 \end{tabularx}
 

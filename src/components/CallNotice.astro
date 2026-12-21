@@ -1,0 +1,152 @@
+---
+/**
+ * A thin notice above the header on every page while a call for applications is open
+ * (src/content/calls), linking to its page. It goes away by itself after the deadline, on the
+ * nightly rebuild. A visitor can close it; it then stays closed until they next open the site.
+ */
+import Icon from './Icon.astro';
+import { getOpenCalls, callHref } from '../lib/calls';
+import { formatDate } from '../lib/site';
+
+const [call] = await getOpenCalls();
+const path = Astro.url.pathname.replace(/\/$/, '');
+const show = call && path !== callHref(call);
+---
+
+{
+  show && (
+    <div class="call-notice" data-call-notice={call.id}>
+      <a class="wrap cn-link ui" href={callHref(call)}>
+        <span class="cn-dot" aria-hidden="true" />
+        <span class="cn-tag">Now recruiting</span>
+        <span class="cn-text">{call.data.notice}</span>
+        <span class="cn-when">
+          Apply by {formatDate(call.data.deadline, { day: 'numeric', month: 'short' })}
+        </span>
+        <span class="cn-go" aria-hidden="true">
+          <Icon name="arrow" size={16} />
+        </span>
+      </a>
+      <button class="cn-close" type="button" aria-label="Close this notice" data-call-close>
+        <Icon name="close" size={16} />
+      </button>
+    </div>
+  )
+}
+
+<style>
+  .call-notice {
+    position: relative;
+    background: radial-gradient(120% 220% at 30% 0%, #1f6a43 0%, var(--c-forest) 45%, var(--c-forest-deep) 100%);
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.25);
+    color: #fff;
+  }
+  :global(html.cn-closed) .call-notice {
+    display: none;
+  }
+  .cn-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    min-height: 2.75rem;
+    padding-block: 0.45rem;
+    padding-right: 3rem;
+    color: #fff;
+    text-decoration: none;
+    font-size: var(--t-sm);
+  }
+  .cn-link:hover {
+    color: #fff;
+  }
+  .cn-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-mint);
+    box-shadow: 0 0 0 0 rgb(141 214 170 / 0.6);
+    animation: cn-pulse 2.2s ease-out infinite;
+  }
+  .cn-tag {
+    color: var(--c-mint);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+  }
+  .cn-text {
+    font-weight: 600;
+  }
+  .cn-when {
+    color: rgb(212 230 218 / 0.85);
+  }
+  .cn-go {
+    display: inline-flex;
+    color: var(--c-mint);
+    transition: transform var(--d-fast) ease;
+  }
+  .cn-link:hover .cn-go {
+    transform: translateX(3px);
+  }
+  .cn-link:hover .cn-text {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .cn-close {
+    position: absolute;
+    top: 50%;
+    right: var(--gutter);
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: rgb(212 230 218 / 0.85);
+    cursor: pointer;
+  }
+  .cn-close:hover {
+    background: rgb(255 255 255 / 0.1);
+    color: #fff;
+  }
+  @keyframes cn-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgb(141 214 170 / 0.6);
+    }
+    100% {
+      box-shadow: 0 0 0 9px rgb(141 214 170 / 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cn-dot {
+      animation: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .cn-link {
+      justify-content: flex-start;
+    }
+    .cn-tag {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Closing the notice hides it for the rest of the visit (this browser tab)
+  const KEY = 'aasml-call-closed';
+  function initNotice() {
+    const box = document.querySelector<HTMLElement>('[data-call-notice]');
+    if (!box) return;
+    const id = box.dataset.callNotice!;
+    if (sessionStorage.getItem(KEY) === id) document.documentElement.classList.add('cn-closed');
+    box.querySelector('[data-call-close]')?.addEventListener('click', () => {
+      sessionStorage.setItem(KEY, id);
+      document.documentElement.classList.add('cn-closed');
+    });
+  }
+  document.addEventListener('astro:page-load', initNotice);
+</script>

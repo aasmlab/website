@@ -1,0 +1,323 @@
+---
+/**
+ * A call for applications (src/content/calls): what it is, the teams, and how to apply. Once the
+ * deadline has passed, the page stays up but says the call is closed, and the Apply buttons go.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../lib/site';
+import { isOpenCall, deadlineLabel } from '../../lib/calls';
+
+export async function getStaticPaths() {
+  const calls = await getCollection('calls');
+  return calls.map((call) => ({ params: { call: call.id }, props: { call } }));
+}
+
+interface Props {
+  call: CollectionEntry<'calls'>;
+}
+const { call } = Astro.props;
+const c = call.data;
+const { Content } = await render(call);
+const open = isOpenCall(call);
+const deadline = deadlineLabel(call);
+const num = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<Base title={c.title} description={c.summary} image={c.image}>
+  <PageHeader title={c.title} lead={c.summary} motif="flow" seed={23} crumbs={[{ label: 'Join the lab', href: '/join' }]}>
+    <dl class="facts load-rise ui" style="--i:2">
+      <div>
+        <dt>{open ? 'Deadline' : 'Closed on'}</dt>
+        <dd>{deadline}</dd>
+      </div>
+      <div>
+        <dt>Teams</dt>
+        <dd>{c.teams.length}</dd>
+      </div>
+      <div>
+        <dt>Open to</dt>
+        <dd>AUST students</dd>
+      </div>
+    </dl>
+    <div class="cta load-rise" style="--i:3">
+      {
+        open && c.form && (
+          <a class="btn" href={c.form} target="_blank" rel="noopener">
+            Apply now <Icon name="external" size={16} />
+          </a>
+        )
+      }
+      {open && <a class="btn btn--ghost" href="#teams">The four teams</a>}
+      {!open && <p class="closed">Applications for this call are closed. Thank you to everyone who applied.</p>}
+    </div>
+    {
+      c.poster && (
+        <a slot="aside" class="poster glass load-rise" style="--i:3" href={c.poster.src} target="_blank" rel="noopener">
+          <Image src={c.poster} alt={`${c.title} poster`} width={520} loading="eager" />
+        </a>
+      )
+    }
+  </PageHeader>
+
+  <section class="section" id="teams">
+    <div class="wrap">
+      <h2 class="h" data-reveal>The teams</h2>
+      <ol class="teams">
+        {
+          c.teams.map((t, i) => (
+            <li data-reveal style={`--i:${i % 2}`}>
+              <span class="n" aria-hidden="true">{num(i)}</span>
+              <h3>{t.name}</h3>
+              {t.text && <p>{t.text}</p>}
+              {t.tasks.length > 0 && (
+                <ul>
+                  {t.tasks.map((task) => (
+                    <li>{task}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section rule-top">
+    <div class="wrap apply" id="apply">
+      <div>
+        <h2 class="h" data-reveal>How to apply</h2>
+        {
+          open ? (
+            <ol class="steps" data-reveal style="--i:1">
+              <li>
+                <strong>Pick your team.</strong> Read about the four teams above and choose the one that suits you.
+              </li>
+              <li>
+                <strong>Fill in the registration form.</strong> It opens in a new tab.
+              </li>
+              <li>
+                <strong>Submit by the deadline:</strong> the end of {deadline}.
+              </li>
+            </ol>
+          ) : (
+            <p class="lead" data-reveal style="--i:1">
+              This call closed on {deadline}. For future openings, see <a href="/join">Join the lab</a>.
+            </p>
+          )
+        }
+        <div class="body" data-reveal style="--i:2">
+          <Content />
+          <p>
+            Questions? Write to <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+        </div>
+      </div>
+      {
+        open && c.form && (
+          <div class="apply-side">
+            <a class="apply-card" href={c.form} target="_blank" rel="noopener" data-reveal>
+              <span class="ui">Registration form</span>
+              <strong>Apply now</strong>
+              <span class="small">Closes at the end of {deadline}.</span>
+              <Icon name="external" size={20} />
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-6);
+    margin: var(--s-6) 0 0;
+  }
+  .facts dt {
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  .facts dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--c-forest-deep);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .poster {
+    display: block;
+    width: min(100%, 26rem);
+    justify-self: end;
+    padding: 0.6rem;
+    border-radius: 18px;
+  }
+  .poster img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+  .closed {
+    margin: 0;
+    font-weight: 600;
+    color: var(--c-forest-deep);
+  }
+  .h {
+    font-size: var(--t-3xl);
+    margin-bottom: var(--s-6);
+  }
+  #teams {
+    scroll-margin-top: var(--header-h);
+  }
+  .teams {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--s-8);
+    border-top: 1px solid var(--c-ink);
+  }
+  .teams > li {
+    position: relative;
+    padding-block: var(--s-6);
+    padding-right: 4.5rem;
+    border-bottom: 1px solid var(--c-rule);
+  }
+  .n {
+    position: absolute;
+    top: var(--s-5);
+    right: 0;
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-size: var(--t-3xl);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--c-brass);
+  }
+  .teams h3 {
+    font-size: var(--t-xl);
+    margin-bottom: var(--s-3);
+  }
+  .teams p {
+    margin: 0;
+    color: var(--c-graphite);
+  }
+  .teams ul {
+    list-style: none;
+    margin: var(--s-4) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s-1);
+  }
+  .teams ul li {
+    position: relative;
+    padding-left: 1.1rem;
+    color: var(--c-forest-deep);
+    font-weight: 500;
+  }
+  .teams ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.42rem;
+    height: 0.42rem;
+    background: var(--c-moss);
+  }
+  .steps {
+    margin: 0;
+    padding-left: 1.3em;
+    display: grid;
+    gap: var(--s-3);
+    max-width: 58ch;
+  }
+  .steps li::marker {
+    color: var(--c-brass);
+    font-weight: 700;
+  }
+  .steps strong {
+    color: var(--c-forest-deep);
+  }
+  .body {
+    margin-top: var(--s-5);
+    max-width: 58ch;
+    color: var(--c-graphite);
+  }
+  .apply {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--s-8);
+    align-items: start;
+  }
+  .apply-side {
+    display: grid;
+    gap: var(--s-4);
+  }
+  /* the same deep-green card as "Email your application" on the Join page */
+  .apply-card {
+    position: relative;
+    display: grid;
+    gap: var(--s-1);
+    padding: var(--s-6);
+    padding-right: var(--s-9);
+    border-radius: 14px;
+    background: radial-gradient(120% 140% at 30% 0%, #1f6a43 0%, var(--c-forest) 50%, var(--c-forest-deep) 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 -4px 10px rgb(0 0 0 / 0.28),
+      0 0 0 1px rgb(4 28 16 / 0.5),
+      0 22px 40px -24px rgb(4 28 16 / 0.65);
+    color: #fff;
+    text-decoration: none;
+    transition:
+      transform var(--d-med) var(--ease-out),
+      filter var(--d-fast) ease;
+  }
+  .apply-card:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    color: #fff;
+  }
+  .apply-card span.ui {
+    font-size: var(--t-sm);
+    color: var(--c-mint);
+  }
+  .apply-card strong {
+    font-family: var(--font-display);
+    font-stretch: 110%;
+    font-size: var(--t-xl);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .apply-card :global(svg) {
+    position: absolute;
+    right: var(--s-6);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .apply-card .small {
+    margin-top: var(--s-2);
+    color: rgb(212 230 218 / 0.85);
+  }
+  @media (max-width: 860px) {
+    .teams,
+    .apply {
+      grid-template-columns: 1fr;
+      gap: 0 var(--s-5);
+    }
+  }
+</style>

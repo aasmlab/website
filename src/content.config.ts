@@ -207,4 +207,30 @@ const resources = defineCollection({
   }),
 });
 
-export const collections = { people, groups, areas, events, blog, publications, institutions, resources };
+/**
+ * Calls for applications (e.g. a recruitment): each has its own page at /join/<file name>, and
+ * while it is open, a notice at the top of every page. Both close by themselves once the
+ * deadline has passed (src/lib/calls.ts).
+ */
+const calls = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/calls' }),
+  schema: ({ image }) =>
+    z.object({
+    title: z.string(), // "Core Admin Panel recruitment"
+    notice: z.string(), // the short line in the notice at the top of every page
+    summary: z.string(), // one or two sentences under the title
+    deadline: z.coerce.date(), // the last day to apply; the call closes at the end of it, Dhaka time
+    form: url(), // the registration form
+    poster: img(image, 'calls'), // the poster, shown beside the title (in src/content/calls/img)
+    image: opt(z.string()), // picture shown when the page is shared on Facebook or LinkedIn, e.g. /og/admin-panel.jpg (in public/og)
+    teams: list(
+      z.object({
+        name: z.string(),
+        text: opt(z.string()),
+        tasks: list(z.string()),
+      }),
+    ),
+  }),
+});
+
+export const collections = { people, groups, areas, events, blog, publications, institutions, resources, calls };

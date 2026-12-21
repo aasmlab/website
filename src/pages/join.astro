@@ -6,9 +6,11 @@ import Icon from '../components/Icon.astro';
 import { site, applicationMailto } from '../lib/site';
 import { isOpen } from '../lib/events';
 import { getPeople } from '../lib/people';
+import { getOpenCalls, callHref, deadlineLabel } from '../lib/calls';
 
 const open = await getCollection('events', (e) => isOpen(e));
 const alumni = await getPeople((p) => !!p.data.current);
+const calls = await getOpenCalls();
 
 const reasons = [
   {
@@ -90,6 +92,16 @@ const reasons = [
         </p>
       </div>
       <div class="apply-side">
+        {
+          calls.map((c) => (
+            <a class="apply-card alt glass" href={callHref(c)} data-reveal>
+              <span class="ui">Now recruiting</span>
+              <strong>{c.data.title}</strong>
+              <span class="small">Apply by {deadlineLabel(c)}. See the teams and the registration form.</span>
+              <Icon name="arrow" size={20} />
+            </a>
+          ))
+        }
         <a class="apply-card" href={applicationMailto()} data-reveal>
           <span class="ui">By email</span>
           <strong>Email your application</strong>

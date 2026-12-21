@@ -4,6 +4,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ScrollField from '../components/ScrollField.astro';
+import CallNotice from '../components/CallNotice.astro';
 import { site } from '../lib/site';
 
 interface Props {
@@ -46,6 +47,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body>
     <ScrollField />
     <a class="skip-link" href="#main">Skip to content</a>
+    <CallNotice />
     <Header />
     <main id="main" tabindex="-1">
       <slot />

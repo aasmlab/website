@@ -10,6 +10,16 @@ media:
     input: src/content/people/photos
     output: ./photos
     categories: [image]
+  - name: call_posters
+    label: Recruitment posters
+    input: src/content/calls/img
+    output: ./img
+    categories: [image]
+  - name: share_images
+    label: Link preview pictures
+    input: public/og
+    output: /og
+    categories: [image]
   - name: event_images
     label: Event images
     input: src/content/events/img
@@ -122,6 +132,81 @@ content:
         description: Lower numbers are listed first among people of the same batch. Leave blank if it does not matter.
 
   # ---------------------------------------------------------------- Events
+  - name: calls
+    label: Recruitment
+    type: collection
+    path: src/content/calls
+    format: yaml-frontmatter
+    exclude: [img]
+    filename:
+      template: "{title}.md"
+      field: create
+    view:
+      fields: [title, deadline]
+      primary: title
+      sort: [deadline, title]
+      default:
+        sort: deadline
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+        description: 'e.g. "Core Admin Panel recruitment". The page is at www.aasmlab.org/join/<file name>.'
+      - name: notice
+        label: Notice line
+        type: string
+        required: true
+        description: The short line in the green notice at the top of every page while applications are open.
+      - name: summary
+        label: Short summary
+        type: text
+        required: true
+        description: One or two sentences under the title.
+      - name: deadline
+        label: Deadline
+        type: date
+        required: true
+        description: The last day to apply. The notice and the Apply buttons go away by themselves after the end of this day (Dhaka time).
+        options:
+          format: yyyy-MM-dd
+      - name: form
+        label: Registration form link
+        type: string
+        description: The Google Form (or other form) link.
+      - name: poster
+        label: Poster
+        type: image
+        description: Shown beside the title. Square or portrait works best.
+        options:
+          media: call_posters
+      - name: image
+        label: Link preview picture
+        type: image
+        description: Shown when the page link is shared on Facebook or LinkedIn. Wide, about 1200 x 630 px.
+        options:
+          media: share_images
+      - name: teams
+        label: Teams or roles
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Team name
+            type: string
+            required: true
+          - name: text
+            label: What the team does
+            type: text
+          - name: tasks
+            label: Tasks
+            type: string
+            list: true
+      - name: body
+        label: Closing note
+        type: rich-text
+        description: Optional, shown under "How to apply".
   - name: events
     label: Events
     type: collection

@@ -269,6 +269,8 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/') 
     const setOpen = (open: boolean) => {
       btn.setAttribute('aria-expanded', String(open));
       menu.hidden = !open;
+      // fill the screen below the header, wherever the header sits (a notice above it moves it down)
+      if (open) menu.style.height = `${innerHeight - btn.closest('[data-header]')!.getBoundingClientRect().bottom}px`;
       document.documentElement.style.overflow = open ? 'hidden' : '';
       if (open) menu.querySelector('a')?.focus();
     };
