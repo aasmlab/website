@@ -37,7 +37,8 @@ const show = call && path !== callHref(call);
 <style>
   .call-notice {
     position: relative;
-    background: radial-gradient(120% 220% at 30% 0%, #1f6a43 0%, var(--c-forest) 45%, var(--c-forest-deep) 100%);
+    /* deep red, so it catches the eye against the site's green; gold accents */
+    background: radial-gradient(120% 220% at 50% 0%, #c0322a 0%, #a8241f 45%, #7d1716 100%);
     box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.25);
     color: #fff;
   }
@@ -64,12 +65,12 @@ const show = call && path !== callHref(call);
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--c-mint);
-    box-shadow: 0 0 0 0 rgb(141 214 170 / 0.6);
+    background: #f3c56b;
+    box-shadow: 0 0 0 0 rgb(243 197 107 / 0.6);
     animation: cn-pulse 2.2s ease-out infinite;
   }
   .cn-tag {
-    color: var(--c-mint);
+    color: #f7d58f;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -79,11 +80,11 @@ const show = call && path !== callHref(call);
     font-weight: 600;
   }
   .cn-when {
-    color: rgb(212 230 218 / 0.85);
+    color: rgb(255 228 214 / 0.9);
   }
   .cn-go {
     display: inline-flex;
-    color: var(--c-mint);
+    color: #f7d58f;
     transition: transform var(--d-fast) ease;
   }
   .cn-link:hover .cn-go {
@@ -105,7 +106,7 @@ const show = call && path !== callHref(call);
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: rgb(212 230 218 / 0.85);
+    color: rgb(255 228 214 / 0.9);
     cursor: pointer;
   }
   .cn-close:hover {
@@ -114,10 +115,10 @@ const show = call && path !== callHref(call);
   }
   @keyframes cn-pulse {
     0% {
-      box-shadow: 0 0 0 0 rgb(141 214 170 / 0.6);
+      box-shadow: 0 0 0 0 rgb(243 197 107 / 0.6);
     }
     100% {
-      box-shadow: 0 0 0 9px rgb(141 214 170 / 0);
+      box-shadow: 0 0 0 9px rgb(243 197 107 / 0);
     }
   }
   @media (prefers-reduced-motion: reduce) {
