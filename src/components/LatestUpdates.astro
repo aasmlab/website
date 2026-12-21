@@ -1,24 +1,27 @@
 ---
 /**
  * The lab's latest research output as glass cards: anything from the last three months, newest
- * first (src/lib/updates.ts). Used at the top of the Publications page and on the home page.
+ * first (src/lib/updates.ts), at the top of the Publications page. The home page and the News page
+ * pass their own items (src/lib/news.ts).
  */
 import Icon from './Icon.astro';
-import { getUpdates, updateWhen, WINDOW_MONTHS } from '../lib/updates';
+import { getUpdates, updateWhen, WINDOW_MONTHS, type Update } from '../lib/updates';
 
 interface Props {
-  /** home page: the newest `max` items of any age, under the page's own heading */
-  home?: boolean;
-  max?: number;
+  /** cards to show instead (the home page and the News page pass news items), under the page's own heading */
+  items?: Update[];
+  /** an accessible name for the cards when the page's own heading is not right above them */
+  label?: string;
 }
-const { home = false, max = 3 } = Astro.props;
-const { items, all, label, recent } = await getUpdates();
-const shown = home ? all.slice(0, max) : items;
+const { items: given, label: name = 'Latest from the lab' } = Astro.props;
+const { items, label, recent } = await getUpdates();
+const home = !!given;
+const shown = given ?? items;
 ---
 
 {
   shown.length > 0 && (
-    <section class="latest" aria-labelledby={home ? undefined : 'latest-h'} aria-label={home ? 'Latest from the lab' : undefined}>
+    <section class="latest" aria-labelledby={home ? undefined : 'latest-h'} aria-label={home ? name : undefined}>
       {!home && (
         <h2 id="latest-h" class="latest-title" data-reveal>
           {label}
@@ -29,7 +32,7 @@ const shown = home ? all.slice(0, max) : items;
         {shown.map((u, i) => (
           <li class="card glass" data-reveal style={`--i:${i % 3}`}>
             <p class="kind ui">
-              <span class:list={['dot', { conf: u.kind.startsWith('Accepted') }]} aria-hidden="true" />
+              <span class:list={['dot', { conf: /conference/i.test(u.kind) }]} aria-hidden="true" />
               {u.kind}
             </p>
             <h3>
@@ -43,7 +46,7 @@ const shown = home ? all.slice(0, max) : items;
             </h3>
             <p class="venue">{u.venue}</p>
             <p class="when ui">
-              {updateWhen(u)}
+              {u.when ?? updateWhen(u)}
               {u.href && <Icon name={u.external ? 'external' : 'arrow'} size={15} />}
             </p>
           </li>

@@ -28,20 +28,24 @@ export function parseTool(t: string) {
 
 /**
  * Conference presentations, gathered from the projects: any project whose status reads like
- * "Accepted for (oral) presentation at BSME ICTE 2026" is listed, with the conference taken from
- * the status and the year from it (or this year). Updating a project's status is all it takes.
+ * "Accepted for oral presentation at BSME ICTE 2026" or, once given, "Presented at BSME ICTE 2026
+ * (oral presentation)" is listed, with the conference taken from the status and the year from its
+ * status date (or the conference name). Updating a project's status is all it takes.
  */
 export async function getConferenceTalks() {
   const all = await getProjects();
+  const formatOf = (w?: string) => (w?.trim().toLowerCase() === 'oral' ? 'Oral presentation' : w?.trim().toLowerCase() === 'poster' ? 'Poster' : 'Presentation');
   return all
     .map(({ project, group, slug }) => {
-      const m = project.status?.match(/accepted for (oral |poster )?presentation (?:at|in) (.+)$/i);
-      if (!m) return undefined;
-      const venue = m[2].trim().replace(/\.$/, '');
+      const status = project.status?.trim().replace(/\.$/, '') ?? '';
+      const accepted = status.match(/accepted for (oral |poster )?presentation (?:at|in) (.+)$/i);
+      const given = status.match(/^presented (?:at|in) (.+?)(?:\s*\((oral|poster)(?: presentation)?\))?$/i);
+      if (!accepted && !given) return undefined;
+      const venue = (accepted ? accepted[2] : given![1]).trim();
+      const format = formatOf(accepted ? accepted[1] : given![2]);
       const year = project.statusDate?.getUTCFullYear() ?? Number(venue.match(/\b(20\d\d)\b/)?.[1] ?? new Date().getFullYear());
-      const format = m[1]?.trim().toLowerCase() === 'oral' ? 'Oral presentation' : m[1]?.trim().toLowerCase() === 'poster' ? 'Poster' : 'Presentation';
       const authors = [...project.team, ...(project.supervisor ? [project.supervisor] : [])];
-      return { title: project.title, authors, venue, year, date: project.statusDate, format, group, href: projectHref(project.title), slug };
+      return { title: project.title, authors, venue, year, date: project.statusDate, format, presented: !!given, group, href: projectHref(project.title), slug };
     })
     .filter((t): t is NonNullable<typeof t> => !!t)
     .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));

@@ -13,13 +13,14 @@ import { getConferenceTalks } from './projects';
 export const WINDOW_MONTHS = 3;
 
 export type Update = {
-  kind: string; // "Journal article", "Accepted at conference", ...
+  kind: string; // "Journal article", "Presented at conference", ...
   title: string;
   venue: string;
   date?: Date; // undefined when only the year is known
   year: number;
   href?: string;
   external: boolean;
+  when?: string; // shown in place of the date, e.g. "Open now"
 };
 
 export async function getUpdates() {
@@ -36,7 +37,7 @@ export async function getUpdates() {
   );
   const talks = (await getConferenceTalks()).map(
     (t): Update => ({
-      kind: 'Accepted at conference',
+      kind: t.presented ? 'Presented at conference' : 'Accepted at conference',
       title: t.title,
       venue: `${t.venue}, ${t.format.toLowerCase()}`,
       date: t.date,

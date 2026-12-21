@@ -498,9 +498,13 @@ The AASML tree & A new batch gets its own badge. Each generation of five batches
 above the last, the oldest just above the trunk, batches left to right in order; the rows close up
 to make room for a new generation. Badges never shrink below a readable size, no batch is ever left off, and once the name
 cards would reach far below the tree, wide screens show them in a grid under it instead. \\
-Latest updates & The top of the Publications page and the ``Latest from the lab'' row on the home
-page show research output from the last three months: papers with a \textsf{Date published}, and
-projects whose status reads ``Accepted for \ldots{} presentation at \ldots'' with a
+News & The News page gathers, by itself: papers with a \textsf{Date published}, conference
+presentations (from project statuses), events, recruitments, and the hand-written items in
+\menu{News}. Open recruitments and upcoming events sit under ``Happening now''; once over, they move
+into the list below. The home page's ``Latest from the lab'' shows the newest three (an open
+recruitment first; upcoming events are left to the events band). \\
+Latest updates & The top of the Publications page shows research output from the last three
+months: papers with a \textsf{Date published}, and conference presentations with a
 \textsf{Status date}. Items drop off by themselves after three months; if nothing is that recent,
 the three most recent are shown. \\
 Project progress & Each project page shows a five-step progress bar (literature review,
@@ -508,7 +512,8 @@ validation, simulations, manuscript, conference or journal), read from the proje
 \textsf{Status}: write it plainly, e.g. ``Validation completed'', ``Manuscript in progress'' or
 ``Accepted for oral presentation at \ldots''. \\
 Conference presentations & A project whose status reads ``Accepted for (oral) presentation at
-\ldots'' is listed under Conference presentations on the Publications page. \\
+\ldots'' or ``Presented at \ldots{} (oral presentation)'' is listed under Conference presentations
+on the Publications page and in the news. \\
 Recruitment & While a recruitment is open, a green notice at the top of every page and a card on
 the Join page link to its page. The night after its \textsf{Deadline}, both disappear, the
 \btn{Apply now} buttons go, and the page says applications are closed. \\
@@ -669,6 +674,19 @@ so untick the old one when you feature a new one.
 \textbf{On GitHub:} one file per event in \file{src/content/events/}. Images for event pages go in
 \file{src/content/events/img/}.
 
+\subsection{Post news}
+\label{sec:news}
+
+Most news needs no posting: papers, conference presentations, events and recruitments appear on
+the News page by themselves. For anything else, such as a member's award, admission or
+scholarship, or a lab announcement: Pages CMS \textrightarrow{} \menu{News} \textrightarrow{}
+\btn{\faPlus\ Add}. Fill in the \textsf{Headline} and \textsf{Date}, choose \textsf{Achievement} or
+\textsf{Announcement}, and add a \textsf{Short summary} and, if there is one, a \textsf{Link} to the
+post or article.
+
+\textbf{On GitHub:} one file per item in \file{src/content/news/} (the \file{README.txt} there has
+an example).
+
 \subsection{Run a recruitment}
 \label{sec:calls}
 
@@ -752,7 +770,9 @@ profiles, and those members then show the group and project on their own card an
 Set the project's \textsf{Status} to ``Accepted for oral presentation at BSME ICTE 2026'' (or
 ``\ldots{} for presentation at \ldots'', ``\ldots{} for poster presentation at \ldots'') and its
 \textsf{Status date} to the day the acceptance arrived. It then appears under Conference
-presentations, and in Latest updates on the Publications and home pages for three months.
+presentations, in the news, and in Latest updates on the Publications page for three months.
+After the conference, change it to ``Presented at BSME ICTE 2026 (oral presentation)'' (or
+``(poster)''); leave the \textsf{Status date} as it is.
 \end{tip}
 
 \begin{result}
@@ -1229,6 +1249,19 @@ featured & \texttt{true} for the large band on the home page (one at a time). \\
 page & \texttt{false} for archive-only events without their own page. \\
 cover, coverAlt & A wide banner in \file{events/img/} (\texttt{./img/file.jpg}), shown across the
 page, and a one-sentence description of it. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{News \quad \file{src/content/news/<name>.md}}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\small}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\normalfont Field & Meaning \\
+\midrule
+title$\ast$ & The headline. \\
+date$\ast$ & Year-month-day. \\
+kind & \texttt{Achievement} or \texttt{Announcement} (the default). \\
+summary & One or two sentences. \\
+link & Optional: a post, article or page with more. \\
 \bottomrule
 \end{tabularx}
 

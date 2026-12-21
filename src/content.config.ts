@@ -233,4 +233,20 @@ const calls = defineCollection({
   }),
 });
 
-export const collections = { people, groups, areas, events, blog, publications, institutions, resources, calls };
+/**
+ * News written by hand, for what has no other home on the site: a member's award, admission or
+ * scholarship, or a lab announcement. Publications, conference presentations, events and
+ * recruitments join the News page by themselves (src/lib/news.ts).
+ */
+const news = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    kind: z.preprocess(blank, z.enum(['Achievement', 'Announcement']).default('Announcement')),
+    summary: opt(z.string()), // one or two sentences
+    link: url(), // optional: a post, article or page with more
+  }),
+});
+
+export const collections = { people, groups, areas, events, blog, publications, institutions, resources, calls, news };

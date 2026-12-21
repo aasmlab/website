@@ -1,7 +1,7 @@
 ---
 /**
- * A conference presentation, gathered from a project whose status says it was accepted for
- * presentation (getConferenceTalks in src/lib/projects.ts). Styled like a publication entry;
+ * A conference presentation, gathered from a project whose status says it was presented, or
+ * accepted for presentation, (getConferenceTalks in src/lib/projects.ts). Styled like a publication entry;
  * the title opens the project's page and lab members are in bold, linked to their profiles.
  */
 import { findPerson, getPeople } from '../lib/people';
@@ -28,7 +28,7 @@ const people = await getPeople();
       })}
     </p>
     <p class="venue ui">
-      <em>{talk.venue}</em>, {talk.format.toLowerCase()} (accepted)
+      <em>{talk.venue}</em>, {talk.format.toLowerCase()}{!talk.presented && ' (accepted)'}
     </p>
     <div class="links ui">
       <span class="tag">{talk.group.data.short}</span>

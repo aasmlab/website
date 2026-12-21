@@ -16,7 +16,7 @@ projects:
       The dynamic behaviour of soft pneumatic bending actuators, investigated with transient two-way fluid–structure interaction (FSI) in ANSYS. The study compares two hyperelastic silicone materials, Ecoflex 00-50 and Elastosil M4601, under four pressure waveforms: sinusoidal, trapezoidal, Gaussian pulse and stair-type. The computational model was validated against published results with a bending-angle error of only 2%.
 
       The findings show that material selection and pressure waveform significantly influence stress distribution, bending response and tip displacement, giving design insights for actuator durability, control precision and biomedical robotic applications.
-    status: Accepted for oral presentation at BSME ICTE 2026
+    status: Presented at BSME ICTE 2026 (oral presentation)
     statusDate: 2026-12-01
     team: [Khondokar Shahriar Shanto, Arijit Sen Dipto, Sajin Mahbuba, Mahathir Masood Bijoy]
     tools: [ANSYS]

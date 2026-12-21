@@ -132,6 +132,48 @@ content:
         description: Lower numbers are listed first among people of the same batch. Leave blank if it does not matter.
 
   # ---------------------------------------------------------------- Events
+  - name: news
+    label: News
+    type: collection
+    path: src/content/news
+    format: yaml-frontmatter
+    exclude: [README.txt]
+    filename:
+      template: "{year}-{month}-{day}-{primary}.md"
+      field: create
+    view:
+      fields: [title, kind, date]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Headline
+        type: string
+        required: true
+        description: 'e.g. "Best paper award at BSME ICTE 2026". Only for news with no other home: papers, conference presentations, events and recruitments join the News page by themselves.'
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: kind
+        label: Kind
+        type: select
+        options:
+          values: [Achievement, Announcement]
+        description: Achievement for a member's award, admission or scholarship; Announcement for anything else.
+      - name: summary
+        label: Short summary
+        type: text
+        description: One or two sentences.
+      - name: link
+        label: Link
+        type: string
+        description: Optional. A post, article or page with more; the headline links to it.
   - name: calls
     label: Recruitment
     type: collection
@@ -487,7 +529,7 @@ content:
           - name: status
             label: Status
             type: string
-            description: 'Where it stands, e.g. "Validation completed" or "Accepted for oral presentation at BSME ICTE 2026". A status starting "Accepted for ... presentation at" lists the project under Conference presentations and in Latest updates.'
+            description: 'Where it stands, e.g. "Validation completed", "Accepted for oral presentation at BSME ICTE 2026", or after the conference "Presented at BSME ICTE 2026 (oral presentation)". Either of the last two lists the project under Conference presentations and in the news.'
           - name: statusDate
             label: Status date
             type: date

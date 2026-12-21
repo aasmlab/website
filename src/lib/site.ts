@@ -51,6 +51,7 @@ export const nav = [
   { label: 'Research', href: '/research' },
   { label: 'People', href: '/people' },
   { label: 'Publications', href: '/publications' },
+  { label: 'News', href: '/news' },
   { label: 'Events', href: '/events' },
   { label: 'Resources', href: '/resources' },
   { label: 'About', href: '/about' },

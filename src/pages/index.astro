@@ -8,6 +8,7 @@ import ScaleChart from '../components/ScaleChart.astro';
 import Motif from '../components/Motif.astro';
 import Icon from '../components/Icon.astro';
 import LatestUpdates from '../components/LatestUpdates.astro';
+import { getNews } from '../lib/news';
 import GroupList from '../components/GroupList.astro';
 import { site, formatDate, dateRange } from '../lib/site';
 import { checkContent } from '../lib/checks';
@@ -25,6 +26,7 @@ const open = events.filter((e) => isOpen(e) && e !== featured);
 const soon = events.filter((e) => isSoon(e) && !isOpen(e) && e !== featured);
 const alumni = (await getPeople((p) => !!p.data.current)).sort((a, b) => a.data.batch - b.data.batch || a.data.order - b.data.order);
 const people = await getPeople();
+const news = await getNews();
 ---
 
 <Base>
@@ -182,9 +184,9 @@ const people = await getPeople();
     <div class="wrap">
       <div class="section-head split">
         <h2 data-reveal>Latest from the lab</h2>
-        <a class="text-link" href="/publications" data-reveal>All publications <Icon name="arrow" size={18} /></a>
+        <a class="text-link" href="/news" data-reveal>All news <Icon name="arrow" size={18} /></a>
       </div>
-      <LatestUpdates home />
+      <LatestUpdates items={news.latest.slice(0, 3)} />
     </div>
   </section>
 
