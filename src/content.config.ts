@@ -240,13 +240,20 @@ const calls = defineCollection({
  */
 const news = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
-  schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
-    kind: z.preprocess(blank, z.enum(['Achievement', 'Announcement']).default('Announcement')),
-    summary: opt(z.string()), // one or two sentences
-    link: url(), // optional: a post, article or page with more
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      date: z.coerce.date(),
+      // Proud Moment: the "AASML Proud Moment" series, listed under Achievements
+      kind: z.preprocess(blank, z.enum(['Proud Moment', 'Achievement', 'Announcement']).default('Announcement')),
+      summary: opt(z.string()), // one or two sentences
+      link: url(), // optional: a post, article or page with more
+      people: list(z.string()), // the members it is about, by name; each is linked to their profile
+      award: opt(z.string()), // the award, shown on those members' cards and profiles
+      poster: img(image, 'news'), // shown beside the title (in src/content/news/img)
+      medal: img(image, 'news'), // Proud Moment: the medal picture, for the band on the home and News pages
+      image: opt(z.string()), // picture shown when the page is shared, e.g. /og/name.jpg (in public/og)
+    }),
 });
 
 export const collections = { people, groups, areas, events, blog, publications, institutions, resources, calls, news };

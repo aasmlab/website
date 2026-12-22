@@ -680,9 +680,22 @@ so untick the old one when you feature a new one.
 Most news needs no posting: papers, conference presentations, events and recruitments appear on
 the News page by themselves. For anything else, such as a member's award, admission or
 scholarship, or a lab announcement: Pages CMS \textrightarrow{} \menu{News} \textrightarrow{}
-\btn{\faPlus\ Add}. Fill in the \textsf{Headline} and \textsf{Date}, choose \textsf{Achievement} or
-\textsf{Announcement}, and add a \textsf{Short summary} and, if there is one, a \textsf{Link} to the
-post or article.
+\btn{\faPlus\ Add}. Fill in the \textsf{Headline} and \textsf{Date}, choose \textsf{Proud Moment},
+\textsf{Achievement} or \textsf{Announcement}, and add a \textsf{Short summary} and, if there is one,
+a \textsf{Link} to the post or article.
+
+\textbf{A page of its own:} an item with a \textsf{Poster} or a \textsf{Full text} gets its own page at
+\texttt{www.aasmlab.org/news/<file name>}. Name the \textsf{Members it is about} and the page links to
+their profiles; add a wide \textsf{Link preview picture} for when it is shared.
+
+\textbf{AASML Proud Moment:} the poster design is kept in \file{design/proud-moment/}. To make one for
+someone else, follow the \file{README.md} there: it takes a photo with the background removed, their
+name and award, and exports the poster, the link preview picture and the medal alone. Add the medal
+under \textsf{Medal picture}. The newest Proud Moment has a dark green band of its own under the top of
+the home page and on the News page for 60 days, then stays in the news list.
+
+\textbf{Awards on profiles:} fill in \textsf{Award} and it appears on the card and profile of every
+member the item is about, for as long as the news item is there.
 
 \textbf{On GitHub:} one file per item in \file{src/content/news/} (the \file{README.txt} there has
 an example).
@@ -1259,9 +1272,15 @@ page, and a one-sentence description of it. \\
 \midrule
 title$\ast$ & The headline. \\
 date$\ast$ & Year-month-day. \\
-kind & \texttt{Achievement} or \texttt{Announcement} (the default). \\
+kind & \texttt{Proud Moment}, \texttt{Achievement} or \texttt{Announcement} (the default). \\
 summary & One or two sentences. \\
 link & Optional: a post, article or page with more. \\
+people & Names of the members it is about: \texttt{[Full Name]}. \\
+award & The award, shown on those members' cards and profiles. \\
+medal & Proud Moment: the medal picture in \file{news/img/}, for the band. \\
+poster & A poster in \file{news/img/} (\texttt{./img/file.webp}). \\
+image & Link preview picture in \file{public/og/} (\texttt{/og/file.jpg}). \\
+(text below) & Optional full text. With a poster or a text, the item has its own page. \\
 \bottomrule
 \end{tabularx}
 

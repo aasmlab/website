@@ -21,3 +21,6 @@ docs/handbook/*.log
 docs/handbook/*.out
 docs/handbook/*.toc
 docs/handbook/*.listing
+
+# exported posters (made by design/proud-moment/render.sh)
+design/proud-moment/out/

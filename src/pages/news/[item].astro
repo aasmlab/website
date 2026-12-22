@@ -1,0 +1,115 @@
+---
+/**
+ * One piece of hand-written news (src/content/news) with a poster or some text: an AASML Proud
+ * Moment, an award, an announcement. Items with neither stay a line on the News page.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import { hasNewsPage, newsKind } from '../../lib/news';
+import { getPeople, findPerson } from '../../lib/people';
+
+export async function getStaticPaths() {
+  const items = (await getCollection('news')).filter(hasNewsPage);
+  return items.map((item) => ({ params: { item: item.id }, props: { item } }));
+}
+
+interface Props {
+  item: CollectionEntry<'news'>;
+}
+const { item } = Astro.props;
+const n = item.data;
+const { Content } = await render(item);
+const everyone = await getPeople();
+const people = n.people.map((name) => ({ name, id: findPerson(name, everyone)?.id }));
+const date = n.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title={n.title} description={n.summary} image={n.image}>
+  <PageHeader title={n.title} lead={n.summary} motif="flow" seed={37} crumbs={[{ label: 'News', href: '/news' }]}>
+    <dl class="facts load-rise ui" style="--i:2">
+      <div>
+        <dt>News</dt>
+        <dd>{newsKind(item)}</dd>
+      </div>
+      <div>
+        <dt>Posted</dt>
+        <dd>{date}</dd>
+      </div>
+    </dl>
+    <div class="body load-rise" style="--i:3">
+      <Content />
+    </div>
+    <div class="cta load-rise" style="--i:4">
+      {
+        people.map((p) =>
+          p.id ? (
+            <a class="btn" href={`/people#${p.id}`}>
+              {people.length > 1 ? p.name : 'See the profile'}
+            </a>
+          ) : null,
+        )
+      }
+      {
+        n.link && (
+          <a class="btn btn--ghost" href={n.link} target="_blank" rel="noopener">
+            Read more <Icon name="external" size={16} />
+          </a>
+        )
+      }
+      <a class="btn btn--ghost" href="/news">All news</a>
+    </div>
+    {
+      n.poster && (
+        <a slot="aside" class="poster glass load-rise" style="--i:3" href={n.poster.src} target="_blank" rel="noopener">
+          <Image src={n.poster} alt={`Poster: ${n.title}`} width={520} densities={[1, 2]} loading="eager" />
+        </a>
+      )
+    }
+  </PageHeader>
+</Base>
+
+<style>
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4) var(--s-6);
+    margin: var(--s-6) 0 0;
+  }
+  .facts dt {
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  .facts dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--c-forest-deep);
+  }
+  .body {
+    margin-top: var(--s-6);
+    max-width: 58ch;
+    color: var(--c-graphite);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .poster {
+    display: block;
+    width: min(100%, 28rem);
+    justify-self: end;
+    align-self: start; /* beside the title, however long the text is */
+    padding: 0.6rem;
+    border-radius: 18px;
+  }
+  .poster img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+</style>

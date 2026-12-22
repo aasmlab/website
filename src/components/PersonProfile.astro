@@ -16,9 +16,10 @@ interface Props {
   /** Others from the same batch */
   batchmates: Person[];
   groups: { id: string; title: string }[];
-  projects: { title: string; group: string; groupId: string; supervises: boolean }[];
+  projects: { title: string; group: string; groupId: string; supervises: boolean; href: string }[];
+  awards: { award: string; href?: string }[];
 }
-const { person, batchmates, groups, projects } = Astro.props;
+const { person, batchmates, groups, projects, awards } = Astro.props;
 const d = person.data;
 // the face-centred round crop if there is one, else the portrait cropped from the top
 const round = roundPhotoOf(person);
@@ -55,6 +56,18 @@ const links = [
         {d.country ? `${d.current}, ${d.country}` : d.current}
       </p>
     )
+  }
+
+  {
+    awards.map((a) => (
+      <p class="pf-award">
+        <Icon name="medal" size={26} />
+        <span>
+          {a.award}
+          {a.href && <a class="ui" href={a.href}>Read the news</a>}
+        </span>
+      </p>
+    ))
   }
 
   {
@@ -192,6 +205,30 @@ const links = [
     margin: 0;
     font-weight: 600;
     color: var(--c-brass);
+  }
+  .pf-award {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    margin: var(--s-4) 0 0;
+    padding: var(--s-4);
+    border-radius: 12px;
+    background: var(--c-forest-deep);
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.35;
+    color: #f3d592;
+  }
+  .pf-award :global(svg) {
+    flex: none;
+  }
+  .pf-award a {
+    display: block;
+    width: fit-content;
+    margin-top: var(--s-1);
+    font-size: var(--t-sm);
+    font-weight: 500;
+    color: var(--c-mint);
   }
   .pf-links,
   .pf-mates,

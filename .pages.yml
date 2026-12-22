@@ -15,6 +15,11 @@ media:
     input: src/content/calls/img
     output: ./img
     categories: [image]
+  - name: news_images
+    label: News posters
+    input: src/content/news/img
+    output: ./img
+    categories: [image]
   - name: share_images
     label: Link preview pictures
     input: public/og
@@ -137,7 +142,7 @@ content:
     type: collection
     path: src/content/news
     format: yaml-frontmatter
-    exclude: [README.txt]
+    exclude: [README.txt, img]
     filename:
       template: "{year}-{month}-{day}-{primary}.md"
       field: create
@@ -164,8 +169,8 @@ content:
         label: Kind
         type: select
         options:
-          values: [Achievement, Announcement]
-        description: Achievement for a member's award, admission or scholarship; Announcement for anything else.
+          values: [Proud Moment, Achievement, Announcement]
+        description: Proud Moment for the AASML Proud Moment series; Achievement for any other award, admission or scholarship; Announcement for anything else.
       - name: summary
         label: Short summary
         type: text
@@ -173,7 +178,38 @@ content:
       - name: link
         label: Link
         type: string
-        description: Optional. A post, article or page with more; the headline links to it.
+        description: Optional. A post, article or page with more. The headline links to it, unless the item has a poster or a full text and so a page of its own.
+      - name: people
+        label: Members it is about
+        type: string
+        list: true
+        description: Full names as on the People page. Each one links to their profile.
+      - name: award
+        label: Award
+        type: string
+        description: 'e.g. "Khan Bahadur Ahsanullah Padak, AUST gold medal, 2026". Shown on the cards and profiles of the members above.'
+      - name: poster
+        label: Poster
+        type: image
+        description: Shown beside the title on the item's own page. Portrait (1080 x 1350 px) or square works best.
+        options:
+          media: news_images
+      - name: medal
+        label: Medal picture
+        type: image
+        description: For a Proud Moment. The medal with a transparent background, shown in the band on the home and News pages.
+        options:
+          media: news_images
+      - name: image
+        label: Link preview picture
+        type: image
+        description: Shown when the page link is shared on Facebook or LinkedIn. Wide, about 1200 x 630 px.
+        options:
+          media: share_images
+      - name: body
+        label: Full text
+        type: rich-text
+        description: Optional. With a poster or a full text, the item gets its own page at www.aasmlab.org/news/<file name>.
   - name: calls
     label: Recruitment
     type: collection

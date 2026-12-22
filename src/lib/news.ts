@@ -8,15 +8,30 @@
  * Open recruitments and upcoming events are "happening now"; everything else is listed newest
  * first and stays in the archive.
  */
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { getUpdates, type Update } from './updates';
 import { isSoon, isUpcoming } from './events';
 import { isOpenCall, deadlineLabel, callHref } from './calls';
 import { dateRange } from './site';
 
-export const TOPICS = ['Publications', 'Conferences', 'Events', 'Recruitment', 'Achievements', 'Announcements'] as const;
+export const TOPICS = ['Publications', 'Conferences', 'Events', 'Recruitment', 'Proud Moments', 'Achievements', 'Announcements'] as const;
 export type Topic = (typeof TOPICS)[number];
 export type NewsItem = Update & { topic: Topic };
+
+/** A hand-written item has a page of its own once it has a poster or some text */
+export const hasNewsPage = (n: CollectionEntry<'news'>) => !!n.data.poster || !!n.body?.trim();
+export const newsKind = (n: CollectionEntry<'news'>) => (n.data.kind === 'Proud Moment' ? 'AASML Proud Moment' : n.data.kind);
+
+/** How long the newest Proud Moment keeps its band on the home and News pages */
+export const PROUD_DAYS = 60;
+
+/** The newest Proud Moment, while it is recent: it gets the band (components/ProudMoment.astro) */
+export async function getProudMoment() {
+  const cutoff = Date.now() - PROUD_DAYS * 86400000;
+  return (await getCollection('news'))
+    .filter((n) => n.data.kind === 'Proud Moment' && +n.data.date >= cutoff)
+    .sort((a, b) => +b.data.date - +a.data.date)[0];
+}
 
 const yearOf = (d?: Date) => (d ?? new Date()).getUTCFullYear();
 
@@ -63,15 +78,16 @@ export async function getNews() {
   }
 
   for (const n of await getCollection('news')) {
+    const own = hasNewsPage(n);
     past.push({
-      topic: n.data.kind === 'Achievement' ? 'Achievements' : 'Announcements',
-      kind: n.data.kind,
+      topic: ({ 'Proud Moment': 'Proud Moments', Achievement: 'Achievements', Announcement: 'Announcements' } as const)[n.data.kind],
+      kind: newsKind(n),
       title: n.data.title,
       venue: n.data.summary ?? '',
       date: n.data.date,
       year: yearOf(n.data.date),
-      href: n.data.link,
-      external: !!n.data.link,
+      href: own ? `/news/${n.id}` : n.data.link,
+      external: !own && !!n.data.link,
     });
   }
 

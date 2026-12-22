@@ -132,6 +132,19 @@ export function personLinks(d: Person['data']) {
   ].filter(Boolean) as { icon: LinkIcon; href: string; label: string }[];
 }
 
+/**
+ * The awards in the news (src/content/news, the `award` field) that name a person, newest first.
+ * Posting the news is enough to show the award on their card and profile.
+ */
+export async function getAwards(people: Person[]) {
+  const { hasNewsPage } = await import('./news');
+  const items = (await getCollection('news')).filter((n) => n.data.award).sort((a, b) => +b.data.date - +a.data.date);
+  return (person: Person) =>
+    items
+      .filter((n) => n.data.people.some((name) => findPerson(name, people)?.id === person.id))
+      .map((n) => ({ award: n.data.award!, href: hasNewsPage(n) ? `/news/${n.id}` : n.data.link }));
+}
+
 /** The two team pages under /people */
 export const teams = {
   mentors: {

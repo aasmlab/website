@@ -10,7 +10,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import PeopleTabs from '../../components/PeopleTabs.astro';
 import Portrait from '../../components/Portrait.astro';
 import Icon from '../../components/Icon.astro';
-import { ordinal, personLinks, personResearch, sortPeople, teams, positionOf, getPeople } from '../../lib/people';
+import { ordinal, personLinks, personResearch, sortPeople, teams, positionOf, getPeople, getAwards } from '../../lib/people';
 
 export function getStaticPaths() {
   return (Object.keys(teams) as (keyof typeof teams)[]).map((team) => ({ params: { team } }));
@@ -21,6 +21,7 @@ const t = teams[team];
 const all = await getPeople();
 const groups = await getCollection('groups');
 const people = sortPeople(all.filter((p) => p.data.role === t.role));
+const awardsOf = await getAwards(all);
 const batches = [...new Set(people.map((p) => p.data.batch))];
 const lead =
   team === 'mentors'
@@ -53,6 +54,12 @@ const lead =
                   </p>
                 )}
                 <p class="f-batch ui">ME {ordinal(d.batch)} batch, AUST</p>
+                {awardsOf(p).map((a) => (
+                  <p class="f-award ui">
+                    <Icon name="medal" size={18} />
+                    {a.href ? <a href={a.href}>{a.award}</a> : a.award}
+                  </p>
+                ))}
                 {(gs.length > 0 || projects.length > 0) && (
                   <dl class="f-research">
                     {gs.length > 0 && (
@@ -175,6 +182,23 @@ const lead =
     margin: var(--s-1) 0 0;
     font-size: var(--t-sm);
     color: var(--c-graphite);
+  }
+  .f-award {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-2);
+    margin: var(--s-3) 0 0;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    line-height: 1.4;
+    color: #7a5b22;
+  }
+  .f-award :global(svg) {
+    flex: none;
+    color: var(--c-brass);
+  }
+  .f-award a {
+    color: inherit;
   }
   .f-research {
     display: grid;

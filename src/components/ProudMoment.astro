@@ -1,0 +1,134 @@
+---
+/**
+ * The newest AASML Proud Moment in a dark band, its medal hanging from the top edge. Shown under
+ * the hero on the home page and at the top of the News page for PROUD_DAYS days (src/lib/news.ts),
+ * then the item stays in the news list. Without a medal picture, the poster is shown.
+ */
+import { Image } from 'astro:assets';
+import Motif from './Motif.astro';
+import { getProudMoment } from '../lib/news';
+import { getPeople, findPerson } from '../lib/people';
+
+const item = await getProudMoment();
+const n = item?.data;
+const everyone = await getPeople();
+const person = n?.people.length === 1 ? findPerson(n.people[0], everyone) : undefined;
+---
+
+{
+  item && n && (
+    <section class="proud" aria-labelledby="proud-h">
+      <Motif kind="flow" seed={9} tone="dark" fade="left" />
+      <div class="wrap inner">
+        <div class="text">
+          <p class="series" data-reveal>AASML Proud Moment</p>
+          <h2 id="proud-h" data-reveal style="--i:1">{n.people.length ? n.people.join(', ') : n.title}</h2>
+          {n.award && <p class="award" data-reveal style="--i:2">{n.award}</p>}
+          {n.summary && <p class="sum" data-reveal style="--i:2">{n.summary}</p>}
+          <div class="cta" data-reveal style="--i:3">
+            <a class="btn btn--light" href={`/news/${item.id}`}>Read the news</a>
+            {person && <a class="btn btn--outline-light" href={`/people#${person.id}`}>See the profile</a>}
+          </div>
+        </div>
+        {n.medal ? (
+          <a class="medal" href={`/news/${item.id}`} tabindex="-1" aria-hidden="true">
+            <Image src={n.medal} alt="" width={380} densities={[1, 2]} loading="eager" />
+          </a>
+        ) : (
+          n.poster && (
+            <a class="poster" href={`/news/${item.id}`} tabindex="-1" aria-hidden="true">
+              <Image src={n.poster} alt="" width={320} densities={[1, 2]} />
+            </a>
+          )
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .proud {
+    position: relative;
+    overflow: hidden;
+    background: var(--c-forest-deep);
+    color: #d6e4da;
+  }
+  .inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: var(--s-8);
+    align-items: center;
+  }
+  .text {
+    padding-block: var(--s-7);
+  }
+  .series {
+    margin: 0 0 var(--s-3);
+    font-family: var(--font-display);
+    font-stretch: 114%;
+    font-size: var(--t-lg);
+    font-weight: 650;
+    color: #f1cf86;
+  }
+  h2 {
+    font-size: var(--t-4xl);
+    line-height: 1.08;
+    color: var(--c-paper);
+  }
+  .award {
+    margin: var(--s-3) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--t-md);
+    font-weight: 600;
+    line-height: 1.35;
+    color: #f1cf86;
+  }
+  .sum {
+    max-width: 64ch;
+    margin: var(--s-3) 0 0;
+    font-size: var(--t-base);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-5);
+  }
+  /* the ribbon runs up out of the band */
+  .medal {
+    align-self: start;
+    justify-self: center;
+    width: 100%;
+    padding-bottom: var(--s-4);
+    transform-origin: 50% 0;
+  }
+  .medal img,
+  .poster img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .poster {
+    justify-self: center;
+    width: min(100%, 13rem);
+    padding-block: var(--s-6);
+  }
+  @media (max-width: 760px) {
+    .inner {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .text {
+      padding-block: 0 var(--s-7);
+    }
+    .medal {
+      order: -1;
+      width: 10.5rem;
+      padding-bottom: var(--s-3);
+    }
+    .poster {
+      order: -1;
+    }
+  }
+</style>

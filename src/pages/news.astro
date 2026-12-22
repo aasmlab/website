@@ -7,11 +7,12 @@ import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import LatestUpdates from '../components/LatestUpdates.astro';
 import Icon from '../components/Icon.astro';
+import ProudMoment from '../components/ProudMoment.astro';
 import { getNews, newsWhen, TOPICS, type NewsItem } from '../lib/news';
 
 const { now, past } = await getNews();
 const topics = TOPICS.filter((t) => past.some((n) => n.topic === t));
-const slug = (t: string) => t.toLowerCase();
+const slug = (t: string) => t.toLowerCase().replace(/ /g, '-');
 
 // the archive in years, newest first
 const years = [...new Set(past.map((n) => n.year))].sort((a, b) => b - a);
@@ -26,6 +27,8 @@ const ext = (n: NewsItem) => (n.external ? { target: '_blank', rel: 'noopener' }
     motif="contours"
     seed={31}
   />
+
+  <ProudMoment />
 
   {
     now.length > 0 && (
@@ -179,6 +182,7 @@ const ext = (n: NewsItem) => (n.external ? { target: '_blank', rel: 'noopener' }
     background: var(--c-forest);
   }
   .t-conferences,
+  .t-proud-moments,
   .t-achievements {
     background: var(--c-brass);
   }

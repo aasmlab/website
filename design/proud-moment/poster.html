@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- AASML Proud Moment. ?v=poster (1080x1350), ?v=wide (1200x630) or ?v=medal (900x1250, transparent, for the website).
+     To reuse for someone else, change PERSON below. See README.md for how to export the pictures. -->
+<html lang="en"><meta charset="utf-8"><title>AASML Proud Moment</title>
+<style>
+@font-face{font-family:Archivo;src:url(../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Serif4;src:url(../../node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2);font-weight:200 900}
+*{box-sizing:border-box;margin:0}
+body{position:relative;overflow:hidden;color:#f6f7f3;font-family:Archivo}
+canvas{position:absolute;inset:0}
+.poster{width:1080px;height:1350px;background:#062b19}.wide{width:1200px;height:630px;background:#062b19}.medal{width:900px;height:1250px}
+.t{position:absolute}
+.series{font-weight:680;font-stretch:116%;letter-spacing:-.01em;white-space:nowrap}
+h1{font-weight:640;font-stretch:114%;letter-spacing:-.022em;line-height:1.02}
+.say{font-family:Serif4;font-weight:400;line-height:1.36;color:#e3ece5}
+.say b{font-weight:650;color:#f1cf86;white-space:nowrap}
+.award{font-weight:600;font-stretch:106%;color:#f1cf86;letter-spacing:-.01em;white-space:nowrap}
+.who{font-weight:500;color:#b9cfc0;line-height:1.45}
+img{position:absolute;display:block}
+.poster .series{top:68px;left:0;width:1080px;text-align:center;font-size:45px;line-height:76px;color:#2b1c03}
+.poster h1{top:944px;left:0;width:1080px;text-align:center;font-size:70px}
+.poster .award{top:1034px;left:0;width:1080px;text-align:center;font-size:43px}
+.poster .say{top:1106px;left:40px;width:1000px;text-align:center;font-size:30px;text-wrap:balance}
+.poster .foot{position:absolute;left:0;right:0;bottom:0;height:124px;background:#f6f7f3}
+.poster .who{bottom:32px;left:64px;font-size:23px;color:#0b4d2c;text-align:left}
+.poster img{right:64px;bottom:29px;height:66px}
+.wide .series{top:52px;left:64px;font-size:33px;color:#f1cf86}
+.wide h1{top:122px;left:64px;width:600px;font-size:68px}
+.wide .award{top:292px;left:64px;font-size:32px}
+.wide .say{top:350px;left:64px;width:540px;font-size:25px}
+.wide img{left:64px;bottom:48px;height:48px}
+</style>
+<body><canvas></canvas><script>
+const PERSON={photo:'ananya-jahan-chowdhury.png',crop:{x:655,y:403,r:396}, // the circle taken from the photo, in its pixels
+ name:'Ananya Jahan Chowdhury',nameWide:'Ananya Jahan<br>Chowdhury',rim:'Mechanical Engineering, 20th Batch',
+ award:'Khan Bahadur Ahsanullah Padak',
+ say:'<b>CGPA 3.983 out of 4.00</b>, the highest across all programs in Spring&nbsp;2024.<br>AUST gold medal, 13th Convocation, 23&nbsp;December&nbsp;2026.',
+ who:'Mentor, AASML<br>PhD student, Virginia Tech'};
+const v=new URLSearchParams(location.search).get('v')||'poster';
+const G={poster:{w:1080,h:1350,x:540,y:590,R:318,top:138},wide:{w:1200,h:630,x:905,y:350,R:236,top:-10},medal:{w:900,h:1250,x:450,y:800,R:380,top:-10}}[v];
+document.body.className=v;
+document.body.insertAdjacentHTML('beforeend',{
+poster:`<div class="t series">AASML Proud Moment</div><h1 class="t">${PERSON.name}</h1><p class="t award">${PERSON.award}</p><p class="t say">${PERSON.say}</p><div class="foot"></div><p class="t who">${PERSON.who}</p><img src="../../src/assets/aasml-logo.png">`,
+wide:`<div class="t series">AASML Proud Moment</div><h1 class="t">${PERSON.nameWide}</h1><p class="t award">${PERSON.award}</p><p class="t say">${PERSON.say}</p><img src="../../src/assets/aasml-logo-light.png">`,medal:''}[v]);
+const c=document.querySelector('canvas'),k=devicePixelRatio;c.width=G.w*k;c.height=G.h*k;c.style.width=G.w+'px';c.style.height=G.h+'px';
+const g=c.getContext('2d');g.scale(k,k);const {x:X,y:Y,R}=G,T=Math.PI*2;
+const mix=(a,b,t)=>a.map((p,i)=>p+(b[i]-p)*t);
+// Potential flow past a cylinder the size of the medal, each streamline coloured by local speed
+function flow(){const a=R+7;g.lineWidth=1.5;
+ for(const s of[-1,1])for(let y0=5;y0<G.h;y0+=v=='wide'?15:19){let p=null;
+  for(let px=-4;px<=G.w+4;px+=3){const x=px-X;let lo=Math.max(y0,Math.sqrt(Math.max(0,a*a-x*x))),hi=y0+a*1.2+2;
+   for(let i=0;i<26;i++){const m=(lo+hi)/2;(m*(1-a*a/(x*x+m*m))<y0)?lo=m:hi=m}
+   const y=lo,r2=x*x+y*y,q=a*a/r2,cs=(x*x-y*y)/r2,sp=Math.sqrt(1-2*q*cs+q*q); // speed / free stream, 0 to 2
+   const n=[px,Y+s*y];
+   if(p){const t=Math.min(1,Math.max(0,(sp-.95)/.95)),col=mix([74,132,98],[241,199,110],t);
+    let al=.34+.6*t;if(v=='poster')al*=Math.max(0,Math.min(1,(985-n[1])/110));
+    if(v=='wide')al*=Math.max(.0,Math.min(1,(n[0]-560)/200));
+    g.strokeStyle=`rgba(${col.map(Math.round)},${al})`;g.beginPath();g.moveTo(...p);g.lineTo(...n);g.stroke()}
+   p=n}}}
+function strap(d){const top=G.top,b=Y-R-R*.1,w=R*.25,x1=X+d*R*.36,x2=X+d*R*.012;
+ [['#f6f7f3',0,1],['#0f6a3d',.1,.9],['#d9a94a',.42,.58]].forEach(([f,l,r])=>{g.fillStyle=f;g.beginPath();
+  g.moveTo(x1+(l-.5)*w,top);g.lineTo(x1+(r-.5)*w,top);g.lineTo(x2+(r-.5)*w*.36,b);g.lineTo(x2+(l-.5)*w*.36,b);g.fill()});
+ const sh=g.createLinearGradient(0,top,0,b);sh.addColorStop(0,'rgba(0,0,0,.28)');sh.addColorStop(.4,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.3)');g.fillStyle=sh;
+ g.beginPath();g.moveTo(x1-.5*w,top);g.lineTo(x1+.5*w,top);g.lineTo(x2+.18*w,b);g.lineTo(x2-.18*w,b);g.fill()}
+function metal(r,a0=0){const m=g.createConicGradient(a0,X,Y);['#b67f22','#f7dc95','#c8922f','#fff0bd','#d5a13d','#8f6118','#e9bd5f','#fbe6a8','#b67f22'].forEach((h,i,l)=>m.addColorStop(i/(l.length-1),h));return m}
+const disc=(r,f)=>{g.fillStyle=f;g.beginPath();g.arc(X,Y,r,0,T);g.fill()};
+function medal(im){
+ g.lineWidth=R*.045;g.strokeStyle='#e0b050';g.beginPath();g.arc(X,Y-R-R*.05,R*.085,0,T);g.stroke();
+ g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=R*.14*k;g.shadowOffsetY=R*.05*k;disc(R,'#b67f22');g.restore();
+ disc(R,metal(R,.6));disc(R*.975,metal(R,3.4));disc(R*.96,metal(R,.9));
+ const mid=R*.895,half=Math.PI/2;
+ g.font=`680 ${R*.072}px Archivo`;g.fontStretch='expanded';g.textAlign='center';g.textBaseline='middle';
+ const ch=[...PERSON.rim],w=ch.map(q=>g.measureText(q).width+R*.006),tot=w.reduce((a,b)=>a+b);let s=-tot/2;
+ const ta=tot/2/mid+.06; // reeding round the rim, left open at the foot for the engraving
+ g.lineWidth=R*.0065;for(let i=0;i<240;i++){const a=i/240*T;if(Math.abs(a-half)<ta)continue;
+  g.strokeStyle='rgba(84,52,6,.5)';g.beginPath();g.moveTo(X+Math.cos(a)*R*.862,Y+Math.sin(a)*R*.862);g.lineTo(X+Math.cos(a)*R*.93,Y+Math.sin(a)*R*.93);g.stroke()}
+ ch.forEach((q,i)=>{const a=half-(s+w[i]/2)/mid;s+=w[i];g.save();g.translate(X+Math.cos(a)*mid,Y+Math.sin(a)*mid);g.rotate(a-half);
+  g.fillStyle='rgba(255,246,214,.75)';g.fillText(q,0,R*.005);g.fillStyle='#3d2604';g.fillText(q,0,0);g.restore()});
+ disc(R*.835,metal(R,3.6));const r=R*.812;
+ g.save();g.beginPath();g.arc(X,Y,r,0,T);g.clip();
+ const bg=g.createRadialGradient(X,Y-r*.2,r*.1,X,Y,r);bg.addColorStop(0,'#4d8a68');bg.addColorStop(1,'#0d482b');g.fillStyle=bg;g.fillRect(X-r,Y-r,2*r,2*r);
+ const z=r/PERSON.crop.r;g.imageSmoothingQuality='high';g.drawImage(im,X-PERSON.crop.x*z,Y-PERSON.crop.y*z,im.width*z,im.height*z);
+ const ed=g.createRadialGradient(X,Y,r*.86,X,Y,r);ed.addColorStop(0,'rgba(4,28,16,0)');ed.addColorStop(1,'rgba(4,28,16,.5)');g.fillStyle=ed;g.fillRect(X-r,Y-r,2*r,2*r);g.restore()}
+function bar(){const x=222,y=62,w=636,h=88;g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=22*k;g.shadowOffsetY=8*k;
+ const m=g.createLinearGradient(x,y,x+w,y+h);[['0','#c8922f'],['.3','#f7dc95'],['.55','#e2b352'],['.8','#fbe6a8'],['1','#c08a2a']].forEach(q=>m.addColorStop(+q[0],q[1]));
+ g.fillStyle=m;g.beginPath();g.roundRect(x,y,w,h,9);g.fill();g.restore();g.strokeStyle='rgba(84,52,6,.45)';g.lineWidth=1.5;g.beginPath();g.roundRect(x+7,y+7,w-14,h-14,5);g.stroke()}
+const im=new Image();im.src=PERSON.photo;
+Promise.all([im.decode(),document.fonts.load('680 40px Archivo'),document.fonts.load('400 30px Serif4')]).then(()=>{
+ if(v!='medal')flow();strap(-1);strap(1);if(v=='poster')bar();medal(im)});
+</script></body></html>
