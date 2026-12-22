@@ -145,6 +145,27 @@ export async function getAwards(people: Person[]) {
       .map((n) => ({ award: n.data.award!, href: hasNewsPage(n) ? `/news/${n.id}` : n.data.link }));
 }
 
+/**
+ * Whether a paper's author ("N. F. Ifraj" or a full name) is this member: same surname and first
+ * initial. Used to put members in bold in the publication lists and papers on their profiles.
+ */
+export function isAuthor(author: string, person: Person) {
+  const words = (s: string) => s.replace(/^Md\.?\s+/i, '').replace(/\./g, ' ').trim().toLowerCase().split(/\s+/);
+  const a = words(author);
+  const p = words(person.data.name);
+  return a.at(-1) === p.at(-1) && a[0][0] === p[0][0];
+}
+
+/** The papers in publications.yaml that a person is an author of, newest first */
+export async function getPapers() {
+  const when = (p: CollectionEntry<'publications'>) => +(p.data.date ?? new Date(Date.UTC(p.data.year, 0, 1)));
+  const pubs = (await getCollection('publications')).sort((a, b) => when(b) - when(a));
+  return (person: Person) =>
+    pubs
+      .filter((p) => p.data.authors.some((a) => isAuthor(a, person)))
+      .map((p) => ({ title: p.data.title, venue: p.data.venue, year: p.data.year, href: p.data.doi ? `https://doi.org/${p.data.doi}` : p.data.url }));
+}
+
 /** The two team pages under /people */
 export const teams = {
   mentors: {

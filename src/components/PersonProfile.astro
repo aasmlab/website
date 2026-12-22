@@ -18,8 +18,9 @@ interface Props {
   groups: { id: string; title: string }[];
   projects: { title: string; group: string; groupId: string; supervises: boolean; href: string }[];
   awards: { award: string; href?: string }[];
+  papers: { title: string; venue: string; year: number; href?: string }[];
 }
-const { person, batchmates, groups, projects, awards } = Astro.props;
+const { person, batchmates, groups, projects, awards, papers } = Astro.props;
 const d = person.data;
 // the face-centred round crop if there is one, else the portrait cropped from the top
 const round = roundPhotoOf(person);
@@ -106,6 +107,22 @@ const links = [
             ))}
           </ul>
         )}
+      </section>
+    )
+  }
+
+  {
+    papers.length > 0 && (
+      <section class="pf-block">
+        <h3 class="ui">Publications</h3>
+        <ul class="pf-papers">
+          {papers.map((p) => (
+            <li>
+              {p.href ? <a href={p.href} target="_blank" rel="noopener">{p.title}</a> : p.title}
+              <span class="ui">{p.venue}, {p.year}</span>
+            </li>
+          ))}
+        </ul>
       </section>
     )
   }
@@ -232,6 +249,7 @@ const links = [
   }
   .pf-links,
   .pf-mates,
+  .pf-papers,
   .pf-projects {
     list-style: none;
     margin: 0;
@@ -287,6 +305,18 @@ const links = [
   }
   .pf-projects .ui {
     flex: none;
+    font-size: var(--t-sm);
+    color: var(--c-graphite);
+  }
+  .pf-papers li {
+    padding-block: var(--s-2);
+    border-bottom: 1px solid var(--c-rule);
+    font-size: var(--t-base);
+    line-height: 1.4;
+  }
+  .pf-papers .ui {
+    display: block;
+    margin-top: var(--s-1);
     font-size: var(--t-sm);
     color: var(--c-graphite);
   }

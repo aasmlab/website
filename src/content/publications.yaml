@@ -3,6 +3,19 @@
 # `date` (YYYY-MM-DD, when it was published or accepted) puts it in "Latest" on the Publications page.
 # `area` should match a research area title so the page can filter by it.
 
+- id: adnan-2026-free-rotating-vortex-generator
+  authors: [F. Z. Adnan, S. Morsalin, A. J. Chowdhury, D. H. Ahmed]
+  title: >-
+    Static vs free-rotating vortex generator in a heat exchanger: a comparative thermal-hydraulic
+    and entropy analysis
+  venue: International Communications in Heat and Mass Transfer
+  year: 2026
+  volume: "175"
+  pages: "111221"
+  doi: 10.1016/j.icheatmasstransfer.2026.111221
+  date: 2026-04-10 # online; the volume is June 2026
+  area: Thermofluid Systems
+
 - id: ifraj-2025-fidget-spinner
   authors: [N. F. Ifraj, F. Akter, M. K. Fahad, D. H. Ahmed]
   title: >-

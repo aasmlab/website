@@ -1,7 +1,7 @@
 ---
 import { type CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
-import { getPeople } from '../lib/people';
+import { getPeople, isAuthor } from '../lib/people';
 
 interface Props {
   pub: CollectionEntry<'publications'>['data'];
@@ -11,16 +11,8 @@ interface Props {
 const { pub, tools = false } = Astro.props;
 
 // Bold authors who are (or were) AASML members: match surname and first initial
-const members = (await getPeople()).map((p) => {
-  const parts = p.data.name.replace(/^Md\.?\s+/i, '').split(/\s+/);
-  return { last: parts.at(-1)!.toLowerCase(), first: parts[0][0].toLowerCase() };
-});
-const isLab = (a: string) => {
-  const t = a.replace(/\./g, ' ').trim().split(/\s+/);
-  const last = t.at(-1)!.toLowerCase();
-  const first = t[0][0].toLowerCase();
-  return members.some((m) => m.last === last && m.first === first);
-};
+const members = await getPeople();
+const isLab = (a: string) => members.some((m) => isAuthor(a, m));
 
 const details = [pub.volume && `vol. ${pub.volume}`, pub.issue && `no. ${pub.issue}`, pub.pages && (pub.pages.includes('–') ? `pp. ${pub.pages}` : pub.pages)]
   .filter(Boolean)

@@ -10,7 +10,7 @@ import PageHeader from '../../components/PageHeader.astro';
 import PeopleTabs from '../../components/PeopleTabs.astro';
 import Portrait from '../../components/Portrait.astro';
 import Icon from '../../components/Icon.astro';
-import { ordinal, personLinks, personResearch, sortPeople, teams, positionOf, getPeople, getAwards } from '../../lib/people';
+import { ordinal, personLinks, personResearch, sortPeople, teams, positionOf, getPeople, getAwards, getPapers } from '../../lib/people';
 
 export function getStaticPaths() {
   return (Object.keys(teams) as (keyof typeof teams)[]).map((team) => ({ params: { team } }));
@@ -22,6 +22,7 @@ const all = await getPeople();
 const groups = await getCollection('groups');
 const people = sortPeople(all.filter((p) => p.data.role === t.role));
 const awardsOf = await getAwards(all);
+const papersOf = await getPapers();
 const batches = [...new Set(people.map((p) => p.data.batch))];
 const lead =
   team === 'mentors'
@@ -41,6 +42,7 @@ const lead =
           const d = p.data;
           const { groups: gs, projects } = personResearch(p, all, groups);
           const links = personLinks(d);
+          const papers = papersOf(p);
           return (
             <li id={p.id} data-reveal style={`--i:${k % 2}`}>
               <Portrait person={p} width={152} class="f-photo" />
@@ -60,7 +62,7 @@ const lead =
                     {a.href ? <a href={a.href}>{a.award}</a> : a.award}
                   </p>
                 ))}
-                {(gs.length > 0 || projects.length > 0) && (
+                {(gs.length > 0 || projects.length > 0 || papers.length > 0) && (
                   <dl class="f-research">
                     {gs.length > 0 && (
                       <div>
@@ -98,6 +100,15 @@ const lead =
                               {i < list.length - 1 && '; '}
                             </>
                           ))}
+                        </dd>
+                      </div>
+                    )}
+                    {papers.length > 0 && (
+                      <div>
+                        <dt class="ui">{papers.length > 1 ? 'Papers' : 'Paper'}</dt>
+                        <dd>
+                          {papers[0].href ? <a href={papers[0].href} target="_blank" rel="noopener">{papers[0].title}</a> : papers[0].title}
+                          {papers.length > 1 && <>; <a href={`/people#${p.id}`}>{papers.length - 1} more</a></>}
                         </dd>
                       </div>
                     )}

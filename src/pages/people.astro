@@ -8,7 +8,7 @@ import WorldMap from '../components/WorldMap.astro';
 import Icon from '../components/Icon.astro';
 import PeopleTabs from '../components/PeopleTabs.astro';
 import Portrait from '../components/Portrait.astro';
-import { personResearch, sortPeople, teams, getPeople, getAwards } from '../lib/people';
+import { personResearch, sortPeople, teams, getPeople, getAwards, getPapers } from '../lib/people';
 
 const people = sortPeople(await getPeople());
 const groups = await getCollection('groups');
@@ -19,9 +19,11 @@ const batches = new Set(people.map((p) => p.data.batch)).size;
 
 // What each person's panel shows besides their own fields
 const awardsOf = await getAwards(people);
+const papersOf = await getPapers();
 const profile = (p: (typeof people)[number]) => ({
   batchmates: people.filter((m) => m.data.batch === p.data.batch && m.id !== p.id),
   awards: awardsOf(p),
+  papers: papersOf(p),
   ...personResearch(p, people, groups),
 });
 

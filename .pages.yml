@@ -703,7 +703,7 @@ content:
         type: string
         list: true
         required: true
-        description: One author per line, e.g. "N. F. Ifraj".
+        description: 'One author per line, e.g. "N. F. Ifraj". Members are recognised by surname and first initial; the paper then shows on their card and profile.'
       - name: title
         label: Title
         type: text
