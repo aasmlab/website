@@ -7,11 +7,13 @@ interface Props {
   motif?: 'flow' | 'mesh' | 'lattice' | 'contours';
   seed?: number;
   crumbs?: { label: string; href: string }[];
+  /** Less space at the bottom, when the next section follows on directly */
+  tight?: boolean;
 }
-const { title, lead, motif = 'mesh', seed = 5, crumbs = [] } = Astro.props;
+const { title, lead, motif = 'mesh', seed = 5, crumbs = [], tight = false } = Astro.props;
 ---
 
-<section class="page-header">
+<section class:list={['page-header', { tight }]}>
   <Motif kind={motif} seed={seed} fade="left" eager class="ph-lines" />
   <div class:list={['wrap', 'inner', { 'has-aside': Astro.slots.has('aside') }]}>
     <div class="main">
@@ -42,6 +44,9 @@ const { title, lead, motif = 'mesh', seed = 5, crumbs = [] } = Astro.props;
     overflow: hidden;
     border-bottom: 1px solid var(--c-rule);
     padding-block: clamp(3.5rem, 2rem + 6vw, 7rem) clamp(3rem, 2rem + 4vw, 5rem);
+  }
+  .page-header.tight {
+    padding-bottom: var(--s-6);
   }
   .page-header :global(.ph-lines) {
     opacity: 0.35;

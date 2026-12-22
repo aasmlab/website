@@ -28,7 +28,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
 <Base title={c.title} description={c.summary} image={c.image}>
-  <PageHeader title={c.title} lead={c.summary} motif="flow" seed={23} crumbs={[{ label: 'Join the lab', href: '/join' }]}>
+  <PageHeader title={c.title} lead={c.summary} motif="flow" seed={23} tight crumbs={[{ label: 'Join the lab', href: '/join' }]}>
     <dl class="facts load-rise ui" style="--i:2">
       <div>
         <dt>{open ? 'Deadline' : 'Closed on'}</dt>
@@ -179,6 +179,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     margin-bottom: var(--s-6);
   }
   #teams {
+    padding-top: var(--s-6);
     scroll-margin-top: var(--header-h);
   }
   .teams {
