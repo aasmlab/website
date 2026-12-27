@@ -1,12 +1,13 @@
 ---
 title: AASML Insight Manuscript Challenge
 kind: Competition
-open: true
 summary: >-
   A short-form academic writing competition: summarize a recent advance in CFD, MD, FEA or control
   engineering in 150 words, with IEEE references.
 register: https://forms.gle/bLn8hPU8yVkqm2eg9
 ---
+
+**This challenge is closed and no longer takes entries.** The brief is kept here for reference.
 
 The foundational skill for any researcher is the ability to read, synthesize and communicate
 scientific developments clearly and accurately. This challenge is designed to build that practice.

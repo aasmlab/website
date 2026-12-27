@@ -53,7 +53,7 @@ Gimbal lock is one of the basic geometric constraints having far reaching practi
 
 - NASA, "Apollo Guidance, Navigation and Control System," NASA Technical Note TN D-4788, 1968.
 
-- C. Hall, "Spacecraft Attitude Dynamics and Control," Lecture Notes, Aerospace & Ocean Engineering Dept., Virginia Tech, 2003. [Online]. Available:[ http://www.aoe.vt.edu/~chall/courses/aoe4140/](http://www.aoe.vt.edu/~chall/courses/aoe4140/)
+- C. Hall, "Spacecraft Attitude Dynamics and Control," Lecture Notes, Aerospace & Ocean Engineering Dept., Virginia Tech, 2003.
 
 - J. Diebel, "Representing Attitude: Euler Angles, Unit Quaternions, and Rotation Vectors," Stanford University Technical Report, 2006.
 

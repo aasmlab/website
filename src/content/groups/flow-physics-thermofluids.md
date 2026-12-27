@@ -79,7 +79,7 @@ projects:
     summary: >-
       New heat sink geometries inspired by natural forms, to enhance thermal energy storage. The
       numerical model is validated against published work before new designs are tested.
-    team: [Arijit Sen, Shahriar Shahzada, Rafid Kamal Dhrubo, Sajjad Hosen Sourav]
+    team: [Arijit Sen, Khondokar Shahriar Shanto, Rafid Kamal Dhrubo, Sajjad Hosen Sourav]
   - title: PCM-based heat sink for electronics cooling
     summary: >-
       Heat sinks that use phase change materials to absorb heat bursts from electronics, with

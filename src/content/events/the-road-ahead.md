@@ -21,10 +21,10 @@ speakers:
 ---
 
 Md Shahriar Farabi studied Mechanical Engineering at AUST and now works as a Mechanical
-Engineering Intern at Tesla Gigafactory Berlin. In this webinar he talks about how his journey
+Engineering Intern at Tesla Gigafactory Berlin. In this webinar he talked about how his journey
 from AUST to Tesla came together, and what students can start doing today to build their own.
 
-## What we will cover
+## What we covered
 
 - **His journey** from AUST Mechanical Engineering to Tesla.
 - **International opportunities:** building a competitive profile and finding internships abroad.
@@ -37,7 +37,7 @@ from AUST to Tesla came together, and what students can start doing today to bui
 - **Industry insights:** what employers worldwide expect, lessons learned, and common
   career-planning mistakes to avoid.
 
-The session closes with an open Q&A, so bring your questions.
+The session closed with an open Q&A.
 
 ## About the speaker
 
@@ -57,14 +57,5 @@ At Tesla Gigafactory Berlin-Brandenburg he is part of the Technical Service team
 maintains the plant's utility systems: compressed air, chilled and heating water, cooling towers,
 HVAC and dehumidification.
 
-## Date and registration
-
-- **Date:** Sunday, 29 November 2026
-- **Time:** 9:30 PM Bangladesh time (4:30 PM Germany)
-- **Platform:** Google Meet
-
-[Register here](https://forms.gle/BHfY1SKGc8anF56o7). The Google Meet link will be shared with
-registered participants before the session.
-
-Whether you are at the start of your degree or already planning your next step abroad, we would
-be glad to have you with us.
+The webinar was held on Sunday, 29 November 2026 at 9:30 PM Bangladesh time (4:30 PM Germany) on
+Google Meet.

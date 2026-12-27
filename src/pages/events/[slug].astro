@@ -19,7 +19,9 @@ interface Props {
 const { event } = Astro.props;
 const e = event.data;
 const { Content } = await render(event);
-const isPast = !!e.date && !isUpcoming(event);
+const isPast = !isUpcoming(event);
+// an open call with no date (a competition, say) that has been closed
+const isClosedCall = isPast && !e.date;
 const facebook = site.social.find((s) => s.icon === 'facebook')!;
 ---
 
@@ -28,7 +30,7 @@ const facebook = site.social.find((s) => s.icon === 'facebook')!;
     <dl class="facts load-rise ui" style="--i:2">
       <div>
         <dt>When</dt>
-        <dd>{isSoon(event) ? 'Date to be announced' : whenLabel(event)}</dd>
+        <dd>{isClosedCall ? 'Closed' : isSoon(event) ? 'Date to be announced' : whenLabel(event)}</dd>
       </div>
       {
         e.time && (

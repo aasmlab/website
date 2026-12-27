@@ -9,13 +9,17 @@ import Icon from '../../components/Icon.astro';
 
 const areas = (await getCollection('areas')).sort((a, b) => a.data.order - b.data.order);
 const groups = (await getCollection('groups')).sort((a, b) => a.data.order - b.data.order);
+// counts in words for the lead, so it always matches the panel beside it
+const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const inWords = (n: number) => words[n] ?? String(n);
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 const groupsIn = (areaId: string) => groups.filter((g) => g.data.areas.some((a) => a.id === areaId)).length;
 ---
 
 <Base title="Research" description="AASML research groups and focus areas: CFD, thermofluids, FEA, renewable energy, molecular dynamics, materials and robotics.">
   <PageHeader
     title="Research"
-    lead="We study engineering problems through simulation, at every scale where the physics changes. Four research groups carry the projects; seven focus areas set the methods."
+    lead={`We study engineering problems through simulation, at every scale where the physics changes. ${capital(inWords(groups.length))} research groups carry the projects; ${inWords(areas.length)} focus areas set the methods.`}
     motif="mesh"
     seed={12}
   >
