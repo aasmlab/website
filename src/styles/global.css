@@ -21,6 +21,7 @@
   --c-rule: #d5dcd5;
   --c-rule-strong: #b7c2b9;
   --c-brass: #9a7637;
+  --c-brass-text: #6f5320; /* brass dark enough to read as small text (at least 4.7:1 on every light ground) */
   --c-brass-soft: #c9ab72;
 
   /* Semantic: the page sits on a soft, slightly dimmed ground with whitish light */
