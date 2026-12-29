@@ -54,7 +54,7 @@ const latest = news.latest.filter((n) => !proud || n.title !== proud.data.title)
     </div>
   </section>
 
-  <ProudMoment />
+  {proud?.data.home && <ProudMoment />}
 
   <section class="section intro">
     <div class="wrap intro-grid">

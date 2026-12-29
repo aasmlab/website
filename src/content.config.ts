@@ -253,6 +253,7 @@ const news = defineCollection({
       poster: img(image, 'news'), // shown beside the title (in src/content/news/img)
       medal: img(image, 'news'), // Proud Moment: the medal picture, for the band on the home and News pages
       image: opt(z.string()), // picture shown when the page is shared, e.g. /og/name.jpg (in public/og)
+      home: z.preprocess(blank, z.boolean().default(true)), // false keeps it off the home page; the News page still has it
     }),
 });
 

@@ -206,6 +206,11 @@ content:
         description: Shown when the page link is shared on Facebook or LinkedIn. Wide, about 1200 x 630 px.
         options:
           media: share_images
+      - name: home
+        label: Show on the home page
+        type: boolean
+        default: true
+        description: Turn off to keep the item on the News page only.
       - name: body
         label: Full text
         type: rich-text

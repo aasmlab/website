@@ -16,7 +16,7 @@ import { dateRange } from './site';
 
 export const TOPICS = ['Publications', 'Conferences', 'Events', 'Recruitment', 'Proud Moments', 'Achievements', 'Announcements'] as const;
 export type Topic = (typeof TOPICS)[number];
-export type NewsItem = Update & { topic: Topic };
+export type NewsItem = Update & { topic: Topic; home?: boolean }; // home: false keeps it off the home page
 
 /** A hand-written item has a page of its own once it has a poster or some text */
 export const hasNewsPage = (n: CollectionEntry<'news'>) => !!n.data.poster || !!n.body?.trim();
@@ -88,6 +88,7 @@ export async function getNews() {
       year: yearOf(n.data.date),
       href: own ? `/news/${n.id}` : n.data.link,
       external: !own && !!n.data.link,
+      home: n.data.home,
     });
   }
 
@@ -96,7 +97,7 @@ export async function getNews() {
   now.sort((a, b) => (a.topic === 'Recruitment' ? -1 : 0) - (b.topic === 'Recruitment' ? -1 : 0) || (a.date ? +a.date : Infinity) - (b.date ? +b.date : Infinity));
   past.sort((a, b) => when(b) - when(a) || a.title.localeCompare(b.title));
   // the home page: open recruitments, then the newest news (upcoming events have their own band there)
-  return { now, past, latest: [...now.filter((n) => n.topic === 'Recruitment'), ...past] };
+  return { now, past, latest: [...now.filter((n) => n.topic === 'Recruitment'), ...past.filter((n) => n.home !== false)] };
 }
 
 /** "14 Dec 2026" ("Dec 2026" for conferences), or the year when that is all that is known */

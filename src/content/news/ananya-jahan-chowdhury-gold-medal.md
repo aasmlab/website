@@ -8,6 +8,7 @@ award: Khan Bahadur Ahsanullah Padak, AUST gold medal, 2026
 poster: ./img/ananya-jahan-chowdhury-gold-medal.webp
 medal: ./img/ananya-jahan-chowdhury-medal.webp
 image: /og/ananya-jahan-chowdhury-gold-medal.jpg
+home: false
 ---
 
 The Khan Bahadur Ahsanullah Padak is AUST's gold medal for the graduate with the highest CGPA of a semester across all programs. Ananya Jahan Chowdhury, of the 20th batch of Mechanical Engineering, is the gold medalist for Spring 2024, with a CGPA of 3.983 out of 4.00.
